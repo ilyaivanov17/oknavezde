@@ -251,7 +251,7 @@ export default function ProfileComparison() {
                         <span>КЛАСС</span><b>{model.grade}</b>
                       </div>
                       <label className="profile-compare-field">
-                        <span>{construction === "blind" ? "КОМПЛЕКТАЦИЯ" : "ФУРНИТУРА"}</span>
+                        <span>{construction === "single" || construction === "double" ? "ФУРНИТУРА" : "КОМПЛЕКТАЦИЯ"}</span>
                         <select
                           value={option?.hardware ?? ""}
                           onChange={(event) => setSelectedHardware((current) => ({ ...current, [brand.slug]: event.target.value }))}
@@ -269,7 +269,7 @@ export default function ProfileComparison() {
                       </div>
                       <Link
                         className="profile-compare-cta"
-                        href={"/?construction=" + construction + "&productId=" + encodeURIComponent(model.id) + "&grade=" + encodeURIComponent(model.grade) + (construction !== "blind" && option ? "&hardware=" + encodeURIComponent(option.hardware) : "") + "#selection"}
+                        href={"/?construction=" + construction + (construction === "balcony" ? "&balconyOptionId=" : "&productId=") + encodeURIComponent(model.id) + "&grade=" + encodeURIComponent(model.grade) + ((construction === "single" || construction === "double") && option ? "&hardware=" + encodeURIComponent(option.hardware) : "") + "#selection"}
                       >
                         Выбрать эту модель <i>↗</i>
                       </Link>
