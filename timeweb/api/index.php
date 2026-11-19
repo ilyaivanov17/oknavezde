@@ -19,7 +19,7 @@ function body(): array {
 function db(): PDO {
   static $pdo = null;
   if ($pdo instanceof PDO) return $pdo;
-  $file = dirname(__DIR__, 2) . '/private/config.php';
+  $file = dirname(__DIR__) . '/private/config.php';
   if (!is_file($file)) respond(['error' => 'not_installed'], 503);
   $cfg = require $file;
   $pdo = new PDO(
@@ -46,7 +46,7 @@ function markup(): array { return setting('markup', ['single'=>30,'double'=>30,'
 function isAdmin(): bool {
   $token = $_COOKIE['okna_admin_session'] ?? '';
   if (!is_string($token) || !preg_match('/^(\d+)\.([a-f0-9]{64})$/', $token, $m)) return false;
-  $cfg = require dirname(__DIR__, 2) . '/private/config.php';
+  $cfg = require dirname(__DIR__) . '/private/config.php';
   return (int)$m[1] > time() && hash_equals(hash_hmac('sha256', $m[1], $cfg['admin_password']), $m[2]);
 }
 function requireAdmin(): void { if (!isAdmin()) respond(['error'=>'unauthorized'],401); }
@@ -61,7 +61,7 @@ function publicPrices(): array {
   return $c;
 }
 function telegram(string $text): bool {
-  $cfg=require dirname(__DIR__,2).'/private/config.php';
+  $cfg=require dirname(__DIR__).'/private/config.php';
   if (!$cfg['telegram_bot_token'] || !$cfg['telegram_chat_id']) return false;
   $url='https://api.telegram.org/bot'.$cfg['telegram_bot_token'].'/sendMessage';
   $payload=json_encode(['chat_id'=>$cfg['telegram_chat_id'],'text'=>$text,'parse_mode'=>'HTML','disable_web_page_preview'=>true]);
@@ -116,7 +116,7 @@ try {
     respond(['ok'=>true,'retailTotal'=>round($retailTotal/100)*100,'leadId'=>$id,'notification'=>$sent?'sent':'saved_without_telegram']);
   }
   if ($path==='admin/login' && $method==='POST') {
-    $b=body(); $cfg=require dirname(__DIR__,2).'/private/config.php';
+    $b=body(); $cfg=require dirname(__DIR__).'/private/config.php';
     if (!$cfg['admin_password']) respond(['error'=>'admin_not_configured'],503);
     if (!is_string($b['password']??null) || !hash_equals($cfg['admin_password'],$b['password'])) respond(['error'=>'invalid_password'],401);
     $exp=time()+43200; $token=$exp.'.'.hash_hmac('sha256',(string)$exp,$cfg['admin_password']);
