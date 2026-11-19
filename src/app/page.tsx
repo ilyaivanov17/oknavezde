@@ -59,7 +59,7 @@ const allowedSashCounts: SashCount[] = ["one", "two", "three"];
 const allowedOpeningStyles: OpeningStyle[] = ["fixed", "left", "right", "tilt-left", "tilt-right", "both"];
 const allowedFrameColors: FrameColor[] = ["white", "gray", "brown", "anthracite", "golden-oak", "walnut"];
 const allowedProfileFinishCategories: ProfileFinishCategory[] = PROFILE_FINISH_CATEGORIES.map((item) => item.id);
-const allowedProfileFinishIds: ProfileFinishId[] = PROFILE_FINISH_OPTIONS.map((item) => item.id);
+const allowedProfileFinishIds: readonly string[] = PROFILE_FINISH_OPTIONS.map((item) => item.id);
 const allowedSillColors: SillColor[] = ["white", "marble", "oak", "anthracite"];
 
 export default async function Home({
