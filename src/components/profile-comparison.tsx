@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { Construction, Hardware, PublicPricingCatalog } from "@/lib/quote";
 import { PROFILE_BRANDS, type ProfileBrand } from "@/lib/profile-brands";
 
@@ -105,6 +105,7 @@ function getModels(
 }
 
 function WindowSketch({ construction }: { construction: Construction }) {
+  const gradientId = useId().replace(/:/g, "");
   const isBalcony = construction === "balcony";
   const isDouble = construction === "double";
   const isBlind = construction === "blind";
@@ -112,22 +113,22 @@ function WindowSketch({ construction }: { construction: Construction }) {
   return (
     <svg className="compare-window-sketch" viewBox="0 0 320 190" role="img" aria-label="Иллюстрация формы выбранной конструкции">
       <defs>
-        <linearGradient id="compareGlass" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradientId + "-glass"} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#f8f5ec" />
           <stop offset="100%" stopColor="#cbd7d0" />
         </linearGradient>
-        <linearGradient id="compareFrame" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradientId + "-frame"} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#e6e1d5" />
           <stop offset="100%" stopColor="#b9b5a9" />
         </linearGradient>
       </defs>
       <ellipse cx="160" cy="169" rx="112" ry="8" fill="#202923" opacity=".08" />
-      <rect x="32" y="16" width="256" height="146" rx="3" fill="url(#compareFrame)" />
+      <rect x="32" y="16" width="256" height="146" rx="3" fill={"url(#" + gradientId + "-frame)"} />
       <rect x="42" y="26" width="236" height="126" fill="#bfc8c1" />
       {isBalcony ? (
         <>
-          <rect x="49" y="33" width="91" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
-          <rect x="149" y="33" width="120" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="49" y="33" width="91" height="112" fill={"url(#" + gradientId + "-glass)"} stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="149" y="33" width="120" height="112" fill={"url(#" + gradientId + "-glass)"} stroke="#a3aa9f" strokeWidth="5" />
           <path d="M209 36V142" stroke="#a3aa9f" strokeWidth="4" />
           <path d="M250 86V101" stroke="#8b8d81" strokeWidth="3" strokeLinecap="round" />
           <path d="M51 94H138" stroke="#ffffff" strokeWidth="1" opacity=".46" />
@@ -135,8 +136,8 @@ function WindowSketch({ construction }: { construction: Construction }) {
         </>
       ) : isDouble ? (
         <>
-          <rect x="49" y="33" width="106" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
-          <rect x="165" y="33" width="104" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="49" y="33" width="106" height="112" fill={"url(#" + gradientId + "-glass)"} stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="165" y="33" width="104" height="112" fill={"url(#" + gradientId + "-glass)"} stroke="#a3aa9f" strokeWidth="5" />
           <path d="M151 34V144" stroke="#a3aa9f" strokeWidth="5" />
           <path d="M61 45L143 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
           <path d="M177 45L257 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
@@ -144,12 +145,12 @@ function WindowSketch({ construction }: { construction: Construction }) {
         </>
       ) : isBlind ? (
         <>
-          <rect x="49" y="33" width="220" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="49" y="33" width="220" height="112" fill={"url(#" + gradientId + "-glass)"} stroke="#a3aa9f" strokeWidth="5" />
           <path d="M62 45L254 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
         </>
       ) : (
         <>
-          <rect x="49" y="33" width="220" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="49" y="33" width="220" height="112" fill={"url(#" + gradientId + "-glass)"} stroke="#a3aa9f" strokeWidth="5" />
           <path d="M61 45L254 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
           <path d="M261 87V101" stroke="#8b8d81" strokeWidth="3" strokeLinecap="round" />
         </>
