@@ -157,10 +157,11 @@ export default function ProfileComparison() {
   }
 
   const selectedConstruction = constructionOptions.find((item) => item.value === construction) ?? constructionOptions[1];
-  const comparablePrices = comparisons
-    .map((item) => item.option?.price)
-    .filter((price): price is number => typeof price === "number");
-  const lowestPrice = comparablePrices.length ? Math.min(...comparablePrices) : null;
+  const lowestComparison = comparisons.reduce<SelectedComparison | null>((lowest, current) => {
+    if (!current.option) return lowest;
+    if (!lowest?.option || current.option.price < lowest.option.price) return current;
+    return lowest;
+  }, null);
 
   return (
     <section className="profile-compare-content">
@@ -172,9 +173,16 @@ export default function ProfileComparison() {
               id="compare-construction"
               value={construction}
               onChange={(event) => {
-                setConstruction(event.target.value as Construction);
+                const nextConstruction = event.target.value as Construction;
+                setConstruction(nextConstruction);
                 setSelectedModels({});
                 setSelectedHardware({});
+                if (catalog) {
+                  setSelectedSlugs((current) => current.filter((slug) => {
+                    const brand = PROFILE_BRANDS.find((item) => item.slug === slug);
+                    return brand ? getModels(catalog, brand, nextConstruction).length > 0 : false;
+                  }));
+                }
               }}
             >
               {constructionOptions.map((item) => (
@@ -281,8 +289,8 @@ export default function ProfileComparison() {
 
             <div className="profile-compare-summary">
               <span>САМАЯ НИЗКАЯ ИЗ ВЫБРАННЫХ ЦЕН</span>
-              <strong>{lowestPrice === null ? "—" : formatPrice(lowestPrice) + " / " + selectedConstruction.unit}</strong>
-              <small>Это сравнение выбранных позиций прайса, а не итоговая стоимость окна. Для честного сравнения выбирайте сопоставимые модели и комплектации.</small>
+              <strong>{!lowestComparison?.option ? "—" : formatPrice(lowestComparison.option.price) + " / " + selectedConstruction.unit}</strong>
+              <small>{lowestComparison ? "Наименьший ориентир сейчас у " + lowestComparison.brand.name + ". " : ""}Это сравнение выбранных позиций прайса, а не итоговая стоимость окна. Для честного сравнения выбирайте сопоставимые модели и комплектации.</small>
             </div>
           </>
         )}
