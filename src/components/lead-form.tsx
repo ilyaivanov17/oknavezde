@@ -33,14 +33,14 @@ export default function LeadForm() {
       const row = catalog[specification.construction].find((item) => item.id === specification.productId);
       const rate = row?.hardwarePrices[specification.hardware as Hardware];
       if (typeof rate === "number") {
-        unitPrice = Math.round(rate * specification.width * specification.height / 1_000_000);
+        unitPrice = Math.round((rate * specification.width * specification.height / 1_000_000) / 100) * 100;
       }
     } else if (specification.construction === "blind") {
       const row = catalog.blind.find((item) => item.id === specification.productId);
-      if (row) unitPrice = Math.round(row.pricePerSqm * specification.width * specification.height / 1_000_000);
+      if (row) unitPrice = Math.round((row.pricePerSqm * specification.width * specification.height / 1_000_000) / 100) * 100;
     } else {
       const row = catalog.balcony.find((item) => item.id === specification.balconyOptionId);
-      if (row) unitPrice = Math.round(row.pricePerUnit);
+      if (row) unitPrice = Math.round(row.pricePerUnit / 100) * 100;
     }
     if (unitPrice === null) return null;
     return { unitPrice, total: unitPrice * specification.quantity };
