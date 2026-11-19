@@ -30,7 +30,7 @@ const hardwareNames: Hardware[] = ["VORNE", "UPT", "ROTO"];
 
 function WindowSketch({ variant }: { variant: Construction }) {
   return (
-    <svg viewBox="0 0 280 184" className="window-sketch" role="img" aria-label="Схематичное изображение конструкции">
+    <svg viewBox="0 0 280 184" className="window-sketch" role="img" aria-label={"Схема: " + CONSTRUCTION_LABELS[variant]}>
       <defs>
         <linearGradient id="window-glass" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#d9e5e2" stopOpacity=".84" />
@@ -42,8 +42,8 @@ function WindowSketch({ variant }: { variant: Construction }) {
       {variant === "single" && (
         <>
           <rect x="42" y="28" width="196" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
-          <path d="M140 28V152" stroke="#f8f7f2" strokeWidth="5" />
-          <path d="M222 86h5" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
+          <path d="M222 86h7" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
+          <path d="M51 42l14 -8M51 42l8 14" stroke="#fff" strokeOpacity=".6" strokeWidth="2" />
         </>
       )}
       {variant === "double" && (
@@ -51,10 +51,14 @@ function WindowSketch({ variant }: { variant: Construction }) {
           <rect x="42" y="28" width="93" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
           <rect x="145" y="28" width="93" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
           <path d="M135 28V152M140 28V152" stroke="#f8f7f2" strokeWidth="4" />
+          <path d="M222 86h6" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
         </>
       )}
       {variant === "blind" && (
-        <rect x="42" y="28" width="196" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
+        <>
+          <rect x="42" y="28" width="196" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
+          <path d="M53 42l14 -8" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
+        </>
       )}
       {variant === "balcony" && (
         <>
@@ -62,6 +66,7 @@ function WindowSketch({ variant }: { variant: Construction }) {
           <rect x="134" y="28" width="104" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
           <path d="M124 28V152M129 28V152M83 28V152" stroke="#f8f7f2" strokeWidth="4" />
           <path d="M221 91h5" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
+          <path d="M145 43l13 -8M145 43l6 13" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
         </>
       )}
       <path d="M19 173h242" stroke="#c6a66d" strokeWidth="1" strokeDasharray="3 4" />
@@ -117,9 +122,14 @@ export default function ConfigurationPicker() {
     : undefined;
 
   const selectedHardware = selectedWindow?.hardwarePrices[quote.hardware as Hardware];
-  const areaSqm = quote.width > 0 && quote.height > 0
-    ? (quote.width * quote.height) / 1_000_000
-    : 0;
+  const validMainDimensions =
+    Number.isInteger(quote.width) && quote.width >= 300 && quote.width <= 6000 &&
+    Number.isInteger(quote.height) && quote.height >= 300 && quote.height <= 3500;
+  const validDoorDimensions =
+    Number.isInteger(quote.doorWidth) && quote.doorWidth >= 300 && quote.doorWidth <= 1500 &&
+    Number.isInteger(quote.doorHeight) && quote.doorHeight >= 1200 && quote.doorHeight <= 3000;
+  const validQuantity = Number.isInteger(quote.quantity) && quote.quantity >= 1 && quote.quantity <= 20;
+  const areaSqm = validMainDimensions ? (quote.width * quote.height) / 1_000_000 : 0;
   const retailRate = isWindow
     ? selectedHardware
     : quote.construction === "blind"
@@ -129,12 +139,19 @@ export default function ConfigurationPicker() {
     ? retailRate * areaSqm
     : quote.construction === "blind" && typeof retailRate === "number" && areaSqm > 0
       ? retailRate * areaSqm
-      : quote.construction === "balcony" && typeof retailRate === "number"
+      : quote.construction === "balcony" && typeof retailRate === "number" && validDoorDimensions
         ? retailRate
         : null;
   const retailPrice = typeof unitPrice === "number" ? Math.round(unitPrice) : null;
-  const totalPrice = retailPrice === null ? null : retailPrice * quote.quantity;
+  const totalPrice = retailPrice === null || !validQuantity ? null : retailPrice * quote.quantity;
   const unitLabel = quote.construction === "balcony" ? "за конструкцию" : "за окно";
+  const dimensionsHint = !validMainDimensions
+    ? "Укажите ширину от 300 до 6 000 мм и высоту от 300 до 3 500 мм."
+    : quote.construction === "balcony" && !validDoorDimensions
+      ? "Для двери укажите ширину от 300 до 1 500 мм и высоту от 1 200 до 3 000 мм."
+      : !validQuantity
+        ? "Количество должно быть от 1 до 20 конструкций."
+        : "";
 
   useEffect(() => {
     if (!catalog) return;
@@ -204,10 +221,10 @@ export default function ConfigurationPicker() {
     <div className="picker-card">
       <div className="picker-topline">
         <div>
-          <span className="eyebrow eyebrow-light">КОНФИГУРАТОР · 01—05</span>
+          <span className="eyebrow eyebrow-light">КОНФИГУРАТОР · 6 ПАРАМЕТРОВ</span>
           <h3>Подберите свою конструкцию</h3>
         </div>
-        <span className="picker-counter">01 <i>/</i> 05</span>
+        <span className="picker-counter">ПОДБОР <i>·</i> 01—06</span>
       </div>
 
       <div className="picker-content">
@@ -218,11 +235,17 @@ export default function ConfigurationPicker() {
             <span>{CONSTRUCTION_LABELS[quote.construction]}</span>
             <b>{quote.grade}</b>
           </div>
+          <div className="visual-dimensions">
+            <div><span>Размер окна</span><b>{quote.width || "—"} × {quote.height || "—"} мм</b></div>
+            {quote.construction === "balcony" && (
+              <div><span>Размер двери</span><b>{quote.doorWidth || "—"} × {quote.doorHeight || "—"} мм</b></div>
+            )}
+          </div>
           {totalPrice !== null && (
             <div className="visual-price">
-              <span>ПРЕДВАРИТЕЛЬНО</span>
+              <span>ПРЕДВАРИТЕЛЬНО ЗА {quote.quantity} {quote.quantity === 1 ? "КОНСТРУКЦИЮ" : "КОНСТРУКЦИИ"}</span>
               <b>{formatRubles(totalPrice)}</b>
-              <small>{quote.quantity} × {formatRubles(retailPrice ?? 0)}</small>
+              <small>{quote.quantity} × {formatRubles(retailPrice ?? 0)} {unitLabel}</small>
             </div>
           )}
         </div>
@@ -318,33 +341,35 @@ export default function ConfigurationPicker() {
 
           <div className="field-group">
             <div className="field-heading"><span>05</span> Размеры и количество</div>
+            <p className="dimension-intro">Укажите ориентировочные габариты в миллиметрах. Точные параметры менеджер уточнит при обсуждении заказа.</p>
             <div className="dimension-fields">
-              <label>Ширина, мм
-                <input inputMode="numeric" type="number" min="300" max="6000" value={quote.width || ""} onChange={(event) => updateNumber("width", event.target.value)} />
+              <label>{quote.construction === "balcony" ? "Ширина окна, мм" : "Ширина, мм"}
+                <input aria-label="Ширина окна в миллиметрах" inputMode="numeric" type="number" min="300" max="6000" step="1" value={quote.width || ""} onChange={(event) => updateNumber("width", event.target.value)} required />
               </label>
               <span className="dimension-cross">×</span>
-              <label>Высота, мм
-                <input inputMode="numeric" type="number" min="300" max="3500" value={quote.height || ""} onChange={(event) => updateNumber("height", event.target.value)} />
+              <label>{quote.construction === "balcony" ? "Высота окна, мм" : "Высота, мм"}
+                <input aria-label="Высота окна в миллиметрах" inputMode="numeric" type="number" min="300" max="3500" step="1" value={quote.height || ""} onChange={(event) => updateNumber("height", event.target.value)} required />
               </label>
             </div>
             {quote.construction === "balcony" && (
               <>
-                <div className="dimension-caption dimension-caption-spaced">РАЗМЕРЫ ДВЕРНОЙ ЧАСТИ — ДЛЯ МЕНЕДЖЕРА</div>
+                <div className="dimension-caption dimension-caption-spaced">РАЗМЕРЫ ДВЕРНОЙ ЧАСТИ</div>
                 <div className="dimension-fields">
                   <label>Ширина двери, мм
-                    <input type="number" min="300" max="1500" value={quote.doorWidth || ""} onChange={(event) => updateNumber("doorWidth", event.target.value)} />
+                    <input aria-label="Ширина двери в миллиметрах" inputMode="numeric" type="number" min="300" max="1500" step="1" value={quote.doorWidth || ""} onChange={(event) => updateNumber("doorWidth", event.target.value)} required />
                   </label>
                   <span className="dimension-cross">×</span>
                   <label>Высота двери, мм
-                    <input type="number" min="1200" max="3000" value={quote.doorHeight || ""} onChange={(event) => updateNumber("doorHeight", event.target.value)} />
+                    <input aria-label="Высота двери в миллиметрах" inputMode="numeric" type="number" min="1200" max="3000" step="1" value={quote.doorHeight || ""} onChange={(event) => updateNumber("doorHeight", event.target.value)} required />
                   </label>
                 </div>
-                <p className="field-hint">В прайсе балконный блок оценён как готовая конструкция. Эти размеры передаются менеджеру, но не умножаются на цену за м².</p>
+                <p className="field-hint">Балконный блок рассчитан в прайсе за готовую конструкцию. Размеры окна и двери передаются менеджеру и не умножаются на цену за м².</p>
               </>
             )}
             <label className="quantity-field">Количество конструкций
-              <input type="number" min="1" max="20" value={quote.quantity || ""} onChange={(event) => updateNumber("quantity", event.target.value)} />
+              <input aria-label="Количество конструкций" inputMode="numeric" type="number" min="1" max="20" step="1" value={quote.quantity || ""} onChange={(event) => updateNumber("quantity", event.target.value)} required />
             </label>
+            {dimensionsHint && <p className="dimension-hint-error" role="status">{dimensionsHint}</p>}
           </div>
 
           <div className="field-group">
@@ -381,7 +406,7 @@ export default function ConfigurationPicker() {
           <b>{modelName || "Выберите профиль"}{hardwareLabel ? " · " + hardwareLabel : ""}</b>
           <small>
             {quote.width || "—"} × {quote.height || "—"} мм
-            {quote.construction === "balcony" ? " · Балконный блок" : " · " + areaSqm.toFixed(2) + " м²"}
+            {quote.construction === "balcony" ? " · Балконный блок" : " · " + (areaSqm > 0 ? areaSqm.toFixed(2) + " м²" : "площадь не указана")}
           </small>
           <small>
             {typeof retailRate === "number"
@@ -392,8 +417,12 @@ export default function ConfigurationPicker() {
           </small>
         </div>
         <div className="picker-total">
-          {catalogLoading ? <b>Загружаем…</b> : retailPrice === null ? <b>—</b> : <b>{formatRubles(totalPrice ?? 0)}</b>}
-          <small>{retailPrice === null ? "Выберите доступную комплектацию" : formatRubles(retailPrice) + " " + unitLabel + " · всего " + quote.quantity + " шт."}</small>
+          {catalogLoading ? <b>Загружаем…</b> : totalPrice === null ? <b>—</b> : <b>{formatRubles(totalPrice)}</b>}
+          <small>
+            {totalPrice === null
+              ? dimensionsHint || "Выберите доступную комплектацию"
+              : formatRubles(retailPrice ?? 0) + " " + unitLabel + " · всего " + quote.quantity + " шт."}
+          </small>
         </div>
         <a className="button button-gold" href="#request">Оставить заявку <span aria-hidden="true">↗</span></a>
       </div>
