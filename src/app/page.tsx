@@ -140,6 +140,7 @@ export default async function Home({
                 <h2>Для каждого<br /><em>своё окно.</em></h2>
               </div>
               <p className="section-intro">У каждого пространства свои привычки, свет и ритм. Поможем подобрать решение, которое будет уместно именно здесь.</p>
+              <Link className="text-link catalog-profile-link" href="/profiles">Смотреть профильные системы <span aria-hidden="true">↗</span></Link>
             </div>
 
             <div className="product-grid">
