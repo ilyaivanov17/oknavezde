@@ -117,9 +117,9 @@ try {
   }
   if ($path==='admin/login' && $method==='POST') {
     $b=body(); $cfg=require dirname(__DIR__).'/private/config.php';
-    if (!$cfg['admin_password']) respond(['error'=>'admin_not_configured'],503);
-    if (!is_string($b['password']??null) || !hash_equals($cfg['admin_password'],$b['password'])) respond(['error'=>'invalid_password'],401);
-    $exp=time()+43200; $token=$exp.'.'.hash_hmac('sha256',(string)$exp,$cfg['admin_password']);
+    if (empty($cfg['admin_password_hash'])) respond(['error'=>'admin_not_configured'],503);
+    if (!is_string($b['password']??null) || !password_verify($b['password'],$cfg['admin_password_hash'])) respond(['error'=>'invalid_password'],401);
+    $exp=time()+43200; $token=$exp.'.'.hash_hmac('sha256',(string)$exp,$cfg['admin_password_hash']);
     setcookie('okna_admin_session',$token,['expires'=>$exp,'path'=>'/','secure'=>!empty($_SERVER['HTTPS']),'httponly'=>true,'samesite'=>'Strict']);
     respond(['ok'=>true]);
   }
