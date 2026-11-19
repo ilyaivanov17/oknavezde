@@ -135,6 +135,8 @@ export function QuoteProvider({
     const sillColor = params.get("sillColor");
     if (sillColor && ["white", "marble", "oak", "anthracite"].includes(sillColor)) patch.sillColor = sillColor as SillColor;
     if (Object.keys(patch).length) {
+      // URL query parameters are an external browser input in the static-hosting build.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSpecification((current) => ({ ...current, ...patch }));
     }
   }, []);
