@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       $put->execute(['markup',json_encode(['single'=>30,'double'=>30,'blind'=>30,'balcony'=>30])]);
       $put->execute(['markup_updated_at',json_encode(gmdate('c'))]);
       $private=__DIR__.'/private'; if(!is_dir($private)) mkdir($private,0750,true);
-      $config="<?php\nreturn ".var_export(['db_host'=>$host,'db_name'=>$name,'db_user'=>$user,'db_password'=>$pass,'admin_password'=>$admin,'telegram_bot_token'=>$bot,'telegram_chat_id'=>$chat],true).";\n";
+      $config="<?php\nreturn ".var_export(['db_host'=>$host,'db_name'=>$name,'db_user'=>$user,'db_password'=>$pass,'admin_password_hash'=>password_hash($admin, PASSWORD_DEFAULT),'telegram_bot_token'=>$bot,'telegram_chat_id'=>$chat],true).";\n";
       file_put_contents($private.'/config.php',$config,LOCK_EX); chmod($private.'/config.php',0600);
       $done=true;
     } catch(Throwable $e) { $error='Не удалось подключиться или создать таблицы. Проверьте данные MySQL. Подробность записана в журнал PHP.'; error_log('Okna installer: '.$e->getMessage()); }
