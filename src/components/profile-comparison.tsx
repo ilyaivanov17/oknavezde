@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
-import type { Construction, Hardware, PublicPricingCatalog } from "@/lib/quote";
+import type { Construction, GlassPriority, Hardware, PublicPricingCatalog } from "@/lib/quote";
 import { PROFILE_BRANDS, type ProfileBrand } from "@/lib/profile-brands";
 
 type PriceOption = {
@@ -46,6 +46,60 @@ const constructionOptions: { value: Construction; label: string; unit: "м²" | 
 ];
 
 const grades = ["Эконом", "Комфорт", "Бизнес"];
+
+const glazingOptions: {
+  id: GlassPriority;
+  number: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}[] = [
+  {
+    id: "no_preference",
+    number: "01",
+    title: "Помогите выбрать",
+    subtitle: "Пока без предпочтений",
+    description: "Оставим выбор стеклопакета на обсуждение. Менеджер поможет подобрать решение под помещение и условия.",
+  },
+  {
+    id: "warmth",
+    number: "02",
+    title: "Сохранить тепло",
+    subtitle: "Приоритет — тепло",
+    description: "Отметим пожелание по сохранению тепла в помещении. Конкретный состав стеклопакета будет уточнён отдельно.",
+  },
+  {
+    id: "quiet",
+    number: "03",
+    title: "Больше тишины",
+    subtitle: "Приоритет — тишина",
+    description: "Отметим пожелание по снижению уличного шума. Подходящее решение по остеклению менеджер уточнит отдельно.",
+  },
+];
+
+const inspirationPhotos = [
+  {
+    image: "https://images.unsplash.com/photo-1773754532196-014342510e64?auto=format&fit=crop&fm=jpg&ixid=NHwxMJA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+    title: "Современное окно в интерьере",
+    caption: "Свет, пространство и вид за окном",
+    photographer: "Clay Banks",
+    source: "https://unsplash.com/photos/modern-living-room-with-stylish-furniture-and-large-windows-FL-ZcDK8tMo",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1659956608657-8d649f07da6b?auto=format&fit=crop&fm=jpg&ixid=NHwxMJA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+    title: "Мягкий дневной свет",
+    caption: "Фотопример жилого пространства с окном",
+    photographer: "Llana",
+    source: "https://unsplash.com/photos/a-living-room-with-a-large-window-LGVvymcWZzg",
+  },
+  {
+    image: "https://images.unsplash.com/photo-1676389317353-1d553659ea69?auto=format&fit=crop&fm=jpg&ixid=NHwxMJA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+    title: "Уют в любое время года",
+    caption: "Окно как часть домашней атмосферы",
+    photographer: "Evan Wise",
+    source: "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-large-window-tCZEqwk0wQw",
+  },
+];
 
 function formatPrice(value: number) {
   return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(value) + " ₽";
@@ -161,6 +215,53 @@ function WindowSketch({ construction }: { construction: Construction }) {
   );
 }
 
+function GlazingPreferenceVisual({ priority }: { priority: GlassPriority }) {
+  return (
+    <svg className={"glazing-preference-illustration glazing-" + priority} viewBox="0 0 360 220" role="img" aria-label="Схематичная иллюстрация пожелания к остеклению">
+      <defs>
+        <linearGradient id="glazingGlass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f9f5e9" stopOpacity=".9" />
+          <stop offset="100%" stopColor="#b8cbc1" stopOpacity=".55" />
+        </linearGradient>
+        <linearGradient id="glazingFrame" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#eee9dd" />
+          <stop offset="100%" stopColor="#b5b0a4" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="180" cy="198" rx="112" ry="8" fill="#1d2821" opacity=".08" />
+      <rect x="76" y="21" width="208" height="165" rx="2" fill="url(#glazingFrame)" />
+      <rect x="88" y="33" width="184" height="141" fill="url(#glazingGlass)" stroke="#9da99e" strokeWidth="4" />
+      <path d="M180 34V173" stroke="#9da99e" strokeWidth="4" />
+      <path d="M101 47H168M192 47H259" stroke="#fff" strokeWidth="2" opacity=".52" />
+      {priority === "warmth" && (
+        <>
+          <circle cx="38" cy="73" r="17" fill="#d5b77d" opacity=".85" />
+          <path d="M38 43V34M38 112V103M8 73H0M76 73H67M17 52L10 45M66 101L59 94M17 94L10 101M66 45L59 52" stroke="#c5a36e" strokeWidth="2" strokeLinecap="round" />
+          <path d="M47 63C63 55 70 67 70 78M47 83C61 92 67 85 70 78" stroke="#ba965b" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <path d="M292 60C309 52 322 58 327 69M292 92C309 84 322 90 327 101M292 124C309 116 322 122 327 133" stroke="#ba965b" strokeWidth="2" strokeLinecap="round" fill="none" opacity=".65" />
+        </>
+      )}
+      {priority === "quiet" && (
+        <>
+          <path d="M17 58H27L41 47V90L27 79H17Z" fill="#bd9d69" opacity=".8" />
+          <path d="M48 55C60 64 60 75 48 84M60 44C80 60 80 80 60 96M72 34C100 58 100 82 72 106" stroke="#bd9d69" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          <path d="M291 55C301 64 301 75 291 84M303 44C323 60 323 80 303 96M315 34C339 58 339 82 315 106" stroke="#bd9d69" strokeWidth="1.7" strokeLinecap="round" fill="none" opacity=".28" />
+          <path d="M267 112L277 122L267 132" stroke="#8c9c91" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+      {priority === "no_preference" && (
+        <>
+          <circle cx="42" cy="60" r="13" fill="#d7c59f" opacity=".7" />
+          <path d="M42 38V31M42 89V82M20 60H13M71 60H64" stroke="#c4aa7e" strokeWidth="2" strokeLinecap="round" />
+          <path d="M23 117L47 101M23 137L58 114M292 117L316 101M292 137L327 114" stroke="#a9bbb0" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+        </>
+      )}
+      <path d="M88 186H272" stroke="#a69b82" strokeWidth="2" />
+      <path d="M97 192H263" stroke="#fff" strokeWidth="1" opacity=".8" />
+    </svg>
+  );
+}
+
 export default function ProfileComparison() {
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -168,6 +269,7 @@ export default function ProfileComparison() {
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(["rehau", "kbe"]);
   const [selectedModels, setSelectedModels] = useState<Record<string, string>>({});
   const [selectedHardware, setSelectedHardware] = useState<Record<string, string>>({});
+  const [glassPriority, setGlassPriority] = useState<GlassPriority>("no_preference");
 
   useEffect(() => {
     let active = true;
@@ -303,6 +405,47 @@ export default function ProfileComparison() {
           </div>
         </div>
 
+        <section className="compare-glazing-section" aria-labelledby="compare-glazing-title">
+          <div className="compare-glazing-heading">
+            <div>
+              <span className="eyebrow"><i className="section-mark" /> ДОПОЛНИТЕЛЬНЫЙ ВЫБОР</span>
+              <h2 id="compare-glazing-title">Какой комфорт<br /><em>важнее вам?</em></h2>
+            </div>
+            <p>Это пожелание к будущему стеклопакету. Оно попадёт в заявку, а точный состав остекления менеджер подберёт отдельно.</p>
+          </div>
+          <div className="compare-glazing-layout">
+            <div className="compare-glazing-options">
+              {glazingOptions.map((item) => (
+                <button
+                  className={glassPriority === item.id ? "compare-glazing-option is-active" : "compare-glazing-option"}
+                  type="button"
+                  key={item.id}
+                  onClick={() => setGlassPriority(item.id)}
+                  aria-pressed={glassPriority === item.id}
+                >
+                  <span className="compare-glazing-option-number">{item.number}</span>
+                  <span className="compare-glazing-option-copy"><b>{item.title}</b><small>{item.subtitle}</small></span>
+                  <i aria-hidden="true">{glassPriority === item.id ? "✓" : "↗"}</i>
+                </button>
+              ))}
+            </div>
+            <div className="compare-glazing-visual">
+              <div className="compare-glazing-visual-top"><span>ВАШ ПРИОРИТЕТ</span><span>СХЕМА ДЛЯ ПОНИМАНИЯ</span></div>
+              <GlazingPreferenceVisual priority={glassPriority} />
+              <h3>{glazingOptions.find((item) => item.id === glassPriority)?.title}</h3>
+              <p>{glazingOptions.find((item) => item.id === glassPriority)?.description}</p>
+              <small>Иллюстрация условная и не обозначает число стёкол или технические характеристики.</small>
+              <Link className="compare-glazing-to-calculator" href={"/?construction=" + construction + "&glassPriority=" + glassPriority + "#selection"}>
+                Передать пожелание в калькулятор <span>↗</span>
+              </Link>
+            </div>
+          </div>
+          <div className="compare-glazing-footnote">
+            <span>ПОМНИТЕ</span>
+            <p>Выбранное пожелание не меняет цену в этом сравнении: текущий прайс отдельно не тарифицирует варианты стеклопакета. Оно передаётся в заявку как ориентир для дальнейшего подбора.</p>
+          </div>
+        </section>
+
         {loadState === "loading" && (
           <div className="profile-state"><span className="profile-loading-mark" /> Загружаем розничные цены для сравнения…</div>
         )}
@@ -331,7 +474,7 @@ export default function ProfileComparison() {
                     + (construction === "balcony" ? "&balconyOptionId=" : "&productId=") + encodeURIComponent(model.id)
                     + "&grade=" + encodeURIComponent(model.grade)
                     + ((construction === "single" || construction === "double") && option ? "&hardware=" + encodeURIComponent(option.hardware) : "")
-                    + "#selection"
+                    + "&glassPriority=" + glassPriority + "#selection"
                   : "/#selection";
 
                 return (
@@ -429,6 +572,30 @@ export default function ProfileComparison() {
             )}
           </>
         )}
+
+        <section className="compare-photo-gallery" aria-labelledby="compare-photo-title">
+          <div className="compare-photo-heading">
+            <div>
+              <span className="eyebrow"><i className="section-mark" /> ВДОХНОВЕНИЕ ДЛЯ ВАШЕГО ДОМА</span>
+              <h2 id="compare-photo-title">Окна, которые<br /><em>меняют пространство.</em></h2>
+            </div>
+            <p>Фотографии жилых интерьеров с выразительным остеклением. Это визуальные примеры, а не снимки конкретных моделей из нашего прайс-листа.</p>
+          </div>
+          <div className="compare-photo-grid">
+            {inspirationPhotos.map((photo, index) => (
+              <article className={"compare-photo-card compare-photo-card-" + (index + 1)} key={photo.photographer}>
+                <div className="compare-photo-image" role="img" aria-label={photo.title} style={{ backgroundImage: "url('" + photo.image + "')" }}>
+                  <span>0{index + 1} / 03</span>
+                </div>
+                <div className="compare-photo-card-copy">
+                  <h3>{photo.title}</h3>
+                  <p>{photo.caption}</p>
+                  <Link href={photo.source} target="_blank" rel="noreferrer">Фото: {photo.photographer} / Unsplash ↗</Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <div className="profile-compare-disclaimer">
           <b>Важно о сравнении</b>
