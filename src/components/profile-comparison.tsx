@@ -29,7 +29,7 @@ type LoadState = "loading" | "ready" | "error";
 
 const matchers: Record<string, RegExp> = {
   rehau: /rehau/i,
-  kbe: /\bkbe\b/i,
+  kbe: /\\bkbe\\b/i,
   brusbox: /brusbox/i,
   proplex: /proplex/i,
   novotex: /novotex/i,
@@ -38,11 +38,11 @@ const matchers: Record<string, RegExp> = {
   diamand: /diamand/i,
 };
 
-const constructionOptions: { value: Construction; label: string; unit: string }[] = [
-  { value: "single", label: "Одностворчатое окно", unit: "м²" },
-  { value: "double", label: "Двухстворчатое окно", unit: "м²" },
-  { value: "blind", label: "Глухое окно", unit: "м²" },
-  { value: "balcony", label: "Балконный блок", unit: "шт." },
+const constructionOptions: { value: Construction; label: string; unit: "м²" | "шт."; compact: string }[] = [
+  { value: "single", label: "Одностворчатое окно", unit: "м²", compact: "Одностворчатое" },
+  { value: "double", label: "Двухстворчатое окно", unit: "м²", compact: "Двухстворчатое" },
+  { value: "blind", label: "Глухое окно", unit: "м²", compact: "Глухое" },
+  { value: "balcony", label: "Балконный блок", unit: "шт.", compact: "Балконный блок" },
 ];
 
 const grades = ["Эконом", "Комфорт", "Бизнес"];
@@ -104,6 +104,62 @@ function getModels(
     .sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || a.name.localeCompare(b.name, "ru"));
 }
 
+function WindowSketch({ construction }: { construction: Construction }) {
+  const isBalcony = construction === "balcony";
+  const isDouble = construction === "double";
+  const isBlind = construction === "blind";
+
+  return (
+    <svg className="compare-window-sketch" viewBox="0 0 320 190" role="img" aria-label="Иллюстрация формы выбранной конструкции">
+      <defs>
+        <linearGradient id="compareGlass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f8f5ec" />
+          <stop offset="100%" stopColor="#cbd7d0" />
+        </linearGradient>
+        <linearGradient id="compareFrame" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#e6e1d5" />
+          <stop offset="100%" stopColor="#b9b5a9" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="160" cy="169" rx="112" ry="8" fill="#202923" opacity=".08" />
+      <rect x="32" y="16" width="256" height="146" rx="3" fill="url(#compareFrame)" />
+      <rect x="42" y="26" width="236" height="126" fill="#bfc8c1" />
+      {isBalcony ? (
+        <>
+          <rect x="49" y="33" width="91" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="149" y="33" width="120" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <path d="M209 36V142" stroke="#a3aa9f" strokeWidth="4" />
+          <path d="M250 86V101" stroke="#8b8d81" strokeWidth="3" strokeLinecap="round" />
+          <path d="M51 94H138" stroke="#ffffff" strokeWidth="1" opacity=".46" />
+          <path d="M151 94H267" stroke="#ffffff" strokeWidth="1" opacity=".46" />
+        </>
+      ) : isDouble ? (
+        <>
+          <rect x="49" y="33" width="106" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <rect x="165" y="33" width="104" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <path d="M151 34V144" stroke="#a3aa9f" strokeWidth="5" />
+          <path d="M61 45L143 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
+          <path d="M177 45L257 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
+          <path d="M145 85H151" stroke="#8b8d81" strokeWidth="3" strokeLinecap="round" />
+        </>
+      ) : isBlind ? (
+        <>
+          <rect x="49" y="33" width="220" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <path d="M62 45L254 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
+        </>
+      ) : (
+        <>
+          <rect x="49" y="33" width="220" height="112" fill="url(#compareGlass)" stroke="#a3aa9f" strokeWidth="5" />
+          <path d="M61 45L254 45" stroke="#ffffff" strokeWidth="1" opacity=".55" />
+          <path d="M261 87V101" stroke="#8b8d81" strokeWidth="3" strokeLinecap="round" />
+        </>
+      )}
+      <path d="M22 164H298" stroke="#b8b2a5" strokeWidth="2" />
+      <path d="M31 169H289" stroke="#ffffff" strokeWidth="1" opacity=".7" />
+    </svg>
+  );
+}
+
 export default function ProfileComparison() {
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -157,60 +213,92 @@ export default function ProfileComparison() {
   }
 
   const selectedConstruction = constructionOptions.find((item) => item.value === construction) ?? constructionOptions[1];
-  const lowestComparison = comparisons.reduce<SelectedComparison | null>((lowest, current) => {
-    if (!current.option) return lowest;
-    if (!lowest?.option || current.option.price < lowest.option.price) return current;
-    return lowest;
-  }, null);
+  const rankedComparisons = comparisons
+    .filter((item) => item.option)
+    .sort((left, right) => (left.option?.price ?? 0) - (right.option?.price ?? 0));
+  const lowestComparison = rankedComparisons[0] ?? null;
+  const highestPrice = rankedComparisons.reduce((highest, item) => Math.max(highest, item.option?.price ?? 0), 0);
+  const priceSpread = rankedComparisons.length > 1
+    ? (rankedComparisons[rankedComparisons.length - 1].option?.price ?? 0) - (rankedComparisons[0].option?.price ?? 0)
+    : 0;
 
   return (
     <section className="profile-compare-content">
       <div className="shell">
-        <div className="profile-compare-controls">
-          <div className="profile-compare-control-block">
-            <label htmlFor="compare-construction">01 / ТИП КОНСТРУКЦИИ</label>
-            <select
-              id="compare-construction"
-              value={construction}
-              onChange={(event) => {
-                const nextConstruction = event.target.value as Construction;
-                setConstruction(nextConstruction);
-                setSelectedModels({});
-                setSelectedHardware({});
-                if (catalog) {
-                  setSelectedSlugs((current) => current.filter((slug) => {
-                    const brand = PROFILE_BRANDS.find((item) => item.slug === slug);
-                    return brand ? getModels(catalog, brand, nextConstruction).length > 0 : false;
-                  }));
-                }
-              }}
-            >
-              {constructionOptions.map((item) => (
-                <option value={item.value} key={item.value}>{item.label}</option>
-              ))}
-            </select>
-            <small>{construction === "balcony" ? "Стоимость готового блока за штуку" : "Цены для сравнения указаны за квадратный метр"}</small>
+        <div className="compare-intro-row">
+          <div>
+            <span className="eyebrow"><i className="section-mark" /> ИНТЕРАКТИВНЫЙ ПОДБОР</span>
+            <h2>Сравнение,<br /><em>которое понятно.</em></h2>
           </div>
-          <div className="profile-compare-control-block profile-compare-brand-control">
-            <label>02 / ВЫБЕРИТЕ СИСТЕМЫ · ДО 3</label>
-            <div className="profile-compare-brand-options">
+          <p>Выберите одинаковый тип конструкции, а затем настройте конкретные модели. Мы покажем различия в ассортименте, комплектации и ориентировочной стоимости.</p>
+        </div>
+
+        <div className="compare-builder">
+          <div className="compare-builder-top">
+            <span>01 <b>ФОРМАТ ОКНА</b></span>
+            <small>Сначала выберите, что будем сравнивать</small>
+          </div>
+          <div className="compare-construction-tabs" role="group" aria-label="Тип конструкции">
+            {constructionOptions.map((item) => (
+              <button
+                className={construction === item.value ? "compare-construction-tab is-active" : "compare-construction-tab"}
+                type="button"
+                key={item.value}
+                aria-pressed={construction === item.value}
+                onClick={() => {
+                  setConstruction(item.value);
+                  setSelectedModels({});
+                  setSelectedHardware({});
+                  if (catalog) {
+                    setSelectedSlugs((current) => current.filter((slug) => {
+                      const brand = PROFILE_BRANDS.find((candidate) => candidate.slug === slug);
+                      return brand ? getModels(catalog, brand, item.value).length > 0 : false;
+                    }));
+                  }
+                }}
+              >
+                <span className="compare-tab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 32 24" fill="none">
+                    <rect x="2" y="2" width="28" height="20" stroke="currentColor" strokeWidth="1.4" />
+                    {item.value === "double" && <path d="M16 2V22" stroke="currentColor" strokeWidth="1.2" />}
+                    {item.value === "balcony" && <><path d="M12 2V22M22 2V22" stroke="currentColor" strokeWidth="1.2" /><path d="M26 12V15" stroke="currentColor" /></>}
+                    {item.value === "single" && <path d="M5 5H27V19H5Z" stroke="currentColor" strokeWidth=".8" opacity=".5" />}
+                  </svg>
+                </span>
+                <span>{item.compact}</span>
+                {construction === item.value && <i aria-hidden="true">✓</i>}
+              </button>
+            ))}
+          </div>
+
+          <div className="compare-builder-bottom">
+            <div className="compare-builder-top">
+              <span>02 <b>ПРОФИЛЬНЫЕ СИСТЕМЫ</b></span>
+              <small>Выберите от двух до трёх для сравнения</small>
+            </div>
+            <div className="compare-brand-picker">
               {PROFILE_BRANDS.map((brand) => {
                 const available = availableBrands.some((item) => item.slug === brand.slug);
                 const checked = selectedSlugs.includes(brand.slug);
                 return (
-                  <label className={checked ? "compare-brand-option is-selected" : "compare-brand-option"} key={brand.slug}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={!available || (!checked && selectedSlugs.length >= 3)}
-                      onChange={(event) => toggleBrand(brand, event.target.checked)}
-                    />
-                    <span>{brand.name}</span>
-                  </label>
+                  <button
+                    type="button"
+                    key={brand.slug}
+                    className={"compare-brand-chip" + (checked ? " is-selected" : "")}
+                    disabled={loadState !== "ready" || !available || (!checked && selectedSlugs.length >= 3)}
+                    aria-pressed={checked}
+                    onClick={() => toggleBrand(brand, !checked)}
+                  >
+                    <span>{brand.accent}</span>{brand.name}
+                    {checked && <i aria-hidden="true">✓</i>}
+                  </button>
                 );
               })}
             </div>
-            <small>Сравнивайте только системы, для которых есть позиции выбранного типа в текущем прайсе.</small>
+            <div className="compare-builder-foot">
+              <span>{selectedSlugs.length} ИЗ 3 ВЫБРАНО</span>
+              <span>{selectedConstruction.label} · цена за {selectedConstruction.unit}</span>
+            </div>
           </div>
         </div>
 
@@ -221,83 +309,129 @@ export default function ProfileComparison() {
           <div className="profile-state profile-state-error">Не удалось загрузить актуальные цены. Обновите страницу или попробуйте позже.</div>
         )}
         {loadState === "ready" && selectedSlugs.length < 2 && (
-          <div className="profile-compare-empty">Выберите минимум две профильные системы, чтобы увидеть сравнение.</div>
+          <div className="profile-compare-empty">Добавьте ещё одну систему — и сравнение появится здесь.</div>
         )}
         {loadState === "ready" && selectedSlugs.length >= 2 && (
           <>
-            <div className="profile-compare-results-heading">
+            <div className="compare-result-topline">
               <div>
-                <span className="eyebrow"><i className="section-mark" /> СРАВНЕНИЕ ПО ПРАЙСУ</span>
-                <h2>Сопоставьте<br /><em>варианты.</em></h2>
+                <span className="eyebrow"><i className="section-mark" /> 03 / РЕЗУЛЬТАТ СРАВНЕНИЯ</span>
+                <h2>Ваши варианты<br /><em>рядом.</em></h2>
               </div>
-              <p>{selectedConstruction.label}. Выберите модель и вариант фурнитуры для каждой системы — стоимость обновится автоматически.</p>
+              <div className="compare-result-count"><strong>{comparisons.length.toString().padStart(2, "0")}</strong><span>СИСТЕМЫ<br />В СРАВНЕНИИ</span></div>
             </div>
 
             <div className="profile-compare-grid" style={{ gridTemplateColumns: "repeat(" + comparisons.length + ", minmax(0, 1fr))" }}>
-              {comparisons.map(({ brand, models, model, option }) => (
-                <article className="profile-compare-card" key={brand.slug}>
-                  <div className="profile-compare-card-top">
-                    <span>{brand.accent}</span>
-                    <small>{brand.name}</small>
-                  </div>
-                  {model ? (
-                    <>
-                      <label className="profile-compare-field">
-                        <span>МОДЕЛЬ / ВАРИАНТ</span>
-                        <select
-                          value={model.id}
-                          onChange={(event) => setSelectedModels((current) => ({ ...current, [brand.slug]: event.target.value }))}
-                        >
-                          {models.map((item) => (
-                            <option value={item.id} key={item.id}>{item.name}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <div className="profile-compare-grade">
-                        <span>КЛАСС</span><b>{model.grade}</b>
+              {comparisons.map(({ brand, models, model, option }, index) => {
+                const priceWidth = option && highestPrice > 0 ? Math.max(8, (option.price / highestPrice) * 100) : 0;
+                const isLowest = Boolean(option && lowestComparison?.brand.slug === brand.slug);
+                const calculatorHref = model
+                  ? "/?construction=" + construction
+                    + (construction === "balcony" ? "&balconyOptionId=" : "&productId=") + encodeURIComponent(model.id)
+                    + "&grade=" + encodeURIComponent(model.grade)
+                    + ((construction === "single" || construction === "double") && option ? "&hardware=" + encodeURIComponent(option.hardware) : "")
+                    + "#selection"
+                  : "/#selection";
+
+                return (
+                  <article className={"profile-compare-card" + (isLowest ? " is-lowest" : "")} data-brand={brand.slug} key={brand.slug}>
+                    <div className="compare-card-heading">
+                      <div className="compare-brand-monogram">{brand.accent}</div>
+                      <div className="compare-brand-heading-copy">
+                        <span>СИСТЕМА 0{index + 1}</span>
+                        <h3>{brand.name}</h3>
                       </div>
-                      <label className="profile-compare-field">
-                        <span>{construction === "single" || construction === "double" ? "ФУРНИТУРА" : "КОМПЛЕКТАЦИЯ"}</span>
-                        <select
-                          value={option?.hardware ?? ""}
-                          onChange={(event) => setSelectedHardware((current) => ({ ...current, [brand.slug]: event.target.value }))}
-                          disabled={model.options.length < 2}
-                        >
-                          {model.options.map((item) => (
-                            <option value={item.hardware} key={item.hardware}>{item.hardware}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <div className="profile-compare-price">
-                        <span>РОЗНИЧНЫЙ ОРИЕНТИР</span>
-                        <strong>{option ? formatPrice(option.price) : "—"}</strong>
-                        <small>за {model.unit}</small>
-                      </div>
-                      <Link
-                        className="profile-compare-cta"
-                        href={"/?construction=" + construction + (construction === "balcony" ? "&balconyOptionId=" : "&productId=") + encodeURIComponent(model.id) + "&grade=" + encodeURIComponent(model.grade) + ((construction === "single" || construction === "double") && option ? "&hardware=" + encodeURIComponent(option.hardware) : "") + "#selection"}
-                      >
-                        Выбрать эту модель <i>↗</i>
-                      </Link>
-                    </>
-                  ) : (
-                    <div className="profile-compare-no-model">Для выбранного типа конструкции позиции не найдены.</div>
-                  )}
-                </article>
-              ))}
+                      {isLowest && <span className="compare-lowest-badge">НИЖЕ ПО ЦЕНЕ</span>}
+                    </div>
+
+                    <div className="compare-window-stage">
+                      <div className="compare-window-stage-top"><span>КОНФИГУРАЦИЯ</span><span>{selectedConstruction.compact.toUpperCase()}</span></div>
+                      <WindowSketch construction={construction} />
+                      <small>Схематичное изображение типа конструкции</small>
+                    </div>
+
+                    {model ? (
+                      <>
+                        <label className="compare-select-field">
+                          <span>МОДЕЛЬ ПРОФИЛЯ</span>
+                          <select
+                            value={model.id}
+                            onChange={(event) => setSelectedModels((current) => ({ ...current, [brand.slug]: event.target.value }))}
+                          >
+                            {models.map((item) => (
+                              <option value={item.id} key={item.id}>{item.name}</option>
+                            ))}
+                          </select>
+                        </label>
+
+                        <div className="compare-card-meta">
+                          <span>КЛАСС КОМПЛЕКТАЦИИ</span>
+                          <b className={"compare-grade-pill grade-" + (model.grade === "Эконом" ? "economy" : model.grade === "Комфорт" ? "comfort" : "business")}>{model.grade}</b>
+                        </div>
+
+                        <div className="compare-hardware-block">
+                          <span>{construction === "single" || construction === "double" ? "ВАРИАНТ ФУРНИТУРЫ" : "КОМПЛЕКТАЦИЯ"}</span>
+                          {model.options.length > 1 ? (
+                            <div className="compare-hardware-options">
+                              {model.options.map((item) => (
+                                <button
+                                  type="button"
+                                  key={item.hardware}
+                                  className={(option?.hardware === item.hardware ? "is-active" : "")}
+                                  onClick={() => setSelectedHardware((current) => ({ ...current, [brand.slug]: item.hardware }))}
+                                >
+                                  {item.hardware}
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="compare-hardware-single">{option?.hardware ?? "Не указана"}</div>
+                          )}
+                        </div>
+
+                        <div className="compare-price-block">
+                          <div className="compare-price-label"><span>РОЗНИЧНЫЙ ОРИЕНТИР</span><i>₽</i></div>
+                          <div className="compare-price-value">{option ? formatPrice(option.price) : "—"}</div>
+                          <div className="compare-price-unit">за {model.unit} <span>· цена из текущего прайса</span></div>
+                          <div className="compare-price-track">
+                            <div className="compare-price-track-fill" style={{ width: priceWidth + "%" }} />
+                          </div>
+                          <div className="compare-price-track-caption"><span>Относительно максимума в подборке</span><b>{option && highestPrice ? Math.round((option.price / highestPrice) * 100) + "%" : "—"}</b></div>
+                        </div>
+
+                        <Link className="profile-compare-cta" href={calculatorHref}>
+                          Выбрать эту модель <i>↗</i>
+                        </Link>
+                      </>
+                    ) : (
+                      <div className="profile-compare-no-model">Для выбранного типа конструкции позиции не найдены.</div>
+                    )}
+                  </article>
+                );
+              })}
             </div>
 
-            <div className="profile-compare-summary">
-              <span>САМАЯ НИЗКАЯ ИЗ ВЫБРАННЫХ ЦЕН</span>
-              <strong>{!lowestComparison?.option ? "—" : formatPrice(lowestComparison.option.price) + " / " + selectedConstruction.unit}</strong>
-              <small>{lowestComparison ? "Наименьший ориентир сейчас у " + lowestComparison.brand.name + ". " : ""}Это сравнение выбранных позиций прайса, а не итоговая стоимость окна. Для честного сравнения выбирайте сопоставимые модели и комплектации.</small>
-            </div>
+            {rankedComparisons.length > 0 && (
+              <div className="compare-summary-panel">
+                <div className="compare-summary-main">
+                  <span>МИНИМАЛЬНАЯ ЦЕНА СРЕДИ ВЫБРАННЫХ ВАРИАНТОВ</span>
+                  <strong>{lowestComparison?.option ? formatPrice(lowestComparison.option.price) : "—"}</strong>
+                  <small>{lowestComparison?.brand.name} · за {selectedConstruction.unit}</small>
+                </div>
+                <div className="compare-summary-divider" />
+                <div className="compare-summary-difference">
+                  <span>РАЗНИЦА МЕЖДУ МИНИМУМОМ И МАКСИМУМОМ</span>
+                  <strong>{formatPrice(priceSpread)}</strong>
+                  <small>Среди выбранных моделей и вариантов фурнитуры</small>
+                </div>
+              </div>
+            )}
           </>
         )}
 
         <div className="profile-compare-disclaimer">
-          <b>Что именно сравниваем</b>
-          <p>Класс, модель, варианты фурнитуры и розничный ориентир из текущего прайс-листа. Данные о сопротивлении теплопередаче, шумоизоляции, числе камер и гарантийных сроках здесь не приводятся, поскольку их нет в используемом прайсе. Окончательную комплектацию и стоимость подтверждает менеджер.</p>
+          <b>Важно о сравнении</b>
+          <p>Мы сравниваем ассортимент, класс, доступные варианты фурнитуры и розничные ориентиры из текущего прайс-листа. Схема окна иллюстрирует только тип конструкции. Данные о сопротивлении теплопередаче, шумоизоляции, числе камер и гарантийных сроках здесь не приводятся, поскольку их нет в используемом прайсе. Окончательную комплектацию и стоимость подтверждает менеджер.</p>
         </div>
       </div>
     </section>
