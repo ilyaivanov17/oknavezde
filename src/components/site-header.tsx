@@ -3,15 +3,15 @@
 import { useState } from "react";
 
 const links = [
-  { label: "Окна", href: "#catalog" },
-  { label: "Наш подход", href: "#approach" },
-  { label: "Подбор", href: "#selection" },
-  { label: "Как заказать", href: "#process" },
+  { label: "Окна", href: "/#catalog" },
+  { label: "Наш подход", href: "/#approach" },
+  { label: "Подбор", href: "/#selection" },
+  { label: "Как заказать", href: "/#process" },
 ];
 
 function BrandMark() {
   return (
-    <a className="brand" href="#top" aria-label="Окна Везде — на главную">
+    <a className="brand" href="/#top" aria-label="Окна Везде — на главную">
       <svg className="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <rect x="2.5" y="2.5" width="43" height="43" rx="7" stroke="currentColor" />
         <path d="M24 7.5V40.5M7.5 24H40.5" stroke="currentColor" strokeOpacity=".55" />
@@ -34,7 +34,7 @@ export default function SiteHeader() {
         <div className="shell topline-inner">
           <span><i className="status-dot" /> ЯРОСЛАВЛЬ И ОБЛАСТЬ</span>
           <span className="topline-note">Пластиковые окна для вашего пространства</span>
-          <a href="#request">Связаться с нами <span aria-hidden="true">↗</span></a>
+          <a href="/#request">Связаться с нами <span aria-hidden="true">↗</span></a>
         </div>
       </div>
 
@@ -48,7 +48,7 @@ export default function SiteHeader() {
             ))}
           </nav>
 
-          <a className="header-cta" href="#selection">
+          <a className="header-cta" href="/#selection">
             Подобрать окно <span aria-hidden="true">↗</span>
           </a>
 
