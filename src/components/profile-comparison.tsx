@@ -137,18 +137,16 @@ export default function ProfileComparison() {
 
   const availableBrands = PROFILE_BRANDS.filter((brand) => (availableBySlug[brand.slug]?.length ?? 0) > 0);
 
-  const comparisons: SelectedComparison[] = selectedSlugs
-    .map((slug) => {
-      const brand = PROFILE_BRANDS.find((item) => item.slug === slug);
-      const models = availableBySlug[slug] ?? [];
-      if (!brand) return null;
-      const requestedModel = selectedModels[slug];
-      const model = models.find((item) => item.id === requestedModel) ?? models[0];
-      const requestedHardware = selectedHardware[slug];
-      const option = model?.options.find((item) => item.hardware === requestedHardware) ?? model?.options[0];
-      return { brand, models, model, option };
-    })
-    .filter((item): item is SelectedComparison => item !== null);
+  const comparisons: SelectedComparison[] = selectedSlugs.flatMap((slug): SelectedComparison[] => {
+    const brand = PROFILE_BRANDS.find((item) => item.slug === slug);
+    if (!brand) return [];
+    const models = availableBySlug[slug] ?? [];
+    const requestedModel = selectedModels[slug];
+    const model: ComparableModel | undefined = models.find((item) => item.id === requestedModel) ?? models[0];
+    const requestedHardware = selectedHardware[slug];
+    const option = model?.options.find((item) => item.hardware === requestedHardware) ?? model?.options[0];
+    return [{ brand, models, model, option }];
+  });
 
   function toggleBrand(brand: ProfileBrand, checked: boolean) {
     setSelectedSlugs((current) => {
