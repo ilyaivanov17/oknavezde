@@ -11,6 +11,8 @@ import {
   type QuoteSpecification,
 } from "@/lib/quote";
 import { calculateQuote } from "@/lib/pricing-calculator";
+import { readPriceCatalog } from "@/lib/price-catalog-store";
+import { appendLead } from "@/lib/lead-store";
 import { formatRubles } from "@/lib/pricing-settings";
 import { readPricingSettings } from "@/lib/pricing-settings-store";
 
@@ -143,10 +145,6 @@ export async function POST(request: Request) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  if (!token || !chatId) {
-    return NextResponse.json({ error: "not_configured" }, { status: 503 });
-  }
-
   let body: LeadBody;
   try {
     body = (await request.json()) as LeadBody;
@@ -192,9 +190,27 @@ export async function POST(request: Request) {
   }
 
   const settings = await readPricingSettings();
-  const calculation = calculateQuote(specification, settings);
+  const catalog = await readPriceCatalog();
+  const calculation = calculateQuote(specification, settings, catalog);
   if (!calculation) {
     return NextResponse.json({ error: "invalid_price_option" }, { status: 400 });
+  }
+
+  const savedLead = await appendLead({
+    name,
+    phone,
+    comment,
+    specification,
+    estimate: calculation,
+  });
+
+  if (!token || !chatId) {
+    return NextResponse.json({
+      ok: true,
+      retailTotal: calculation.retailTotal,
+      leadId: savedLead.id,
+      notification: "saved_without_telegram",
+    });
   }
 
   try {
@@ -216,12 +232,27 @@ export async function POST(request: Request) {
 
     if (!telegramResponse.ok || !telegramResult?.ok) {
       console.error("Telegram lead delivery failed:", telegramResult?.description ?? telegramResponse.status);
-      return NextResponse.json({ error: "delivery_failed" }, { status: 502 });
+      return NextResponse.json({
+        ok: true,
+        retailTotal: calculation.retailTotal,
+        leadId: savedLead.id,
+        notification: "telegram_failed",
+      });
     }
 
-    return NextResponse.json({ ok: true, retailTotal: calculation.retailTotal });
+    return NextResponse.json({
+      ok: true,
+      retailTotal: calculation.retailTotal,
+      leadId: savedLead.id,
+      notification: "sent",
+    });
   } catch (error) {
     console.error("Telegram lead delivery error:", error);
-    return NextResponse.json({ error: "delivery_failed" }, { status: 502 });
+    return NextResponse.json({
+      ok: true,
+      retailTotal: calculation.retailTotal,
+      leadId: savedLead.id,
+      notification: "telegram_failed",
+    });
   }
 }
