@@ -6,27 +6,27 @@
 
 Требуется Node.js 20.9 или новее.
 
-\`\`\`bash
+~~~bash
 npm install
 npm run dev
-\`\`\`
+~~~
 
 В Codespaces откройте forwarded port **3000** (кнопка **Open in Browser**).
 
 ## Скрипты
 
-- \`npm run dev\` — локальная разработка
-- \`npm run build\` — production-сборка
-- \`npm run start\` — запуск production-сборки
-- \`npm run lint\` — проверка ESLint
+- **npm run dev** — локальная разработка
+- **npm run build** — production-сборка
+- **npm run start** — запуск production-сборки
+- **npm run lint** — проверка ESLint
 
 ## Структура
 
-- \`src/app/page.tsx\` — главная страница и секции сайта
-- \`src/app/globals.css\` — визуальная система и адаптивные стили
-- \`src/components/site-header.tsx\` — шапка и мобильная навигация
-- \`src/components/configuration-picker.tsx\` — интерактивный предварительный подбор конструкции
-- \`src/components/lead-form.tsx\` — интерфейс заявки
+- **src/app/page.tsx** — главная страница и секции сайта
+- **src/app/globals.css** — визуальная система и адаптивные стили
+- **src/components/site-header.tsx** — шапка и мобильная навигация
+- **src/components/configuration-picker.tsx** — интерактивный предварительный подбор конструкции
+- **src/components/lead-form.tsx** — интерфейс заявки
 
 ## Важно
 
