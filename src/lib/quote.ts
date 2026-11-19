@@ -5,7 +5,8 @@ export type AddOn = "mosquito_net" | "sill" | "child_lock";
 export type ProductGrade = "Эконом" | "Комфорт" | "Бизнес";
 export type SashCount = "one" | "two" | "three";
 export type OpeningStyle = "fixed" | "left" | "right" | "tilt-left" | "tilt-right" | "both";
-export type FrameColor = "white" | "anthracite" | "golden-oak" | "walnut";
+export type FrameColor = "white" | "gray" | "brown" | "anthracite" | "golden-oak" | "walnut";
+import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
 export type SillColor = "white" | "marble" | "oak" | "anthracite";
 
 export type QuoteSpecification = {
@@ -23,6 +24,8 @@ export type QuoteSpecification = {
   sashCount: SashCount;
   openingStyle: OpeningStyle;
   frameColor: FrameColor;
+  profileFinishCategory: ProfileFinishCategory;
+  profileFinishId: ProfileFinishId | "";
   sillColor: SillColor;
   addOns: AddOn[];
 };
@@ -72,6 +75,8 @@ export const DEFAULT_QUOTE: QuoteSpecification = {
   sashCount: "two",
   openingStyle: "tilt-right",
   frameColor: "white",
+  profileFinishCategory: "none",
+  profileFinishId: "",
   sillColor: "white",
   addOns: [],
 };
@@ -107,9 +112,11 @@ export const OPENING_STYLE_LABELS: Record<OpeningStyle, string> = {
 
 export const FRAME_COLOR_LABELS: Record<FrameColor, string> = {
   white: "Белый",
-  anthracite: "Антрацит",
-  "golden-oak": "Золотой дуб",
-  walnut: "Орех",
+  gray: "Серый",
+  brown: "Коричневый",
+  anthracite: "Антрацит (старый вариант)",
+  "golden-oak": "Золотой дуб (старый вариант)",
+  walnut: "Орех (старый вариант)",
 };
 
 export const SILL_COLOR_LABELS: Record<SillColor, string> = {
