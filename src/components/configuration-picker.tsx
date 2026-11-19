@@ -28,6 +28,15 @@ const glassOptions = [
 const addOns = Object.entries(ADD_ON_LABELS) as [AddOn, string][];
 const hardwareNames: Hardware[] = ["VORNE", "UPT", "ROTO"];
 
+function constructionWord(quantity: number) {
+  const lastTwoDigits = quantity % 100;
+  const lastDigit = quantity % 10;
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return "КОНСТРУКЦИЙ";
+  if (lastDigit === 1) return "КОНСТРУКЦИЮ";
+  if (lastDigit >= 2 && lastDigit <= 4) return "КОНСТРУКЦИИ";
+  return "КОНСТРУКЦИЙ";
+}
+
 function WindowSketch({ variant }: { variant: Construction }) {
   return (
     <svg viewBox="0 0 280 184" className="window-sketch" role="img" aria-label={"Схема: " + CONSTRUCTION_LABELS[variant]}>
@@ -243,7 +252,7 @@ export default function ConfigurationPicker() {
           </div>
           {totalPrice !== null && (
             <div className="visual-price">
-              <span>ПРЕДВАРИТЕЛЬНО ЗА {quote.quantity} {quote.quantity === 1 ? "КОНСТРУКЦИЮ" : "КОНСТРУКЦИИ"}</span>
+              <span>ПРЕДВАРИТЕЛЬНО ЗА {quote.quantity} {constructionWord(quote.quantity)}</span>
               <b>{formatRubles(totalPrice)}</b>
               <small>{quote.quantity} × {formatRubles(retailPrice ?? 0)} {unitLabel}</small>
             </div>
