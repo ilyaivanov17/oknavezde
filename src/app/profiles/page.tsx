@@ -25,6 +25,7 @@ export default function ProfilesPage() {
               <h1>Основа<br /><em>вашего окна.</em></h1>
               <p>Собрали профильные системы из актуального каталога «Окна Везде». Сравните модели, класс и доступные варианты фурнитуры, а затем перейдите к предварительному подбору.</p>
               <div className="profiles-hero-meta"><span>08 СЕМЕЙСТВ</span><i /> <span>ЯРОСЛАВЛЬ И ОБЛАСТЬ</span></div>
+              <Link className="profiles-compare-link" href="/profiles/compare">Сравнить профильные системы <span aria-hidden="true">↗</span></Link>
             </div>
             <div className="profiles-hero-visual" aria-hidden="true">
               <div className="profiles-hero-frame"><span /><span /><span /><span /></div>
