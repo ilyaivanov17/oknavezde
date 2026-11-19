@@ -1,0 +1,255 @@
+import SiteHeader from "@/components/site-header";
+import ConfigurationPicker from "@/components/configuration-picker";
+import LeadForm from "@/components/lead-form";
+
+const products = [
+  {
+    number: "01",
+    title: "Для квартиры",
+    description: "Тишина, тепло и больше естественного света в привычном городском ритме.",
+    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1100&q=88",
+    className: "product-apartment",
+  },
+  {
+    number: "02",
+    title: "Для загородного дома",
+    description: "Продуманные решения для больших проёмов, видов и архитектуры дома.",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1100&q=88",
+    className: "product-house",
+  },
+  {
+    number: "03",
+    title: "Балконные блоки",
+    description: "Единое решение для комнаты и балкона — аккуратно и функционально.",
+    image: "https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1100&q=88",
+    className: "product-balcony",
+  },
+];
+
+const process = [
+  { number: "01", title: "Вы рассказываете", text: "Выбираете тип окна и делитесь пожеланиями к будущей конструкции." },
+  { number: "02", title: "Мы уточняем детали", text: "Менеджер связывается с вами и помогает определиться с комплектацией." },
+  { number: "03", title: "Получаете предложение", text: "Подготавливаем индивидуальный расчёт с учётом выбранных параметров." },
+  { number: "04", title: "Принимаете решение", text: "Спокойно изучаете предложение и решаете, как двигаться дальше." },
+];
+
+const advantages = [
+  { number: "01", title: "Под ваш бюджет", text: "Три понятных уровня комплектации: Эконом, Комфорт и Бизнес." },
+  { number: "02", title: "Под ваши задачи", text: "Окна для квартиры, загородного дома и балконные блоки." },
+  { number: "03", title: "Без сложных терминов", text: "Объясняем разницу между вариантами человеческим языком." },
+];
+
+function ArrowUpRight() {
+  return <span className="arrow-up-right" aria-hidden="true">↗</span>;
+}
+
+export default function Home() {
+  return (
+    <>
+      <div id="top" />
+      <SiteHeader />
+
+      <main>
+        <section className="hero" aria-labelledby="hero-title">
+          <div
+            className="hero-image"
+            role="img"
+            aria-label="Светлая современная гостиная с панорамными окнами"
+            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2200&q=92')" }}
+          />
+          <div className="hero-overlay" />
+          <div className="shell hero-content">
+            <div className="hero-copy">
+              <span className="eyebrow eyebrow-light"><i className="status-dot status-dot-gold" /> ОКНА ДЛЯ ЖИЗНИ В ЯРОСЛАВЛЕ</span>
+              <h1 id="hero-title">Больше света.<br /><em>Больше</em> вашего.</h1>
+              <p>Подбираем пластиковые окна, которые становятся естественной частью вашего дома — по стилю, задачам и бюджету.</p>
+              <div className="hero-actions">
+                <a className="button button-gold" href="#selection">Подобрать окно <ArrowUpRight /></a>
+                <a className="button button-outline-light" href="#catalog">Смотреть решения <span aria-hidden="true">↓</span></a>
+              </div>
+            </div>
+
+            <div className="hero-side-note">
+              <span className="note-index">01 / 03</span>
+              <span className="note-line" />
+              <p>Продуманная<br />деталь вашего<br /><em>пространства.</em></p>
+              <span className="note-caption">ИНДИВИДУАЛЬНЫЙ ПОДХОД К КАЖДОМУ ОКНУ</span>
+            </div>
+
+            <div className="hero-bottom">
+              <span>ОКНА ВЕЗДЕ <i>—</i> ПРОСТРАНСТВО КОМФОРТА</span>
+              <a href="#catalog">ЛИСТАЙТЕ НИЖЕ <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+        </section>
+
+        <section className="promise-strip" aria-label="Наши принципы">
+          <div className="shell promise-grid">
+            <div className="promise-item"><span className="promise-symbol">✳</span><span>Индивидуальное<br />изготовление</span></div>
+            <div className="promise-item"><span className="promise-symbol">◌</span><span>Подбор под ваши<br />задачи и бюджет</span></div>
+            <div className="promise-item"><span className="promise-symbol">⌁</span><span>Понятно о сложном<br />и без лишних слов</span></div>
+            <div className="promise-signature">Окна — это<br /><em>больше, чем рама.</em></div>
+          </div>
+        </section>
+
+        <section className="section catalog-section" id="catalog">
+          <div className="shell">
+            <div className="section-heading section-heading-row">
+              <div>
+                <span className="eyebrow"><i className="section-mark" /> 01 / КАТАЛОГ РЕШЕНИЙ</span>
+                <h2>Для каждого<br /><em>своё окно.</em></h2>
+              </div>
+              <p className="section-intro">У каждого пространства свои привычки, свет и ритм. Поможем подобрать решение, которое будет уместно именно здесь.</p>
+            </div>
+
+            <div className="product-grid">
+              {products.map((product) => (
+                <article className={"product-card " + product.className} key={product.number}>
+                  <a className="product-image" href="#selection" style={{ backgroundImage: "url('" + product.image + "')" }} aria-label={"Подобрать: " + product.title}>
+                    <span className="product-number">{product.number} / 03</span>
+                    <span className="product-image-arrow"><ArrowUpRight /></span>
+                  </a>
+                  <div className="product-copy">
+                    <div><h3>{product.title}</h3><p>{product.description}</p></div>
+                    <a className="round-arrow" href="#selection" aria-label={"Подобрать " + product.title}><ArrowUpRight /></a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="approach-section" id="approach">
+          <div className="shell approach-grid">
+            <div className="approach-image-wrap">
+              <div className="approach-image" role="img" aria-label="Светлый интерьер с большим окном" />
+              <div className="image-stamp"><span>OV</span><small>ОКНА<br />ВЕЗДЕ</small></div>
+              <span className="image-side-label">СВЕТ · ТИШИНА · КОМФОРТ</span>
+            </div>
+            <div className="approach-copy">
+              <span className="eyebrow"><i className="section-mark" /> 02 / НАШ ПОДХОД</span>
+              <h2>Хорошее окно<br />не привлекает<br /><em>внимание.</em></h2>
+              <p className="approach-lead">Оно просто делает дом лучше.</p>
+              <p className="approach-description">Мы начинаем не с технических характеристик, а с ваших задач. Важно понять, где будет стоять окно, что для вас значит комфорт и какой результат вы хотите получить.</p>
+              <div className="advantage-list">
+                {advantages.map((item) => (
+                  <div className="advantage-row" key={item.number}>
+                    <span>{item.number}</span>
+                    <div><h3>{item.title}</h3><p>{item.text}</p></div>
+                    <span className="advantage-plus">↗</span>
+                  </div>
+                ))}
+              </div>
+              <a className="text-link" href="#request">Обсудить вашу задачу <ArrowUpRight /></a>
+            </div>
+          </div>
+        </section>
+
+        <section className="selection-section" id="selection">
+          <div className="shell">
+            <div className="selection-heading">
+              <span className="eyebrow eyebrow-light"><i className="section-mark section-mark-gold" /> 03 / ПРЕДВАРИТЕЛЬНЫЙ ПОДБОР</span>
+              <h2>Начните с идеи.<br /><em>Остальное подскажем.</em></h2>
+              <p>Выберите тип конструкции и уровень комплектации. Это поможет нам быстрее понять ваш запрос.</p>
+            </div>
+            <ConfigurationPicker />
+          </div>
+        </section>
+
+        <section className="process-section" id="process">
+          <div className="shell">
+            <div className="section-heading section-heading-row process-heading">
+              <div>
+                <span className="eyebrow"><i className="section-mark" /> 04 / ПОНЯТНЫЙ ПРОЦЕСС</span>
+                <h2>От идеи<br /><em>до решения.</em></h2>
+              </div>
+              <p className="section-intro">Без сложных схем и лишних обещаний. Вы понимаете, что происходит на каждом этапе, и принимаете решение в удобном темпе.</p>
+            </div>
+            <div className="process-grid">
+              {process.map((item) => (
+                <article className="process-step" key={item.number}>
+                  <span className="process-number">{item.number}</span>
+                  <span className="process-line" />
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="process-footnote"><span>ВАШ ТЕМП — НАШ ОРИЕНТИР</span><span>ОТ ПЕРВОГО ВОПРОСА ДО ПРЕДЛОЖЕНИЯ <i>↗</i></span></div>
+          </div>
+        </section>
+
+        <section className="quote-section">
+          <div className="quote-photo" role="img" aria-label="Архитектурный интерьер в мягком дневном свете" />
+          <div className="quote-shade" />
+          <div className="shell quote-content">
+            <span className="eyebrow eyebrow-light">ОКНА ВЕЗДЕ · ЯРОСЛАВЛЬ</span>
+            <blockquote>«Комфорт начинается<br />с того, что <em>вам подходит.</em>»</blockquote>
+            <a className="button button-outline-light" href="#request">Расскажите о своём проекте <ArrowUpRight /></a>
+          </div>
+        </section>
+
+        <section className="faq-section">
+          <div className="shell faq-grid">
+            <div className="faq-heading">
+              <span className="eyebrow"><i className="section-mark" /> ПЕРЕД ТЕМ КАК НАЧАТЬ</span>
+              <h2>Частые<br /><em>вопросы.</em></h2>
+              <p>Собрали короткие ответы на то, что обычно важно знать перед выбором окон.</p>
+            </div>
+            <div className="faq-list">
+              <details open>
+                <summary>Можно ли узнать точную стоимость на сайте?<span>+</span></summary>
+                <p>Нет. Здесь можно предварительно выбрать тип конструкции и комплектацию. Окончательная стоимость зависит от индивидуальных параметров и уточняется менеджером.</p>
+              </details>
+              <details>
+                <summary>Какие варианты комплектации есть?<span>+</span></summary>
+                <p>Для удобства мы используем три понятных уровня: Эконом, Комфорт и Бизнес. Конкретный состав каждого варианта уточняется при подготовке предложения.</p>
+              </details>
+              <details>
+                <summary>Что делать, если я не знаю размеры?<span>+</span></summary>
+                <p>Можно оставить размеры примерными или пропустить этот шаг. Менеджер поможет понять, какие данные нужны для предварительного расчёта.</p>
+              </details>
+              <details>
+                <summary>Как оформляется заказ?<span>+</span></summary>
+                <p>Сначала мы уточняем ваши пожелания и параметры, затем подготавливаем индивидуальное предложение. Решение о заказе вы принимаете после ознакомления с ним.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="contact-section" id="request">
+          <div className="shell contact-grid">
+            <div className="contact-copy">
+              <span className="eyebrow eyebrow-light"><i className="section-mark section-mark-gold" /> СЛЕДУЮЩИЙ ШАГ</span>
+              <h2>Давайте создадим<br /><em>ваш комфорт.</em></h2>
+              <p>Опишите задачу — поможем сориентироваться в вариантах и подготовить индивидуальное предложение.</p>
+              <div className="contact-city"><span className="city-pin">⌖</span><div><b>Ярославль</b><small>Работаем с запросами по городу и области</small></div></div>
+              <div className="contact-note">ОКНА ВЕЗДЕ <span>—</span> ПРОСТРАНСТВО КОМФОРТА</div>
+            </div>
+            <LeadForm />
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="shell footer-main">
+          <a className="brand brand-footer" href="#top" aria-label="Окна Везде — наверх">
+            <svg className="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="43" height="43" rx="7" stroke="currentColor" />
+              <path d="M24 7.5V40.5M7.5 24H40.5" stroke="currentColor" strokeOpacity=".55" />
+              <path d="M14 34V14H21L34 30V14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" strokeLinejoin="round" />
+            </svg>
+            <span className="brand-type"><span className="brand-name">ОКНА ВЕЗДЕ</span><span className="brand-caption">ПРОСТРАНСТВО КОМФОРТА</span></span>
+          </a>
+          <p>Хорошие окна.<br /><em>Хорошее пространство.</em></p>
+          <a className="footer-up" href="#top">НАВЕРХ <span>↑</span></a>
+        </div>
+        <div className="shell footer-bottom">
+          <span>© {new Date().getFullYear()} ОКНА ВЕЗДЕ</span>
+          <span>ПЛАСТИКОВЫЕ ОКНА · ЯРОСЛАВЛЬ</span>
+          <span>СДЕЛАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</span>
+        </div>
+      </footer>
+    </>
+  );
+}
