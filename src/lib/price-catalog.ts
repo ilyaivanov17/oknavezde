@@ -22,6 +22,14 @@ export type BalconyPriceRow = {
   pricePerUnit: number;
 };
 
+export type PriceCatalog = {
+  single: WindowPriceRow[];
+  double: WindowPriceRow[];
+  blind: BlindPriceRow[];
+  balcony: BalconyPriceRow[];
+  updatedAt: string;
+};
+
 export const HARDWARE_LABELS: Record<Hardware, string> = {
   VORNE: "VORNE",
   UPT: "UPT",
