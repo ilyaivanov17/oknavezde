@@ -125,7 +125,7 @@ try {
     $id=bin2hex(random_bytes(16)); $created=gmdate('c'); $status='new';
     $q=db()->prepare('INSERT INTO leads(id,created_at,status,name,phone,comment,specification_json,estimate_json) VALUES(?,?,?,?,?,?,?,?)');
     $q->execute([$id,$created,$status,$name,$phone,$comment,json_encode($s,JSON_UNESCAPED_UNICODE),json_encode($estimate,JSON_UNESCAPED_UNICODE)]);
-    $text="<b>Новая заявка · Окна Везде</b>\nИмя: ".htmlspecialchars($name,ENT_QUOTES,'UTF-8')."\nТелефон: ".htmlspecialchars($phone,ENT_QUOTES,'UTF-8')."\nТип: ".$type."\nПрофиль: ".$product['name']."\nКласс: ".$product['grade']."\nФурнитура: ".$hardwareName."\nРазмер: ".$s['width']." × ".$s['height']." мм\nКоличество: ".$s['quantity']."\nБазовый цвет: ".tg((string)($s['frameColor']??'white'))."\nОтделка: ".tg((string)($s['profileFinishId']??'не выбрана'))."\nЗакупка: ".rub($supplierTotal)."\nПредварительная розница: ".rub($retailTotal)."\nКомментарий: ".htmlspecialchars($comment,ENT_QUOTES,'UTF-8');
+    $text="<b>Новая заявка · Окна Везде</b>\nИмя: ".tg($name)."\nТелефон: ".tg($phone)."\nТип: ".$type."\nПрофиль: ".tg((string)$product['name'])."\nКласс: ".tg((string)$product['grade'])."\nФурнитура: ".tg($hardwareName)."\nРазмер: ".$s['width']." × ".$s['height']." мм\nКоличество: ".$s['quantity']."\nБазовый цвет: ".tg((string)($s['frameColor']??'white'))."\nОтделка: ".tg((string)($s['profileFinishId']??'не выбрана'))."\nЗакупка: ".rub($supplierTotal)."\nПредварительная розница: ".rub($retailTotal)."\nКомментарий: ".tg($comment);
     $sent=telegram($text);
     respond(['ok'=>true,'retailTotal'=>round($retailTotal/100)*100,'leadId'=>$id,'notification'=>$sent?'sent':'saved_without_telegram']);
   }
