@@ -1,11 +1,6 @@
 import "server-only";
 
-import {
-  BALCONY_PRICES,
-  BLIND_PRICES,
-  HARDWARE_LABELS,
-  WINDOW_PRICES,
-} from "@/lib/price-catalog";
+import type { PriceCatalog } from "@/lib/price-catalog";
 import type { QuoteSpecification, Hardware } from "@/lib/quote";
 import type { PricingSettings } from "@/lib/pricing-settings";
 
@@ -25,7 +20,8 @@ export type CalculatedQuote = {
 
 export function calculateQuote(
   specification: QuoteSpecification,
-  settings: PricingSettings
+  settings: PricingSettings,
+  catalog: PriceCatalog
 ): CalculatedQuote | null {
   const markupPercent = settings.markup[specification.construction];
   let productName = "";
@@ -36,7 +32,7 @@ export function calculateQuote(
   let areaSqm: number | null = null;
 
   if (specification.construction === "single" || specification.construction === "double") {
-    const product = WINDOW_PRICES[specification.construction].find(
+    const product = catalog[specification.construction].find(
       (item) => item.id === specification.productId
     );
     if (!product || product.grade !== specification.grade || !specification.hardware) return null;
@@ -50,7 +46,7 @@ export function calculateQuote(
     unitName = "м²";
     areaSqm = (specification.width * specification.height) / 1_000_000;
   } else if (specification.construction === "blind") {
-    const product = BLIND_PRICES.find((item) => item.id === specification.productId);
+    const product = catalog.blind.find((item) => item.id === specification.productId);
     if (!product || product.grade !== specification.grade || specification.hardware !== "") return null;
 
     productName = product.name;
@@ -59,7 +55,7 @@ export function calculateQuote(
     unitName = "м²";
     areaSqm = (specification.width * specification.height) / 1_000_000;
   } else {
-    const product = BALCONY_PRICES.find(
+    const product = catalog.balcony.find(
       (item) => item.id === specification.balconyOptionId
     );
     if (!product || product.grade !== specification.grade) return null;
