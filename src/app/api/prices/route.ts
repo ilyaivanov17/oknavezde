@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  BALCONY_PRICES,
-  BLIND_PRICES,
-  WINDOW_PRICES,
-} from "@/lib/price-catalog";
+import { readPriceCatalog } from "@/lib/price-catalog-store";
 import { readPricingSettings } from "@/lib/pricing-settings-store";
 
 export const runtime = "nodejs";
@@ -12,10 +8,11 @@ export const revalidate = 0;
 
 export async function GET() {
   const settings = await readPricingSettings();
+  const catalog = await readPriceCatalog();
 
   // Only retail prices are sent to the public browser. Factory purchase rates stay server-side.
   const result = {
-    single: WINDOW_PRICES.single.map((row) => ({
+    single: catalog.single.map((row) => ({
       id: row.id,
       name: row.name,
       grade: row.grade,
@@ -26,7 +23,7 @@ export async function GET() {
         ])
       )
     })),
-    double: WINDOW_PRICES.double.map((row) => ({
+    double: catalog.double.map((row) => ({
       id: row.id,
       name: row.name,
       grade: row.grade,
@@ -37,13 +34,13 @@ export async function GET() {
         ])
       )
     })),
-    blind: BLIND_PRICES.map((row) => ({
+    blind: catalog.blind.map((row) => ({
       id: row.id,
       name: row.name,
       grade: row.grade,
       pricePerSqm: row.pricePerSqm * (1 + settings.markup.blind / 100)
     })),
-    balcony: BALCONY_PRICES.map((row) => ({
+    balcony: catalog.balcony.map((row) => ({
       id: row.id,
       name: row.name,
       grade: row.grade,
