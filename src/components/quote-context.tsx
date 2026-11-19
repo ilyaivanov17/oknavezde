@@ -129,7 +129,7 @@ export function QuoteProvider({
     const frameColor = params.get("frameColor");
     if (frameColor && ["white", "gray", "brown", "anthracite", "golden-oak", "walnut"].includes(frameColor)) patch.frameColor = frameColor as FrameColor;
     const finishCategory = params.get("profileFinishCategory");
-    if (finishCategory && ["none", "lamination", "painting", "lg-film", "solid", "wood", "two-tone"].includes(finishCategory)) patch.profileFinishCategory = finishCategory as ProfileFinishCategory;
+    if (finishCategory && ["none", "lamination", "paint-ral", "paint-ral3d", "lg-film", "solid", "wood", "two-tone-white-out", "two-tone-white-in"].includes(finishCategory)) patch.profileFinishCategory = finishCategory as ProfileFinishCategory;
     const finishId = params.get("profileFinishId");
     if (finishId) patch.profileFinishId = finishId as ProfileFinishId;
     const sillColor = params.get("sillColor");
