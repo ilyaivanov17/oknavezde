@@ -79,21 +79,21 @@ const glazingOptions: {
 
 const inspirationPhotos = [
   {
-    image: "https://images.unsplash.com/photo-1773754532196-014342510e64?auto=format&fit=crop&fm=jpg&ixid=NHwxMJA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+    image: "https://images.unsplash.com/photo-1773754532196-014342510e64?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
     title: "Современное окно в интерьере",
     caption: "Свет, пространство и вид за окном",
     photographer: "Clay Banks",
     source: "https://unsplash.com/photos/modern-living-room-with-stylish-furniture-and-large-windows-FL-ZcDK8tMo",
   },
   {
-    image: "https://images.unsplash.com/photo-1659956608657-8d649f07da6b?auto=format&fit=crop&fm=jpg&ixid=NHwxMJA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+    image: "https://images.unsplash.com/photo-1659956608657-8d649f07da6b?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
     title: "Мягкий дневной свет",
     caption: "Фотопример жилого пространства с окном",
     photographer: "Llana",
     source: "https://unsplash.com/photos/a-living-room-with-a-large-window-LGVvymcWZzg",
   },
   {
-    image: "https://images.unsplash.com/photo-1676389317353-1d553659ea69?auto=format&fit=crop&fm=jpg&ixid=NHwxMJA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
+    image: "https://images.unsplash.com/photo-1676389317353-1d553659ea69?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000",
     title: "Уют в любое время года",
     caption: "Окно как часть домашней атмосферы",
     photographer: "Evan Wise",
