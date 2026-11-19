@@ -89,7 +89,7 @@ function WindowPreview({
       : [openingStyle === "left" || openingStyle === "tilt-left" ? 0 : count - 1];
 
   return (
-    <svg className="visual-window-preview" viewBox="0 0 520 365" role="img" aria-label={SASH_COUNT_LABELS[sashCount] + ", " + OPENING_STYLE_LABELS[openingStyle] + ", рама " + FRAME_COLOR_LABELS[frameColor] + ", подоконник " + SILL_COLOR_LABELS[sillColor]}>
+    <svg className="visual-window-preview" viewBox="0 0 520 365" role="img" aria-label={SASH_COUNT_LABELS[sashCount] + ", " + OPENING_STYLE_LABELS[openingStyle] + ", цвет профиля и отделка по выбранному образцу, подоконник " + SILL_COLOR_LABELS[sillColor]}>
       <defs>
         <linearGradient id={uniqueId + "-glass"} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#e8f0e9" />
