@@ -1,48 +1,39 @@
 "use client";
 
+import { useEffect, useMemo } from "react";
 import {
   ADD_ON_LABELS,
+  CONSTRUCTION_LABELS,
+  GLASS_LABELS,
   type AddOn,
   type Construction,
-  CONSTRUCTION_LABELS,
-  type GlassPriority,
-  GLASS_LABELS,
-  type HardwarePriority,
-  type ProfileLevel,
-  PROFILE_LABELS,
+  type Hardware,
 } from "@/lib/quote";
+import { formatRubles } from "@/lib/pricing-settings";
 import { useQuote } from "@/components/quote-context";
 
 const constructions: { id: Construction; detail: string; mark: string }[] = [
-  { id: "single", detail: "Для небольших проёмов", mark: "single" },
-  { id: "double", detail: "Универсальный вариант", mark: "double" },
+  { id: "single", detail: "Одна открывающаяся створка", mark: "single" },
+  { id: "double", detail: "Две створки", mark: "double" },
+  { id: "blind", detail: "Без открывающейся створки", mark: "blind" },
   { id: "balcony", detail: "Окно и дверь", mark: "balcony" },
 ];
 
-const profiles: { id: ProfileLevel; detail: string }[] = [
-  { id: "economy", detail: "Практичный выбор" },
-  { id: "comfort", detail: "Баланс характеристик" },
-  { id: "business", detail: "Больше возможностей" },
-];
-
-const glassOptions: { id: GlassPriority; detail: string }[] = [
-  { id: "no_preference", detail: "Помогите определиться" },
-  { id: "warmth", detail: "Для сохранения тепла" },
-  { id: "quiet", detail: "Для снижения уличного шума" },
-];
-
-const hardwareOptions: { id: HardwarePriority; title: string }[] = [
-  { id: "standard", title: "Стандартные пожелания" },
-  { id: "comfort", title: "Больше внимания удобству" },
+const gradeOptions = ["Эконом", "Комфорт", "Бизнес"] as const;
+const glassOptions = [
+  { id: "no_preference" as const, title: "Пока не определился", detail: "Нужна рекомендация" },
+  { id: "warmth" as const, title: "Тепло", detail: "Сохранение тепла" },
+  { id: "quiet" as const, title: "Тишина", detail: "Снижение уличного шума" },
 ];
 
 const addOns = Object.entries(ADD_ON_LABELS) as [AddOn, string][];
+const hardwareNames: Hardware[] = ["VORNE", "UPT", "ROTO"];
 
 function WindowSketch({ variant }: { variant: Construction }) {
   return (
-    <svg viewBox="0 0 280 184" className="window-sketch" role="img" aria-label="Схема выбранной оконной конструкции">
+    <svg viewBox="0 0 280 184" className="window-sketch" role="img" aria-label="Схематичное изображение конструкции">
       <defs>
-        <linearGradient id="quote-glass" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="window-glass" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#d9e5e2" stopOpacity=".84" />
           <stop offset="1" stopColor="#9cb7b1" stopOpacity=".32" />
         </linearGradient>
@@ -51,23 +42,25 @@ function WindowSketch({ variant }: { variant: Construction }) {
       <rect x="33" y="19" width="214" height="142" fill="#fbfaf6" stroke="#c6a66d" strokeWidth="2" />
       {variant === "single" && (
         <>
-          <rect x="42" y="28" width="196" height="124" fill="url(#quote-glass)" stroke="#8d9b96" strokeWidth="3" />
+          <rect x="42" y="28" width="196" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
           <path d="M140 28V152" stroke="#f8f7f2" strokeWidth="5" />
           <path d="M222 86h5" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
         </>
       )}
       {variant === "double" && (
         <>
-          <rect x="42" y="28" width="93" height="124" fill="url(#quote-glass)" stroke="#8d9b96" strokeWidth="3" />
-          <rect x="145" y="28" width="93" height="124" fill="url(#quote-glass)" stroke="#8d9b96" strokeWidth="3" />
+          <rect x="42" y="28" width="93" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
+          <rect x="145" y="28" width="93" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
           <path d="M135 28V152M140 28V152" stroke="#f8f7f2" strokeWidth="4" />
-          <path d="M124 86h5M150 86h5" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
         </>
+      )}
+      {variant === "blind" && (
+        <rect x="42" y="28" width="196" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
       )}
       {variant === "balcony" && (
         <>
-          <rect x="42" y="28" width="82" height="124" fill="url(#quote-glass)" stroke="#8d9b96" strokeWidth="3" />
-          <rect x="134" y="28" width="104" height="124" fill="url(#quote-glass)" stroke="#8d9b96" strokeWidth="3" />
+          <rect x="42" y="28" width="82" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
+          <rect x="134" y="28" width="104" height="124" fill="url(#window-glass)" stroke="#8d9b96" strokeWidth="3" />
           <path d="M124 28V152M129 28V152M83 28V152" stroke="#f8f7f2" strokeWidth="4" />
           <path d="M221 91h5" stroke="#b18c53" strokeWidth="3" strokeLinecap="round" />
         </>
@@ -78,16 +71,95 @@ function WindowSketch({ variant }: { variant: Construction }) {
 }
 
 export default function ConfigurationPicker() {
-  const { specification: quote, updateSpecification } = useQuote();
+  const { specification: quote, updateSpecification, catalog, catalogLoading, catalogError } = useQuote();
 
-  function toggleAddOn(addOn: AddOn) {
-    const selected = quote.addOns.includes(addOn);
-    updateSpecification({
-      addOns: selected
-        ? quote.addOns.filter((item) => item !== addOn)
-        : [...quote.addOns, addOn],
-    });
-  }
+  const isWindow = quote.construction === "single" || quote.construction === "double";
+  const windowRows = quote.construction === "single"
+    ? catalog?.single ?? []
+    : quote.construction === "double"
+      ? catalog?.double ?? []
+      : [];
+  const blindRows = quote.construction === "blind" ? catalog?.blind ?? [] : [];
+  const balconyRows = quote.construction === "balcony" ? catalog?.balcony ?? [] : [];
+  const rowsForGrade = quote.construction === "single" || quote.construction === "double"
+    ? windowRows
+    : quote.construction === "blind"
+      ? blindRows
+      : balconyRows;
+  const availableGrades = gradeOptions.filter((grade) => rowsForGrade.some((row) => row.grade === grade));
+
+  const filteredWindowRows = useMemo(
+    () => windowRows.filter((row) => row.grade === quote.grade),
+    [windowRows, quote.grade]
+  );
+  const filteredBlindRows = useMemo(
+    () => blindRows.filter((row) => row.grade === quote.grade),
+    [blindRows, quote.grade]
+  );
+  const filteredBalconyRows = useMemo(
+    () => balconyRows.filter((row) => row.grade === quote.grade),
+    [balconyRows, quote.grade]
+  );
+
+  const selectedWindow = isWindow
+    ? filteredWindowRows.find((row) => row.id === quote.productId) ?? filteredWindowRows[0]
+    : undefined;
+  const selectedBlind = quote.construction === "blind"
+    ? filteredBlindRows.find((row) => row.id === quote.productId) ?? filteredBlindRows[0]
+    : undefined;
+  const selectedBalcony = quote.construction === "balcony"
+    ? filteredBalconyRows.find((row) => row.id === quote.balconyOptionId) ?? filteredBalconyRows[0]
+    : undefined;
+
+  const selectedHardware = selectedWindow?.hardwarePrices[quote.hardware as Hardware];
+  const areaSqm = quote.width > 0 && quote.height > 0
+    ? (quote.width * quote.height) / 1_000_000
+    : 0;
+  const retailRate = isWindow
+    ? selectedHardware
+    : quote.construction === "blind"
+      ? selectedBlind?.pricePerSqm
+      : selectedBalcony?.pricePerUnit;
+  const unitPrice = isWindow && typeof retailRate === "number" && areaSqm > 0
+    ? retailRate * areaSqm
+    : quote.construction === "blind" && typeof retailRate === "number" && areaSqm > 0
+      ? retailRate * areaSqm
+      : quote.construction === "balcony" && typeof retailRate === "number"
+        ? retailRate
+        : null;
+  const retailPrice = typeof unitPrice === "number" ? Math.round(unitPrice) : null;
+  const totalPrice = retailPrice === null ? null : retailPrice * quote.quantity;
+  const unitLabel = quote.construction === "balcony" ? "за конструкцию" : "за окно";
+
+  useEffect(() => {
+    if (!catalog) return;
+    if (isWindow) {
+      const product = selectedWindow;
+      if (product && quote.productId !== product.id) updateSpecification({ productId: product.id });
+      const hardwareOptions = product ? Object.keys(product.hardwarePrices) as Hardware[] : [];
+      if (hardwareOptions.length > 0 && !hardwareOptions.includes(quote.hardware as Hardware)) {
+        updateSpecification({ hardware: hardwareOptions[0] });
+      }
+    } else if (quote.construction === "blind") {
+      if (selectedBlind && quote.productId !== selectedBlind.id) updateSpecification({ productId: selectedBlind.id, hardware: "" });
+    } else if (selectedBalcony && quote.balconyOptionId !== selectedBalcony.id) {
+      updateSpecification({ balconyOptionId: selectedBalcony.id, hardware: "" });
+    }
+  }, [
+    catalog,
+    filteredWindowRows,
+    filteredBlindRows,
+    filteredBalconyRows,
+    isWindow,
+    quote.construction,
+    quote.productId,
+    quote.balconyOptionId,
+    quote.hardware,
+    selectedWindow,
+    selectedBlind,
+    selectedBalcony,
+    updateSpecification,
+  ]);
 
   function updateNumber(field: "width" | "height" | "doorWidth" | "doorHeight" | "quantity", raw: string) {
     const nextValue = raw === "" ? 0 : Math.round(Number(raw));
@@ -100,12 +172,35 @@ export default function ConfigurationPicker() {
     }
   }
 
+  function changeConstruction(value: Construction) {
+    const defaultGrade = value === "balcony" ? "Эконом" : "Эконом";
+    updateSpecification({
+      construction: value,
+      grade: defaultGrade,
+      hardware: value === "single" || value === "double" ? "VORNE" : "",
+    });
+  }
+
+  function toggleAddOn(addOn: AddOn) {
+    const selected = quote.addOns.includes(addOn);
+    updateSpecification({
+      addOns: selected
+        ? quote.addOns.filter((item) => item !== addOn)
+        : [...quote.addOns, addOn],
+    });
+  }
+
+  const modelName = selectedWindow?.name ?? selectedBlind?.name ?? selectedBalcony?.name ?? "";
+  const hardwareLabel = quote.construction === "blind"
+    ? "Без фурнитуры"
+    : selectedBalcony?.hardware ?? quote.hardware;
+
   return (
     <div className="picker-card">
       <div className="picker-topline">
         <div>
           <span className="eyebrow eyebrow-light">КОНФИГУРАТОР · 01—05</span>
-          <h3>С чего начнём?</h3>
+          <h3>Подберите свою конструкцию</h3>
         </div>
         <span className="picker-counter">01 <i>/</i> 05</span>
       </div>
@@ -116,20 +211,27 @@ export default function ConfigurationPicker() {
           <span className="visual-caption">СХЕМА КОНСТРУКЦИИ · НЕ ЧЕРТЁЖ</span>
           <div className="visual-selection">
             <span>{CONSTRUCTION_LABELS[quote.construction]}</span>
-            <b>{PROFILE_LABELS[quote.profile]}</b>
+            <b>{quote.grade}</b>
           </div>
+          {totalPrice !== null && (
+            <div className="visual-price">
+              <span>ПРЕДВАРИТЕЛЬНО</span>
+              <b>{formatRubles(totalPrice)}</b>
+              <small>{quote.quantity} × {formatRubles(retailPrice ?? 0)}</small>
+            </div>
+          )}
         </div>
 
         <div className="picker-fields">
           <div className="field-group">
             <div className="field-heading"><span>01</span> Тип конструкции</div>
-            <div className="construction-options">
+            <div className="construction-options construction-options-four">
               {constructions.map((item) => (
                 <button
                   className={quote.construction === item.id ? "construction-option selected" : "construction-option"}
                   type="button"
                   key={item.id}
-                  onClick={() => updateSpecification({ construction: item.id })}
+                  onClick={() => changeConstruction(item.id)}
                   aria-pressed={quote.construction === item.id}
                 >
                   <span className={"mini-window mini-window-" + item.mark}><i /><i /></span>
@@ -141,63 +243,107 @@ export default function ConfigurationPicker() {
           </div>
 
           <div className="field-group">
-            <div className="field-heading"><span>02</span> Уровень комплектации</div>
+            <div className="field-heading"><span>02</span> Класс профиля</div>
             <div className="level-options">
-              {profiles.map((item) => (
+              {availableGrades.map((grade) => (
                 <button
-                  className={quote.profile === item.id ? "level-option selected" : "level-option"}
+                  className={quote.grade === grade ? "level-option selected" : "level-option"}
                   type="button"
-                  key={item.id}
-                  onClick={() => updateSpecification({ profile: item.id })}
-                  aria-pressed={quote.profile === item.id}
+                  key={grade}
+                  onClick={() => updateSpecification({ grade })}
+                  aria-pressed={quote.grade === grade}
                 >
-                  <b>{PROFILE_LABELS[item.id]}</b><small>{item.detail}</small>
+                  <b>{grade}</b>
+                  <small>{grade === "Эконом" ? "Практичный вариант" : grade === "Комфорт" ? "Баланс характеристик" : "Повышенный уровень"}</small>
                 </button>
               ))}
             </div>
           </div>
 
+          {catalogLoading && <p className="field-hint">Загружаем актуальный прайс…</p>}
+          {catalogError && <p className="form-error" role="alert">{catalogError}</p>}
+
+          {isWindow && (
+            <>
+              <div className="field-group">
+                <div className="field-heading"><span>03</span> Профиль</div>
+                <select className="price-select" value={selectedWindow?.id ?? ""} onChange={(event) => updateSpecification({ productId: event.target.value })} disabled={!filteredWindowRows.length}>
+                  {filteredWindowRows.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+                </select>
+              </div>
+              <div className="field-group">
+                <div className="field-heading"><span>04</span> Фурнитура</div>
+                <div className="hardware-options">
+                  {hardwareNames.filter((name) => selectedWindow && typeof selectedWindow.hardwarePrices[name] === "number").map((name) => (
+                    <button
+                      type="button"
+                      key={name}
+                      className={quote.hardware === name ? "hardware-option selected" : "hardware-option"}
+                      onClick={() => updateSpecification({ hardware: name })}
+                      aria-pressed={quote.hardware === name}
+                    >
+                      <span className="radio-mark" />{name}
+                    </button>
+                  ))}
+                </div>
+                {!selectedWindow && <p className="field-hint">В этом классе пока нет доступных позиций.</p>}
+              </div>
+            </>
+          )}
+
+          {quote.construction === "blind" && (
+            <div className="field-group">
+              <div className="field-heading"><span>03</span> Профиль глухого окна</div>
+              <select className="price-select" value={selectedBlind?.id ?? ""} onChange={(event) => updateSpecification({ productId: event.target.value, hardware: "" })} disabled={!filteredBlindRows.length}>
+                {filteredBlindRows.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+              </select>
+              <p className="field-hint">Глухое окно без открывающейся створки и фурнитуры.</p>
+            </div>
+          )}
+
+          {quote.construction === "balcony" && (
+            <div className="field-group">
+              <div className="field-heading"><span>03</span> Конструкция балконного блока</div>
+              <select className="price-select" value={selectedBalcony?.id ?? ""} onChange={(event) => updateSpecification({ balconyOptionId: event.target.value, hardware: "" })} disabled={!filteredBalconyRows.length}>
+                {filteredBalconyRows.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+              </select>
+              {selectedBalcony && <p className="field-hint">Фурнитура: {selectedBalcony.hardware}. Выберите класс, чтобы увидеть подходящие варианты.</p>}
+            </div>
+          )}
+
           <div className="field-group">
-            <div className="field-heading"><span>03</span> Примерные размеры, мм</div>
-            {quote.construction === "balcony" ? (
-              <div className="balcony-dimensions">
-                <div className="dimension-caption">ОКОННАЯ ЧАСТЬ</div>
+            <div className="field-heading"><span>05</span> Размеры и количество</div>
+            <div className="dimension-fields">
+              <label>Ширина, мм
+                <input inputMode="numeric" type="number" min="300" max="6000" value={quote.width || ""} onChange={(event) => updateNumber("width", event.target.value)} />
+              </label>
+              <span className="dimension-cross">×</span>
+              <label>Высота, мм
+                <input inputMode="numeric" type="number" min="300" max="3500" value={quote.height || ""} onChange={(event) => updateNumber("height", event.target.value)} />
+              </label>
+            </div>
+            {quote.construction === "balcony" && (
+              <>
+                <div className="dimension-caption dimension-caption-spaced">РАЗМЕРЫ ДВЕРНОЙ ЧАСТИ — ДЛЯ МЕНЕДЖЕРА</div>
                 <div className="dimension-fields">
-                  <label>Ширина окна
-                    <input inputMode="numeric" type="number" min="300" max="6000" value={quote.width || ""} onChange={(event) => updateNumber("width", event.target.value)} />
+                  <label>Ширина двери, мм
+                    <input type="number" min="300" max="1500" value={quote.doorWidth || ""} onChange={(event) => updateNumber("doorWidth", event.target.value)} />
                   </label>
                   <span className="dimension-cross">×</span>
-                  <label>Высота окна
-                    <input inputMode="numeric" type="number" min="300" max="3500" value={quote.height || ""} onChange={(event) => updateNumber("height", event.target.value)} />
+                  <label>Высота двери, мм
+                    <input type="number" min="1200" max="3000" value={quote.doorHeight || ""} onChange={(event) => updateNumber("doorHeight", event.target.value)} />
                   </label>
                 </div>
-                <div className="dimension-caption dimension-caption-spaced">ДВЕРНАЯ ЧАСТЬ</div>
-                <div className="dimension-fields">
-                  <label>Ширина двери
-                    <input inputMode="numeric" type="number" min="300" max="1500" value={quote.doorWidth || ""} onChange={(event) => updateNumber("doorWidth", event.target.value)} />
-                  </label>
-                  <span className="dimension-cross">×</span>
-                  <label>Высота двери
-                    <input inputMode="numeric" type="number" min="1200" max="3000" value={quote.doorHeight || ""} onChange={(event) => updateNumber("doorHeight", event.target.value)} />
-                  </label>
-                </div>
-              </div>
-            ) : (
-              <div className="dimension-fields">
-                <label>Ширина
-                  <input inputMode="numeric" type="number" min="300" max="6000" value={quote.width || ""} onChange={(event) => updateNumber("width", event.target.value)} />
-                </label>
-                <span className="dimension-cross">×</span>
-                <label>Высота
-                  <input inputMode="numeric" type="number" min="300" max="3500" value={quote.height || ""} onChange={(event) => updateNumber("height", event.target.value)} />
-                </label>
-              </div>
+                <p className="field-hint">В прайсе балконный блок оценён как готовая конструкция. Эти размеры передаются менеджеру, но не умножаются на цену за м².</p>
+              </>
             )}
-            <p className="field-hint">Можно указать приблизительные размеры — точность до миллиметра сейчас не нужна.</p>
+            <label className="quantity-field">Количество конструкций
+              <input type="number" min="1" max="20" value={quote.quantity || ""} onChange={(event) => updateNumber("quantity", event.target.value)} />
+            </label>
           </div>
 
           <div className="field-group">
-            <div className="field-heading"><span>04</span> Что для вас важнее?</div>
+            <div className="field-heading"><span>06</span> Пожелания</div>
             <div className="preference-options">
               {glassOptions.map((item) => (
                 <button
@@ -207,25 +353,7 @@ export default function ConfigurationPicker() {
                   onClick={() => updateSpecification({ glassPriority: item.id })}
                   aria-pressed={quote.glassPriority === item.id}
                 >
-                  <b>{GLASS_LABELS[item.id]}</b><small>{item.detail}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="field-group">
-            <div className="field-heading"><span>05</span> Дополнительные пожелания</div>
-            <div className="hardware-options">
-              {hardwareOptions.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={quote.hardwarePriority === item.id ? "hardware-option selected" : "hardware-option"}
-                  onClick={() => updateSpecification({ hardwarePriority: item.id })}
-                  aria-pressed={quote.hardwarePriority === item.id}
-                >
-                  <span className="radio-mark" />
-                  {item.title}
+                  <b>{item.title}</b><small>{item.detail}</small>
                 </button>
               ))}
             </div>
@@ -238,27 +366,33 @@ export default function ConfigurationPicker() {
                 </label>
               ))}
             </div>
-            <label className="quantity-field">Количество конструкций
-              <input type="number" min="1" max="20" value={quote.quantity} onChange={(event) => updateNumber("quantity", event.target.value)} />
-            </label>
           </div>
         </div>
       </div>
 
       <div className="picker-result">
         <div className="picker-summary">
-          <span className="summary-label">ВАШ ПРЕДВАРИТЕЛЬНЫЙ ВЫБОР</span>
-          <b>{CONSTRUCTION_LABELS[quote.construction]} · {PROFILE_LABELS[quote.profile]}</b>
+          <span className="summary-label">ПРЕДВАРИТЕЛЬНАЯ РОЗНИЧНАЯ ОЦЕНКА</span>
+          <b>{modelName || "Выберите профиль"}{hardwareLabel ? " · " + hardwareLabel : ""}</b>
           <small>
-            {quote.construction === "balcony"
-              ? "Окно: " + (quote.width || "—") + " × " + (quote.height || "—") + " мм · Дверь: " + (quote.doorWidth || "—") + " × " + (quote.doorHeight || "—") + " мм"
-              : (quote.width || "—") + " × " + (quote.height || "—") + " мм"}
-            {" · "}{quote.quantity} шт.
+            {quote.width || "—"} × {quote.height || "—"} мм
+            {quote.construction === "balcony" ? " · Балконный блок" : " · " + areaSqm.toFixed(2) + " м²"}
+          </small>
+          <small>
+            {typeof retailRate === "number"
+              ? quote.construction === "balcony"
+                ? formatRubles(retailRate) + " за комплект"
+                : formatRubles(retailRate, 2) + " / м²"
+              : "Цена для выбранного варианта недоступна"}
           </small>
         </div>
-        <a className="button button-gold" href="#request">Передать параметры <span aria-hidden="true">↗</span></a>
+        <div className="picker-total">
+          {catalogLoading ? <b>Загружаем…</b> : retailPrice === null ? <b>—</b> : <b>{formatRubles(totalPrice ?? 0)}</b>}
+          <small>{retailPrice === null ? "Выберите доступную комплектацию" : formatRubles(retailPrice) + " " + unitLabel + " · всего " + quote.quantity + " шт."}</small>
+        </div>
+        <a className="button button-gold" href="#request">Оставить заявку <span aria-hidden="true">↗</span></a>
       </div>
-      <p className="picker-disclaimer">Это предварительное описание пожеланий, а не техническая спецификация и не производственный расчёт. Состав комплектации, возможность дополнительных опций и итоговую стоимость менеджер уточнит отдельно.</p>
+      <p className="picker-disclaimer">Стоимость рассчитана по прайсу, загруженному на сайт, с учётом розничной наценки. Это предварительная оценка: дополнительные опции, точная конфигурация, логистика и окончательная цена подтверждаются менеджером.</p>
     </div>
   );
 }

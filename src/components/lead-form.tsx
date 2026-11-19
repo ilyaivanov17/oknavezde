@@ -1,28 +1,60 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   ADD_ON_LABELS,
   CONSTRUCTION_LABELS,
   GLASS_LABELS,
-  HARDWARE_LABELS,
-  PROFILE_LABELS,
+  type Hardware,
 } from "@/lib/quote";
+import { formatRubles } from "@/lib/pricing-settings";
 import { useQuote } from "@/components/quote-context";
 
 type SubmitState = "idle" | "sending" | "success" | "error" | "invalid" | "not_configured";
 
 export default function LeadForm() {
-  const { specification } = useQuote();
+  const { specification, catalog } = useQuote();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [comment, setComment] = useState("");
   const [consent, setConsent] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [successTotal, setSuccessTotal] = useState<number | null>(null);
 
-  const dimensionText = specification.construction === "balcony"
-    ? "Оконная часть: " + specification.width + " × " + specification.height + " мм; дверная часть: " + specification.doorWidth + " × " + specification.doorHeight + " мм"
+  const dimensions = specification.construction === "balcony"
+    ? "Окно: " + specification.width + " × " + specification.height + " мм; дверь: " + specification.doorWidth + " × " + specification.doorHeight + " мм"
     : specification.width + " × " + specification.height + " мм";
+
+  const estimate = useMemo(() => {
+    if (!catalog) return null;
+    let unitPrice: number | null = null;
+    if (specification.construction === "single" || specification.construction === "double") {
+      const row = catalog[specification.construction].find((item) => item.id === specification.productId);
+      const rate = row?.hardwarePrices[specification.hardware as Hardware];
+      if (typeof rate === "number") {
+        unitPrice = Math.round(rate * specification.width * specification.height / 1_000_000);
+      }
+    } else if (specification.construction === "blind") {
+      const row = catalog.blind.find((item) => item.id === specification.productId);
+      if (row) unitPrice = Math.round(row.pricePerSqm * specification.width * specification.height / 1_000_000);
+    } else {
+      const row = catalog.balcony.find((item) => item.id === specification.balconyOptionId);
+      if (row) unitPrice = Math.round(row.pricePerUnit);
+    }
+    if (unitPrice === null) return null;
+    return { unitPrice, total: unitPrice * specification.quantity };
+  }, [catalog, specification]);
+
+  const productLabel = useMemo(() => {
+    if (!catalog) return "";
+    if (specification.construction === "single" || specification.construction === "double") {
+      return catalog[specification.construction].find((row) => row.id === specification.productId)?.name ?? "";
+    }
+    if (specification.construction === "blind") {
+      return catalog.blind.find((row) => row.id === specification.productId)?.name ?? "";
+    }
+    return catalog.balcony.find((row) => row.id === specification.balconyOptionId)?.name ?? "";
+  }, [catalog, specification]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,21 +64,19 @@ export default function LeadForm() {
       specification.width >= 300 && specification.width <= 6000 &&
       Number.isInteger(specification.height) &&
       specification.height >= 300 && specification.height <= 3500 &&
-      (specification.construction !== "balcony" ||
-        (Number.isInteger(specification.doorWidth) &&
-          specification.doorWidth >= 300 && specification.doorWidth <= 1500 &&
-          Number.isInteger(specification.doorHeight) &&
-          specification.doorHeight >= 1200 && specification.doorHeight <= 3000)) &&
+      Number.isInteger(specification.doorWidth) &&
+      specification.doorWidth >= 300 && specification.doorWidth <= 1500 &&
+      Number.isInteger(specification.doorHeight) &&
+      specification.doorHeight >= 1200 && specification.doorHeight <= 3000 &&
       Number.isInteger(specification.quantity) &&
       specification.quantity >= 1 && specification.quantity <= 20;
 
-    if (!validDimensions) {
+    if (!validDimensions || !estimate) {
       setSubmitState("invalid");
       return;
     }
 
     setSubmitState("sending");
-
     try {
       const response = await fetch("/api/leads", {
         method: "POST",
@@ -70,6 +100,7 @@ export default function LeadForm() {
         setSubmitState("error");
         return;
       }
+      setSuccessTotal(typeof result.retailTotal === "number" ? result.retailTotal : estimate.total);
       setSubmitState("success");
     } catch {
       setSubmitState("error");
@@ -83,7 +114,7 @@ export default function LeadForm() {
           <span className="form-preview-icon">✓</span>
           <span className="eyebrow">ЗАЯВКА ОТПРАВЛЕНА</span>
           <h3>Спасибо, {name.trim()}.</h3>
-          <p>Параметры переданы менеджеру. Он сможет связаться с вами по указанному телефону и уточнить детали.</p>
+          <p>Параметры переданы менеджеру. Предварительный ориентир по прайсу: <b>{formatRubles(successTotal ?? 0)}</b>. Окончательную стоимость подтвердит менеджер.</p>
           <button className="text-link" type="button" onClick={() => setSubmitState("idle")}>Отправить ещё одну заявку <span aria-hidden="true">↗</span></button>
         </div>
       </div>
@@ -96,17 +127,22 @@ export default function LeadForm() {
         <div className="form-heading">
           <span className="eyebrow">ДАВАЙТЕ ОБСУДИМ</span>
           <h3>Почти готово.<br />Оставьте контакты.</h3>
-          <p>Передадим менеджеру ваши пожелания, чтобы разговор сразу был предметным.</p>
+          <p>Передадим менеджеру выбранную комплектацию и ваши пожелания.</p>
         </div>
 
         <div className="lead-summary">
-          <span className="summary-label">ПАРАМЕТРЫ ЗАПРОСА</span>
-          <b>{CONSTRUCTION_LABELS[specification.construction]} · {PROFILE_LABELS[specification.profile]}</b>
-          <span>{dimensionText} · {specification.quantity} шт.</span>
+          <span className="summary-label">ВАШ ЗАПРОС</span>
+          <b>{CONSTRUCTION_LABELS[specification.construction]}</b>
+          {productLabel && <span>Профиль: {productLabel}</span>}
+          <span>{dimensions}</span>
+          <span>Профиль: {specification.grade} · {specification.construction === "blind" ? "Без фурнитуры" : specification.hardware || "Фурнитура уточняется"}</span>
+          <span>Количество: {specification.quantity} шт.</span>
           <span>{GLASS_LABELS[specification.glassPriority]}</span>
-          <span>{HARDWARE_LABELS[specification.hardwarePriority]}</span>
           {specification.addOns.length > 0 && (
             <span>Дополнительно: {specification.addOns.map((item) => ADD_ON_LABELS[item]).join(", ")}</span>
+          )}
+          {estimate && (
+            <strong className="lead-estimate">Предварительно: {formatRubles(estimate.total)}</strong>
           )}
           <a href="#selection" className="summary-edit">Изменить параметры ↗</a>
         </div>
@@ -128,16 +164,15 @@ export default function LeadForm() {
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
           <span>Согласен(на) на обработку контактных данных для ответа на мой запрос.</span>
         </label>
-
         <div className="honeypot" aria-hidden="true">
           <label>Не заполняйте это поле<input name="website" tabIndex={-1} autoComplete="off" /></label>
         </div>
 
         {submitState === "not_configured" && (
-          <p className="form-error" role="alert">Отправка ещё не настроена: заявка не отправлена. Добавьте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в секреты Codespaces.</p>
+          <p className="form-error" role="alert">Telegram не настроен: заявка не отправлена. Добавьте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в секреты Codespaces.</p>
         )}
         {submitState === "invalid" && (
-          <p className="form-error" role="alert">Проверьте размеры и количество: укажите целые значения в допустимых пределах.</p>
+          <p className="form-error" role="alert">Проверьте размеры, количество и выбранную комплектацию.</p>
         )}
         {submitState === "error" && (
           <p className="form-error" role="alert">Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.</p>
@@ -147,7 +182,7 @@ export default function LeadForm() {
           {submitState === "sending" ? "Отправляем..." : "Отправить заявку"}
           <span aria-hidden="true">↗</span>
         </button>
-        <p className="form-note">Предварительный подбор не является точным расчётом стоимости. Окончательные параметры и цену менеджер уточнит отдельно.</p>
+        <p className="form-note">Расчёт предварительный. Доставка, дополнительные опции и финальная конфигурация уточняются менеджером.</p>
       </form>
     </div>
   );

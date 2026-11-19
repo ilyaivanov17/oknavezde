@@ -3,15 +3,16 @@ import {
   ADD_ON_LABELS,
   CONSTRUCTION_LABELS,
   GLASS_LABELS,
-  HARDWARE_LABELS,
-  PROFILE_LABELS,
   type AddOn,
   type Construction,
   type GlassPriority,
-  type HardwarePriority,
-  type ProfileLevel,
+  type Hardware,
+  type ProductGrade,
   type QuoteSpecification,
 } from "@/lib/quote";
+import { calculateQuote } from "@/lib/pricing-calculator";
+import { formatRubles } from "@/lib/pricing-settings";
+import { readPricingSettings } from "@/lib/pricing-settings-store";
 
 export const runtime = "nodejs";
 
@@ -24,10 +25,10 @@ type LeadBody = {
   specification?: unknown;
 };
 
-const allowedConstructions: readonly string[] = ["single", "double", "balcony"];
-const allowedProfiles: readonly string[] = ["economy", "comfort", "business"];
+const allowedConstructions: readonly string[] = ["single", "double", "blind", "balcony"];
+const allowedGrades: readonly string[] = ["Эконом", "Комфорт", "Бизнес"];
+const allowedHardware: readonly string[] = ["VORNE", "UPT", "ROTO"];
 const allowedGlass: readonly string[] = ["no_preference", "warmth", "quiet"];
-const allowedHardware: readonly string[] = ["standard", "comfort"];
 const allowedAddOns: readonly string[] = ["mosquito_net", "sill", "child_lock"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -53,12 +54,14 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
   if (
     typeof value.construction !== "string" ||
     !allowedConstructions.includes(value.construction) ||
-    typeof value.profile !== "string" ||
-    !allowedProfiles.includes(value.profile) ||
+    typeof value.grade !== "string" ||
+    !allowedGrades.includes(value.grade) ||
+    typeof value.productId !== "string" ||
+    typeof value.balconyOptionId !== "string" ||
+    typeof value.hardware !== "string" ||
+    (value.hardware !== "" && !allowedHardware.includes(value.hardware)) ||
     typeof value.glassPriority !== "string" ||
     !allowedGlass.includes(value.glassPriority) ||
-    typeof value.hardwarePriority !== "string" ||
-    !allowedHardware.includes(value.hardwarePriority) ||
     !isDimension(value.width, 300, 6000) ||
     !isDimension(value.height, 300, 3500) ||
     !isDimension(value.doorWidth, 300, 1500) ||
@@ -75,19 +78,27 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
 
   return {
     construction: value.construction as Construction,
-    profile: value.profile as ProfileLevel,
-    glassPriority: value.glassPriority as GlassPriority,
-    hardwarePriority: value.hardwarePriority as HardwarePriority,
+    grade: value.grade as ProductGrade,
+    productId: value.productId,
+    balconyOptionId: value.balconyOptionId,
+    hardware: value.hardware as Hardware | "",
     width: value.width,
     height: value.height,
     doorWidth: value.doorWidth,
     doorHeight: value.doorHeight,
     quantity: value.quantity,
+    glassPriority: value.glassPriority as GlassPriority,
     addOns: [...new Set(value.addOns as AddOn[])],
   };
 }
 
-function buildTelegramMessage(name: string, phone: string, comment: string, spec: QuoteSpecification) {
+function buildTelegramMessage(
+  name: string,
+  phone: string,
+  comment: string,
+  spec: QuoteSpecification,
+  result: NonNullable<ReturnType<typeof calculateQuote>>
+) {
   const dimensions = spec.construction === "balcony"
     ? "Оконная часть: " + spec.width + " × " + spec.height + " мм\nДверная часть: " + spec.doorWidth + " × " + spec.doorHeight + " мм"
     : spec.width + " × " + spec.height + " мм";
@@ -95,6 +106,8 @@ function buildTelegramMessage(name: string, phone: string, comment: string, spec
     ? spec.addOns.map((item) => ADD_ON_LABELS[item]).join(", ")
     : "Не выбраны";
   const date = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+  const baseLabel = spec.construction === "balcony" ? "Цена завода за комплект" : "Цена завода за м²";
+  const retailLabel = spec.construction === "balcony" ? "Розница за комплект" : "Розница за м²";
 
   return [
     "<b>Новая заявка · Окна Везде</b>",
@@ -102,14 +115,23 @@ function buildTelegramMessage(name: string, phone: string, comment: string, spec
     "<b>Имя:</b> " + escapeHtml(name),
     "<b>Телефон:</b> " + escapeHtml(phone),
     "",
-    "<b>Параметры запроса</b>",
-    "Конструкция: " + CONSTRUCTION_LABELS[spec.construction],
-    "Комплектация: " + PROFILE_LABELS[spec.profile],
+    "<b>Параметры</b>",
+    "Тип: " + CONSTRUCTION_LABELS[spec.construction],
+    "Профиль: " + result.productName,
+    "Класс: " + result.grade,
+    "Фурнитура: " + result.hardwareName,
     "Размеры: " + dimensions,
     "Количество: " + spec.quantity + " шт.",
-    "Стеклопакет: " + GLASS_LABELS[spec.glassPriority],
-    "Фурнитура: " + HARDWARE_LABELS[spec.hardwarePriority],
+    spec.construction === "balcony" ? "Цена в прайсе указана за готовую конструкцию." : "Площадь одного окна: " + (result.areaSqm ?? 0).toFixed(2) + " м²",
+    "Пожелание: " + GLASS_LABELS[spec.glassPriority],
     "Дополнительно: " + extras,
+    "",
+    "<b>Расчёт для менеджера</b>",
+    baseLabel + ": " + formatRubles(result.baseRate, 2),
+    "Наценка: " + result.markupPercent + "%",
+    retailLabel + ": " + formatRubles(result.retailRate, 2),
+    "Закупочная сумма: " + formatRubles(result.supplierTotal, 2),
+    "Предварительная розница: " + formatRubles(result.retailTotal),
     "",
     "<b>Комментарий:</b> " + (comment ? escapeHtml(comment) : "Не указан"),
     "",
@@ -132,7 +154,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
-  // Honeypot: bots that fill the hidden field receive a quiet success response.
   if (typeof body.website === "string" && body.website.length > 0) {
     return NextResponse.json({ ok: true });
   }
@@ -159,13 +180,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_specification" }, { status: 400 });
   }
 
+  if (
+    (specification.construction !== "balcony" &&
+      (specification.width < 300 || specification.width > 6000 ||
+        specification.height < 300 || specification.height > 3500)) ||
+    (specification.construction === "balcony" &&
+      (specification.doorWidth < 300 || specification.doorWidth > 1500 ||
+        specification.doorHeight < 1200 || specification.doorHeight > 3000))
+  ) {
+    return NextResponse.json({ error: "invalid_dimensions" }, { status: 400 });
+  }
+
+  const settings = await readPricingSettings();
+  const calculation = calculateQuote(specification, settings);
+  if (!calculation) {
+    return NextResponse.json({ error: "invalid_price_option" }, { status: 400 });
+  }
+
   try {
     const telegramResponse = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
-        text: buildTelegramMessage(name, phone, comment, specification),
+        text: buildTelegramMessage(name, phone, comment, specification, calculation),
         parse_mode: "HTML",
         disable_web_page_preview: true,
       }),
@@ -181,7 +219,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "delivery_failed" }, { status: 502 });
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, retailTotal: calculation.retailTotal });
   } catch (error) {
     console.error("Telegram lead delivery error:", error);
     return NextResponse.json({ error: "delivery_failed" }, { status: 502 });
