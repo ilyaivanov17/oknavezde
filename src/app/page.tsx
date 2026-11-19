@@ -2,11 +2,13 @@ import SiteHeader from "@/components/site-header";
 import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
 import { QuoteProvider } from "@/components/quote-context";
+import type { Construction } from "@/lib/quote";
 
 const products = [
   {
     number: "01",
     title: "Для квартиры",
+    href: "/catalog/apartment",
     description: "Тишина, тепло и больше естественного света в привычном городском ритме.",
     image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1100&q=88",
     className: "product-apartment",
@@ -14,6 +16,7 @@ const products = [
   {
     number: "02",
     title: "Для загородного дома",
+    href: "/catalog/house",
     description: "Продуманные решения для больших проёмов, видов и архитектуры дома.",
     image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1100&q=88",
     className: "product-house",
@@ -21,6 +24,7 @@ const products = [
   {
     number: "03",
     title: "Балконные блоки",
+    href: "/catalog/balcony",
     description: "Единое решение для комнаты и балкона — аккуратно и функционально.",
     image: "https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1100&q=88",
     className: "product-balcony",
@@ -44,9 +48,23 @@ function ArrowUpRight() {
   return <span className="arrow-up-right" aria-hidden="true">↗</span>;
 }
 
-export default function Home() {
+const allowedConstructions: Construction[] = ["single", "double", "blind", "balcony"];
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ construction?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const requestedConstruction = Array.isArray(params.construction)
+    ? params.construction[0]
+    : params.construction;
+  const initialConstruction = requestedConstruction && allowedConstructions.includes(requestedConstruction as Construction)
+    ? requestedConstruction as Construction
+    : undefined;
+
   return (
-    <QuoteProvider>
+    <QuoteProvider initialConstruction={initialConstruction}>
       <>
       <div id="top" />
       <SiteHeader />
@@ -107,13 +125,13 @@ export default function Home() {
             <div className="product-grid">
               {products.map((product) => (
                 <article className={"product-card " + product.className} key={product.number}>
-                  <a className="product-image" href="#selection" style={{ backgroundImage: "url('" + product.image + "')" }} aria-label={"Подобрать: " + product.title}>
+                  <a className="product-image" href={product.href} style={{ backgroundImage: "url('" + product.image + "')" }} aria-label={"Подробнее: " + product.title}>
                     <span className="product-number">{product.number} / 03</span>
                     <span className="product-image-arrow"><ArrowUpRight /></span>
                   </a>
                   <div className="product-copy">
                     <div><h3>{product.title}</h3><p>{product.description}</p></div>
-                    <a className="round-arrow" href="#selection" aria-label={"Подобрать " + product.title}><ArrowUpRight /></a>
+                    <a className="round-arrow" href={product.href} aria-label={"Подробнее: " + product.title}><ArrowUpRight /></a>
                   </div>
                 </article>
               ))}
