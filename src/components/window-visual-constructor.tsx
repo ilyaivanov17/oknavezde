@@ -9,13 +9,37 @@ import {
   SASH_COUNT_LABELS,
   SILL_COLOR_LABELS,
 } from "@/lib/quote";
+import {
+  PROFILE_FINISH_CATEGORIES,
+  PROFILE_FINISH_OPTIONS,
+  getProfileFinishDisplay,
+  getProfileFinishOption,
+} from "@/lib/profile-finishes";
+import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
 
 const frameOptions: { id: FrameColor; swatch: string; description: string }[] = [
-  { id: "white", swatch: "#f6f5ef", description: "Классический светлый профиль" },
-  { id: "anthracite", swatch: "#3d4442", description: "Глубокий графитовый оттенок" },
-  { id: "golden-oak", swatch: "#bd9560", description: "Тёплая древесная фактура" },
-  { id: "walnut", swatch: "#74503b", description: "Насыщенный оттенок ореха" },
+  { id: "white", swatch: "#f6f5ef", description: "Базовый белый профиль" },
+  { id: "gray", swatch: "#929794", description: "Базовый серый профиль" },
+  { id: "brown", swatch: "#74513d", description: "Базовый коричневый профиль" },
 ];
+
+const baseFrameFill: Record<FrameColor, string> = {
+  white: "#f1f0e9",
+  gray: "#969b98",
+  brown: "#74513d",
+  anthracite: "#414845",
+  "golden-oak": "#bd9560",
+  walnut: "#76533f",
+};
+
+const baseFrameStroke: Record<FrameColor, string> = {
+  white: "#d5d1c6",
+  gray: "#747b77",
+  brown: "#513b2f",
+  anthracite: "#2f3532",
+  "golden-oak": "#8f6b43",
+  walnut: "#513b2f",
+};
 
 const sillOptions: { id: SillColor; swatch: string; surface: string }[] = [
   { id: "white", swatch: "#f2f0e8", surface: "linear-gradient(135deg,#fbfaf5,#d9d5c9)" },
@@ -39,29 +63,17 @@ const openingOptions: { id: OpeningStyle; title: string; description: string }[]
   { id: "both", title: "Две открывающиеся", description: "Обе крайние створки открываются" },
 ];
 
-const frameFill: Record<FrameColor, string> = {
-  white: "#f1f0e9",
-  anthracite: "#414845",
-  "golden-oak": "#bd9560",
-  walnut: "#76533f",
-};
-
-const frameStroke: Record<FrameColor, string> = {
-  white: "#d5d1c6",
-  anthracite: "#2f3532",
-  "golden-oak": "#8f6b43",
-  walnut: "#513b2f",
-};
-
 function WindowPreview({
   sashCount,
   openingStyle,
-  frameColor,
+  frameFillColor,
+  frameStrokeColor,
   sillColor,
 }: {
   sashCount: SashCount;
   openingStyle: OpeningStyle;
-  frameColor: FrameColor;
+  frameFillColor: string;
+  frameStrokeColor: string;
   sillColor: SillColor;
 }) {
   const uniqueId = useId().replace(/:/g, "");
@@ -85,8 +97,8 @@ function WindowPreview({
           <stop offset="100%" stopColor="#a6bdb4" />
         </linearGradient>
         <linearGradient id={uniqueId + "-frame"} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={frameFill[frameColor]} />
-          <stop offset="100%" stopColor={frameStroke[frameColor]} />
+          <stop offset="0%" stopColor={frameFillColor} />
+          <stop offset="100%" stopColor={frameStrokeColor} />
         </linearGradient>
         <linearGradient id={uniqueId + "-room"} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#f4f1e8" />
@@ -96,8 +108,8 @@ function WindowPreview({
       <rect x="8" y="8" width="504" height="348" rx="5" fill={"url(#" + uniqueId + "-room)"} />
       <path d="M8 269H512" stroke="#c9c9bd" strokeWidth="1" />
       <path d="M20 23V268M500 23V268" stroke="#ffffff" strokeWidth="5" opacity=".48" />
-      <rect x="24" y="22" width="472" height="275" rx="3" fill={"url(#" + uniqueId + "-frame)"} stroke={frameStroke[frameColor]} strokeWidth="3" />
-      <rect x="35" y="33" width="450" height="253" fill={frameFill[frameColor]} opacity=".5" />
+      <rect x="24" y="22" width="472" height="275" rx="3" fill={"url(#" + uniqueId + "-frame)"} stroke={frameStrokeColor} strokeWidth="3" />
+      <rect x="35" y="33" width="450" height="253" fill={frameFillColor} opacity=".5" />
       {Array.from({ length: count }, (_, index) => {
         const x = frameLeft + index * (sashWidth + gap);
         const isOpen = openIndices.includes(index);
@@ -105,8 +117,8 @@ function WindowPreview({
         const handleX = hingeSide === "left" ? x + 17 : x + sashWidth - 17;
         return (
           <g key={index}>
-            <rect x={x} y="41" width={sashWidth} height="238" fill={frameFill[frameColor]} stroke={frameStroke[frameColor]} strokeWidth="5" />
-            <rect x={x + 10} y="51" width={sashWidth - 20} height="218" fill={"url(#" + uniqueId + "-glass)"} stroke={frameStroke[frameColor]} strokeWidth="2" />
+            <rect x={x} y="41" width={sashWidth} height="238" fill={frameFillColor} stroke={frameStrokeColor} strokeWidth="5" />
+            <rect x={x + 10} y="51" width={sashWidth - 20} height="218" fill={"url(#" + uniqueId + "-glass)"} stroke={frameStrokeColor} strokeWidth="2" />
             <path d={"M" + (x + 22) + " 63H" + (x + sashWidth - 24)} stroke="#ffffff" strokeWidth="2" opacity=".55" />
             <path d={"M" + (x + 22) + " 63L" + (x + 70) + " 111"} stroke="#ffffff" strokeWidth="1.5" opacity=".2" />
             {isOpen && (
@@ -136,7 +148,14 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
   const [sashCount, setSashCount] = useState<SashCount>("two");
   const [openingStyle, setOpeningStyle] = useState<OpeningStyle>("tilt-right");
   const [frameColor, setFrameColor] = useState<FrameColor>("white");
+  const [profileFinishCategory, setProfileFinishCategory] = useState<ProfileFinishCategory>("none");
+  const [profileFinishId, setProfileFinishId] = useState<ProfileFinishId | "">("");
   const [sillColor, setSillColor] = useState<SillColor>("white");
+
+  const finishOptions = PROFILE_FINISH_OPTIONS.filter((item) => item.category === profileFinishCategory);
+  const selectedFinish = getProfileFinishOption(profileFinishId);
+  const previewFrameFill = selectedFinish?.previewColor ?? baseFrameFill[frameColor];
+  const previewFrameStroke = selectedFinish?.previewColor ?? baseFrameStroke[frameColor];
 
   const availableOpeningOptions = openingOptions.filter((item) => item.id !== "both" || sashCount !== "one");
   const construction = sashCount === "one" ? "single" : "double";
@@ -144,6 +163,8 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
     + "&sashCount=" + sashCount
     + "&openingStyle=" + openingStyle
     + "&frameColor=" + frameColor
+    + "&profileFinishCategory=" + profileFinishCategory
+    + "&profileFinishId=" + profileFinishId
     + "&sillColor=" + sillColor
     + "&glassPriority=" + glassPriority
     + "#selection";
@@ -155,7 +176,7 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
           <span className="eyebrow"><i className="section-mark" /> 04 / ВИЗУАЛЬНЫЙ КОНСТРУКТОР</span>
           <h2 id="visual-constructor-title">Представьте<br /><em>своё окно.</em></h2>
         </div>
-        <p>Соберите визуальный образ будущей конструкции: выберите створки, способ открывания, цвет рамы и подоконника. Эскиз меняется сразу.</p>
+        <p>Соберите визуальный образ будущей конструкции: выберите створки, базовый цвет профиля, декор и подоконник. Эскиз меняется сразу.</p>
       </div>
 
       <div className="window-constructor-layout">
@@ -204,7 +225,7 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
           </div>
 
           <div className="window-constructor-step">
-            <div className="window-constructor-step-heading"><span>03</span><b>ЦВЕТ РАМЫ</b></div>
+            <div className="window-constructor-step-heading"><span>03</span><b>БАЗОВЫЙ ЦВЕТ ПРОФИЛЯ</b></div>
             <div className="window-color-options">
               {frameOptions.map((item) => (
                 <button type="button" key={item.id} className={frameColor === item.id ? "window-color-option is-active" : "window-color-option"} onClick={() => setFrameColor(item.id)} aria-pressed={frameColor === item.id}>
@@ -217,7 +238,57 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
           </div>
 
           <div className="window-constructor-step">
-            <div className="window-constructor-step-heading"><span>04</span><b>ЦВЕТ ПОДОКОННИКА</b></div>
+            <div className="window-constructor-step-heading"><span>04</span><b>ОТДЕЛКА И ДЕКОР ПРОФИЛЯ</b></div>
+            <label className="window-finish-field">
+              <span>Категория отделки</span>
+              <select
+                className="window-finish-select"
+                value={profileFinishCategory}
+                onChange={(event) => {
+                  const category = event.target.value as ProfileFinishCategory;
+                  setProfileFinishCategory(category);
+                  const firstOption = PROFILE_FINISH_OPTIONS.find((item) => item.category === category);
+                  setProfileFinishId(firstOption?.id ?? "");
+                }}
+              >
+                {PROFILE_FINISH_CATEGORIES.map((category) => (
+                  <option key={category.id} value={category.id}>{category.label}</option>
+                ))}
+              </select>
+            </label>
+            {profileFinishCategory !== "none" && (
+              <>
+                <label className="window-finish-field">
+                  <span>Конкретный вариант</span>
+                  <select
+                    className="window-finish-select"
+                    value={profileFinishId}
+                    onChange={(event) => setProfileFinishId(event.target.value as ProfileFinishId)}
+                  >
+                    {finishOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}{option.code ? " (" + option.code + ")" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {selectedFinish && (
+                  <div className="window-finish-selected">
+                    <span className="window-finish-swatch" style={{ background: selectedFinish.swatch }} />
+                    <span>
+                      <b>{getProfileFinishDisplay(selectedFinish.id)}</b>
+                      {selectedFinish.note && <small>{selectedFinish.note}</small>}
+                      {selectedFinish.category.startsWith("two-tone-") && <small>В эскизе показан цвет наружной стороны. Внутренняя сторона указана в названии варианта.</small>}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+            <p className="window-finish-help">Каталог включает перечисленные варианты. Номер RAL, конкретный декор плёнки и наличие отдельных текстур менеджер подтвердит при подготовке предложения.</p>
+          </div>
+
+          <div className="window-constructor-step">
+            <div className="window-constructor-step-heading"><span>05</span><b>ЦВЕТ ПОДОКОННИКА</b></div>
             <div className="window-sill-options">
               {sillOptions.map((item) => (
                 <button type="button" key={item.id} className={sillColor === item.id ? "window-sill-option is-active" : "window-sill-option"} onClick={() => setSillColor(item.id)} aria-pressed={sillColor === item.id}>
@@ -233,15 +304,16 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
           <div className="window-preview-topline"><span>ВАШ ЭСКИЗ</span><span>ОБНОВЛЯЕТСЯ В РЕАЛЬНОМ ВРЕМЕНИ</span></div>
           <div className="window-preview-canvas">
             <div className="window-preview-room-light" />
-            <WindowPreview sashCount={sashCount} openingStyle={openingStyle} frameColor={frameColor} sillColor={sillColor} />
+            <WindowPreview sashCount={sashCount} openingStyle={openingStyle} frameFillColor={previewFrameFill} frameStrokeColor={previewFrameStroke} sillColor={sillColor} />
           </div>
           <div className="window-preview-summary">
             <span>{SASH_COUNT_LABELS[sashCount]}</span>
             <span>{OPENING_STYLE_LABELS[openingStyle]}</span>
-            <span>{FRAME_COLOR_LABELS[frameColor]} · рама</span>
+            <span>{FRAME_COLOR_LABELS[frameColor]} · базовый профиль</span>
+            <span>{getProfileFinishDisplay(profileFinishId)}</span>
             <span>{SILL_COLOR_LABELS[sillColor]} · подоконник</span>
           </div>
-          <div className="window-preview-note">Это эскиз пожеланий, а не точная визуализация готового изделия. Доступность цветов, схема открывания, размеры и итоговая комплектация подтверждаются менеджером. На предварительную цену эти настройки пока не влияют.</div>
+          <div className="window-preview-note">Это эскиз пожеланий, а не точная визуализация готового изделия. Для двухцветных решений показан цвет наружной стороны; доступность декора, внутренняя сторона, схема открывания, размеры и комплектация подтверждаются менеджером. На предварительную цену эти настройки не влияют.</div>
           <Link className="window-preview-cta" href={calculatorHref}>Перенести эскиз в калькулятор <span>↗</span></Link>
         </aside>
       </div>
