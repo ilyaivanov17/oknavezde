@@ -224,6 +224,10 @@ export default function AdminPanel() {
             <button className="button button-dark form-submit" type="submit" disabled={busy}>
               {busy ? "Сохраняем…" : "Сохранить наценки"} <span>↗</span>
             </button>
+            <div className="admin-tools-nav">
+              <Link href="/admin/prices">Редактировать заводской прайс <span>↗</span></Link>
+              <Link href="/admin/leads">Открыть журнал заявок <span>↗</span></Link>
+            </div>
             <p className="admin-updated">Последнее сохранение: {new Date(settings.updatedAt).toLocaleString("ru-RU")}</p>
           </form>
         )}
