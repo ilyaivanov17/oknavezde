@@ -4,7 +4,6 @@ import { useEffect, useMemo } from "react";
 import {
   ADD_ON_LABELS,
   CONSTRUCTION_LABELS,
-  GLASS_LABELS,
   type AddOn,
   type Construction,
   type Hardware,
@@ -74,13 +73,19 @@ export default function ConfigurationPicker() {
   const { specification: quote, updateSpecification, catalog, catalogLoading, catalogError } = useQuote();
 
   const isWindow = quote.construction === "single" || quote.construction === "double";
-  const windowRows = quote.construction === "single"
-    ? catalog?.single ?? []
-    : quote.construction === "double"
-      ? catalog?.double ?? []
-      : [];
-  const blindRows = quote.construction === "blind" ? catalog?.blind ?? [] : [];
-  const balconyRows = quote.construction === "balcony" ? catalog?.balcony ?? [] : [];
+  const windowRows = useMemo(() => {
+    if (quote.construction === "single") return catalog?.single ?? [];
+    if (quote.construction === "double") return catalog?.double ?? [];
+    return [];
+  }, [catalog, quote.construction]);
+  const blindRows = useMemo(
+    () => quote.construction === "blind" ? catalog?.blind ?? [] : [],
+    [catalog, quote.construction]
+  );
+  const balconyRows = useMemo(
+    () => quote.construction === "balcony" ? catalog?.balcony ?? [] : [],
+    [catalog, quote.construction]
+  );
   const rowsForGrade = quote.construction === "single" || quote.construction === "double"
     ? windowRows
     : quote.construction === "blind"

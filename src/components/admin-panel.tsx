@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   PRICING_CATEGORY_LABELS,
@@ -153,7 +154,7 @@ export default function AdminPanel() {
   return (
     <main className="admin-page">
       <div className="admin-shell">
-        <a className="admin-back" href="/">← На сайт «Окна Везде»</a>
+        <Link className="admin-back" href="/">← На сайт «Окна Везде»</Link>
         <div className="admin-heading">
           <span className="eyebrow"><i className="section-mark" /> ПАНЕЛЬ УПРАВЛЕНИЯ</span>
           <h1>Управление<br /><em>наценкой.</em></h1>
