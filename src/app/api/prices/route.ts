@@ -47,7 +47,7 @@ export async function GET() {
       hardware: row.hardware,
       pricePerUnit: row.pricePerUnit * (1 + settings.markup.balcony / 100)
     })),
-    updatedAt: settings.updatedAt
+    updatedAt: catalog.updatedAt
   };
 
   return NextResponse.json(result, {
