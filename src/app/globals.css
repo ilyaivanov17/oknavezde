@@ -648,3 +648,43 @@ h1 em, h2 em, blockquote em, .approach-copy h2 em, .contact-copy h2 em { color: 
   .lead-record-total { grid-template-columns: 1fr; }
   .lead-record-total small { grid-column: auto; }
 }
+
+
+/* Refined calculator experience */
+.picker-counter { padding: 7px 10px; border: 1px solid rgba(37,42,40,.13); color: #887a62; white-space: nowrap; }
+.visual-dimensions { width: 100%; max-width: 270px; display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(37,42,40,.12); }
+.visual-dimensions > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.visual-dimensions span { color: #8b8f86; font-size: 8px; }
+.visual-dimensions b { color: #565e57; font-size: 9px; font-weight: 600; text-align: right; }
+.visual-price { width: 100%; max-width: 270px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(37,42,40,.12); }
+.visual-price > span { color: #8b7b5e; }
+.visual-price b { font-size: clamp(23px, 2.5vw, 31px); }
+.visual-price small { color: #767c73; }
+.dimension-intro { max-width: 440px; margin: -3px 0 12px; color: #858980; font-size: 9px; line-height: 1.65; }
+.dimension-fields input { min-width: 0; border: 1px solid rgba(37,42,40,.17); padding: 0 10px; background: rgba(255,255,255,.42); font-variant-numeric: tabular-nums; }
+.dimension-fields input:focus { border-color: var(--gold-deep); box-shadow: 0 0 0 2px rgba(174,139,80,.1); }
+.dimension-fields input:invalid { border-color: rgba(180,106,86,.6); }
+.dimension-hint-error { max-width: 440px; margin: 12px 0 0; padding: 9px 11px; border-left: 2px solid #b46a56; background: #f2e8e2; color: #8b493a; font-size: 9px; line-height: 1.6; }
+.picker-total b { font-variant-numeric: tabular-nums; }
+.picker-summary b { overflow-wrap: anywhere; }
+.picker-result .button { min-width: 185px; }
+.construction-option:focus-visible, .level-option:focus-visible, .hardware-option:focus-visible, .preference-option:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+@media (max-width: 780px) {
+  .picker-visual { min-height: 0; padding: 23px 18px; }
+  .visual-dimensions { max-width: 320px; }
+  .visual-price { max-width: 320px; }
+  .picker-result { align-items: stretch; }
+  .picker-result .button { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 480px) {
+  .picker-counter { padding: 6px 7px; font-size: 8px; }
+  .picker-topline h3 { max-width: 230px; font-size: 21px; }
+  .dimension-fields { gap: 8px; }
+  .dimension-fields label { font-size: 8px; }
+  .dimension-fields input { height: 43px; padding-inline: 7px; font-size: 13px; }
+  .visual-dimensions b { font-size: 8px; }
+  .picker-total b { white-space: normal; }
+}
