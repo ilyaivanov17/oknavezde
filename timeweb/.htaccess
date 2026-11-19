@@ -9,6 +9,6 @@ RewriteRule ^ - [L]
 RewriteRule ^(.+)/$ $1/index.html [L]
 RewriteRule ^$ index.html [L]
 </IfModule>
-<FilesMatch "^(install\.php|catalog-seed\.json)$">
+<FilesMatch "^(catalog-seed\.json)$">
 Require all denied
 </FilesMatch>
