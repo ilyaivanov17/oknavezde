@@ -70,12 +70,12 @@ const profileFinishOptions = [
 
   { id: "two-golden-oak-white", category: "two-tone-white-in", label: "Золотой дуб / белый", swatch: "linear-gradient(90deg,#bd9560 0 49%,#f4f2ea 50% 100%)", previewColor: "#bd9560" },
   { id: "two-golden-oak-code-white", category: "two-tone-white-in", label: "Золотой дуб / белый", code: "kg6011d", swatch: "linear-gradient(90deg,#bd9560 0 49%,#f4f2ea 50% 100%)", previewColor: "#bd9560" },
-  { id: "two-brown-8014-brushed-anthracite", category: "two-tone-white-in", label: "Коричневый / серый брашированный антрацит", code: "8014 / код уточняется", swatch: "linear-gradient(90deg,#674735 0 49%,#505855 50% 100%)", previewColor: "#674735" },
+  { id: "two-brown-8014-brushed-anthracite", category: "two-tone-white-in", label: "Коричневый / г. браш. антрацит…", code: "8014", swatch: "linear-gradient(90deg,#674735 0 49%,#505855 50% 100%)", previewColor: "#674735" },
   { id: "two-mahogany-white", category: "two-tone-white-in", label: "Махагон / белый", swatch: "linear-gradient(90deg,#684137 0 49%,#f4f2ea 50% 100%)", previewColor: "#684137" },
   { id: "two-mahogany-charcoal", category: "two-tone-white-in", label: "Махагон / угольный серый", swatch: "linear-gradient(90deg,#684137 0 49%,#454b49 50% 100%)", previewColor: "#684137" },
   { id: "two-stained-oak-white", category: "two-tone-white-in", label: "Морёный дуб / белый", code: "3167004", swatch: "linear-gradient(90deg,#684b35 0 49%,#f4f2ea 50% 100%)", previewColor: "#684b35" },
   { id: "two-light-oak-white", category: "two-tone-white-in", label: "Светлый дуб / белый", swatch: "linear-gradient(90deg,#c7a06c 0 49%,#f4f2ea 50% 100%)", previewColor: "#c7a06c" },
-  { id: "two-teak-oak-white", category: "two-tone-white-in", label: "Тиковый дуб / белый", swatch: "linear-gradient(90deg,#a77a4d 0 49%,#f4f2ea 50% 100%)", previewColor: "#a77a4d" },
+  { id: "two-teak-oak-white", category: "two-tone-white-in", label: "Тек. дуб / белый", swatch: "linear-gradient(90deg,#a77a4d 0 49%,#f4f2ea 50% 100%)", previewColor: "#a77a4d" },
 ] as const;
 
 export type ProfileFinishId = typeof profileFinishOptions[number]["id"];
