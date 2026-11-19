@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-$done = false; $error = '';
-if ($_SERVER['REQUEST_METHOD']==='POST') {
+$done = false; $error = ''; $alreadyInstalled = is_file(__DIR__.'/private/config.php');
+if ($_SERVER['REQUEST_METHOD']==='POST' && !$alreadyInstalled) {
   $host=trim((string)($_POST['db_host']??'localhost')); $name=trim((string)($_POST['db_name']??'')); $user=trim((string)($_POST['db_user']??'')); $pass=(string)($_POST['db_password']??'');
   $admin=(string)($_POST['admin_password']??''); $bot=trim((string)($_POST['telegram_bot_token']??'')); $chat=trim((string)($_POST['telegram_chat_id']??''));
   if ($name===''||$user===''||strlen($admin)<14) $error='Заполните реквизиты базы и задайте пароль администратора не короче 14 символов.';
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 ?><!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Установка Окна Везде</title>
 <style>body{font:16px/1.5 Arial,sans-serif;background:#f4f1eb;color:#252525;margin:0;padding:32px 16px}.card{max-width:620px;margin:auto;background:white;padding:28px;border-radius:16px}h1{margin-top:0}label{display:block;margin:14px 0 5px}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #bbb;border-radius:8px}button{margin-top:22px;padding:13px 20px;background:#292824;color:white;border:0;border-radius:8px}.err{color:#a22}.ok{color:#176b3a}</style>
 <div class="card"><h1>Установка «Окна Везде»</h1>
-<?php if($done): ?><p class="ok">База данных подключена, заводской прайс и наценки импортированы.</p><p><strong>Срочно удалите файл install.php с хостинга.</strong> После этого откройте сайт и проверьте /api/prices и /admin.</p>
+<?php if($alreadyInstalled && !$done): ?><p class="err">Приложение уже установлено. Удалите install.php с хостинга; повторная установка заблокирована.</p><?php elseif($done): ?><p class="ok">База данных подключена, заводской прайс и наценки импортированы.</p><p><strong>Срочно удалите файл install.php с хостинга.</strong> После этого откройте сайт и проверьте /api/prices и /admin.</p>
 <?php else: ?><?php if($error): ?><p class="err"><?=htmlspecialchars($error,ENT_QUOTES,'UTF-8')?></p><?php endif; ?>
 <form method="post"><h3>База данных MySQL</h3>
 <label>Хост базы данных</label><input name="db_host" value="localhost" required>
