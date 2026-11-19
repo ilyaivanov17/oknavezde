@@ -27,13 +27,23 @@ export default function ProfileComparisonPage() {
               <div className="profile-compare-hero-meta"><span>2–3 СИСТЕМЫ</span><i /><span>АКТУАЛЬНЫЙ РОЗНИЧНЫЙ ПРАЙС</span></div>
             </div>
             <div className="profile-compare-hero-side">
-              <span>СРАВНИВАЙТЕ</span>
-              <b>МОДЕЛЬ</b>
-              <i>×</i>
-              <b>КЛАСС</b>
-              <i>×</i>
-              <b>КОМПЛЕКТАЦИЮ</b>
-              <div>И ВЫБИРАЙТЕ ОСОЗНАННО</div>
+              <div className="compare-hero-window" aria-hidden="true">
+                <svg viewBox="0 0 360 235" fill="none">
+                  <path d="M45 22H315V205H45V22Z" stroke="#D6C5A5" strokeWidth="8" />
+                  <path d="M57 34H303V193H57V34Z" stroke="#A8B5AA" strokeWidth="3" />
+                  <path d="M180 35V192" stroke="#C4B28E" strokeWidth="5" />
+                  <path d="M69 47L168 47L168 179L69 179Z" fill="#BFCFC6" fillOpacity=".16" stroke="#D9E4DA" strokeOpacity=".8" />
+                  <path d="M192 47H291V179H192V47Z" fill="#BFCFC6" fillOpacity=".16" stroke="#D9E4DA" strokeOpacity=".8" />
+                  <path d="M69 47L168 179M192 47L291 179" stroke="#E7E0D1" strokeOpacity=".16" />
+                  <path d="M180 22V12M45 213H315" stroke="#C8AC7D" strokeWidth="1.2" />
+                  <path d="M45 217V209M315 217V209" stroke="#C8AC7D" strokeWidth="1.2" />
+                  <circle cx="174" cy="112" r="2.5" fill="#D5BB8E" />
+                  <circle cx="186" cy="112" r="2.5" fill="#D5BB8E" />
+                </svg>
+              </div>
+              <span>ОКОННЫЕ СИСТЕМЫ · ЯРОСЛАВЛЬ</span>
+              <b>МОДЕЛЬ · КЛАСС · КОМПЛЕКТАЦИЯ</b>
+              <div>ВЫБИРАЙТЕ ОСОЗНАННО</div>
             </div>
           </div>
         </section>
