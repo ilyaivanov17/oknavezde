@@ -21,6 +21,7 @@ import {
   type PublicPricingCatalog,
   type QuoteSpecification,
 } from "@/lib/quote";
+import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
 
 type QuoteContextValue = {
   specification: QuoteSpecification;
@@ -43,6 +44,8 @@ export function QuoteProvider({
   initialSashCount,
   initialOpeningStyle,
   initialFrameColor,
+  initialProfileFinishCategory,
+  initialProfileFinishId,
   initialSillColor,
 }: {
   children: ReactNode;
@@ -55,10 +58,12 @@ export function QuoteProvider({
   initialSashCount?: SashCount;
   initialOpeningStyle?: OpeningStyle;
   initialFrameColor?: FrameColor;
+  initialProfileFinishCategory?: ProfileFinishCategory;
+  initialProfileFinishId?: ProfileFinishId;
   initialSillColor?: SillColor;
 }) {
   const [specification, setSpecification] = useState<QuoteSpecification>(() => {
-    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware && !initialGlassPriority && !initialSashCount && !initialOpeningStyle && !initialFrameColor && !initialSillColor) return DEFAULT_QUOTE;
+    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware && !initialGlassPriority && !initialSashCount && !initialOpeningStyle && !initialFrameColor && !initialProfileFinishCategory && !initialProfileFinishId && !initialSillColor) return DEFAULT_QUOTE;
     const construction = initialConstruction ?? DEFAULT_QUOTE.construction;
     return {
       ...DEFAULT_QUOTE,
@@ -71,6 +76,8 @@ export function QuoteProvider({
       sashCount: initialSashCount ?? DEFAULT_QUOTE.sashCount,
       openingStyle: initialOpeningStyle ?? DEFAULT_QUOTE.openingStyle,
       frameColor: initialFrameColor ?? DEFAULT_QUOTE.frameColor,
+      profileFinishCategory: initialProfileFinishCategory ?? DEFAULT_QUOTE.profileFinishCategory,
+      profileFinishId: initialProfileFinishId ?? DEFAULT_QUOTE.profileFinishId,
       sillColor: initialSillColor ?? DEFAULT_QUOTE.sillColor,
     };
   });
