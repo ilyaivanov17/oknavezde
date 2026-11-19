@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const links = [
@@ -11,7 +12,7 @@ const links = [
 
 function BrandMark() {
   return (
-    <a className="brand" href="/#top" aria-label="Окна Везде — на главную">
+    <Link className="brand" href="/#top" aria-label="Окна Везде — на главную">
       <svg className="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <rect x="2.5" y="2.5" width="43" height="43" rx="7" stroke="currentColor" />
         <path d="M24 7.5V40.5M7.5 24H40.5" stroke="currentColor" strokeOpacity=".55" />
@@ -21,7 +22,7 @@ function BrandMark() {
         <span className="brand-name">ОКНА ВЕЗДЕ</span>
         <span className="brand-caption">ПРОСТРАНСТВО КОМФОРТА</span>
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -34,7 +35,7 @@ export default function SiteHeader() {
         <div className="shell topline-inner">
           <span><i className="status-dot" /> ЯРОСЛАВЛЬ И ОБЛАСТЬ</span>
           <span className="topline-note">Пластиковые окна для вашего пространства</span>
-          <a href="/#request">Связаться с нами <span aria-hidden="true">↗</span></a>
+          <Link href="/#request">Связаться с нами <span aria-hidden="true">↗</span></Link>
         </div>
       </div>
 
@@ -44,13 +45,13 @@ export default function SiteHeader() {
 
           <nav className="desktop-nav" aria-label="Основная навигация">
             {links.map((link) => (
-              <a key={link.href} href={link.href}>{link.label}</a>
+              <Link key={link.href} href={link.href}>{link.label}</Link>
             ))}
           </nav>
 
-          <a className="header-cta" href="/#selection">
+          <Link className="header-cta" href="/#selection">
             Подобрать окно <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
 
           <button
             className="mobile-menu-button"
@@ -67,13 +68,13 @@ export default function SiteHeader() {
         <div className={menuOpen ? "mobile-nav mobile-nav-open" : "mobile-nav"}>
           <nav className="shell mobile-nav-inner" aria-label="Мобильная навигация">
             {links.map((link, index) => (
-              <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+              <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
                 <span>0{index + 1}</span>{link.label}<b aria-hidden="true">↗</b>
-              </a>
+              </Link>
             ))}
-            <a className="mobile-nav-cta" href="#request" onClick={() => setMenuOpen(false)}>
+            <Link className="mobile-nav-cta" href="#request" onClick={() => setMenuOpen(false)}>
               Обсудить проект <b aria-hidden="true">↗</b>
-            </a>
+            </Link>
           </nav>
         </div>
       </header>
