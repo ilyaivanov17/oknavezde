@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   DEFAULT_QUOTE,
+  type Construction,
   type PublicPricingCatalog,
   type QuoteSpecification,
 } from "@/lib/quote";
@@ -24,8 +25,21 @@ type QuoteContextValue = {
 
 const QuoteContext = createContext<QuoteContextValue | null>(null);
 
-export function QuoteProvider({ children }: { children: ReactNode }) {
-  const [specification, setSpecification] = useState<QuoteSpecification>(DEFAULT_QUOTE);
+export function QuoteProvider({
+  children,
+  initialConstruction,
+}: {
+  children: ReactNode;
+  initialConstruction?: Construction;
+}) {
+  const [specification, setSpecification] = useState<QuoteSpecification>(() => {
+    if (!initialConstruction) return DEFAULT_QUOTE;
+    return {
+      ...DEFAULT_QUOTE,
+      construction: initialConstruction,
+      hardware: initialConstruction === "single" || initialConstruction === "double" ? "VORNE" : "",
+    };
+  });
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
