@@ -31,22 +31,25 @@ export function QuoteProvider({
   children,
   initialConstruction,
   initialProductId,
+  initialBalconyOptionId,
   initialGrade,
   initialHardware,
 }: {
   children: ReactNode;
   initialConstruction?: Construction;
   initialProductId?: string;
+  initialBalconyOptionId?: string;
   initialGrade?: ProductGrade;
   initialHardware?: Hardware;
 }) {
   const [specification, setSpecification] = useState<QuoteSpecification>(() => {
-    if (!initialConstruction && !initialProductId && !initialGrade && !initialHardware) return DEFAULT_QUOTE;
+    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware) return DEFAULT_QUOTE;
     const construction = initialConstruction ?? DEFAULT_QUOTE.construction;
     return {
       ...DEFAULT_QUOTE,
       construction,
       productId: initialProductId ?? DEFAULT_QUOTE.productId,
+      balconyOptionId: initialBalconyOptionId ?? DEFAULT_QUOTE.balconyOptionId,
       grade: initialGrade ?? DEFAULT_QUOTE.grade,
       hardware: initialHardware ?? (construction === "single" || construction === "double" ? "VORNE" : ""),
     };
