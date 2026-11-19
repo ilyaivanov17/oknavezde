@@ -248,7 +248,7 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
                   const category = event.target.value as ProfileFinishCategory;
                   setProfileFinishCategory(category);
                   const firstOption = PROFILE_FINISH_OPTIONS.find((item) => item.category === category);
-                  setProfileFinishId(firstOption?.id ?? "");
+                  setProfileFinishId((firstOption?.id as ProfileFinishId | undefined) ?? "");
                 }}
               >
                 {PROFILE_FINISH_CATEGORIES.map((category) => (
