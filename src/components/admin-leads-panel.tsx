@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ADD_ON_LABELS, CONSTRUCTION_LABELS, GLASS_LABELS } from "@/lib/quote";
+import { ADD_ON_LABELS, CONSTRUCTION_LABELS, FRAME_COLOR_LABELS, GLASS_LABELS, OPENING_STYLE_LABELS, SASH_COUNT_LABELS, SILL_COLOR_LABELS } from "@/lib/quote";
 import type { LeadRecord, LeadStatus } from "@/lib/lead-types";
 import { formatRubles } from "@/lib/pricing-settings";
 
@@ -184,7 +184,10 @@ export default function AdminLeadsPanel() {
               <details className="lead-record-details">
                 <summary>Полная спецификация и комментарий</summary>
                 <div>
-                  <p>Приоритет: {GLASS_LABELS[lead.specification.glassPriority]}</p>
+                  <p>Приоритет остекления: {GLASS_LABELS[lead.specification.glassPriority]}</p>
+                  <p>Створки: {SASH_COUNT_LABELS[lead.specification.sashCount ?? "two"]} · {OPENING_STYLE_LABELS[lead.specification.openingStyle ?? "tilt-right"]}</p>
+                  <p>Цвет рамы: {FRAME_COLOR_LABELS[lead.specification.frameColor ?? "white"]}</p>
+                  <p>Цвет подоконника: {SILL_COLOR_LABELS[lead.specification.sillColor ?? "white"]}</p>
                   <p>Дополнения: {lead.specification.addOns.length ? lead.specification.addOns.map((item) => ADD_ON_LABELS[item]).join(", ") : "Не выбраны"}</p>
                   <p>Фурнитура: {lead.estimate.hardwareName}</p>
                   <p>Цена прайса: {formatRubles(lead.estimate.baseRate, 2)} {lead.estimate.unitName}</p>
