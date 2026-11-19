@@ -47,7 +47,7 @@ function isAdmin(): bool {
   $token = $_COOKIE['okna_admin_session'] ?? '';
   if (!is_string($token) || !preg_match('/^(\d+)\.([a-f0-9]{64})$/', $token, $m)) return false;
   $cfg = require dirname(__DIR__) . '/private/config.php';
-  return (int)$m[1] > time() && hash_equals(hash_hmac('sha256', $m[1], $cfg['admin_password']), $m[2]);
+  return (int)$m[1] > time() && hash_equals(hash_hmac('sha256', $m[1], $cfg['admin_password_hash']), $m[2]);
 }
 function requireAdmin(): void { if (!isAdmin()) respond(['error'=>'unauthorized'],401); }
 function publicPrices(): array {
