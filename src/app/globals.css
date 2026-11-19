@@ -1813,3 +1813,237 @@ h1 em, h2 em, blockquote em, .approach-copy h2 em, .contact-copy h2 em { color: 
   font-size: 7px;
   line-height: 1.7;
 }
+
+
+/* Interactive CSS 3D window viewer */
+.window-preview-mode-tabs {
+  display: flex;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 13px;
+  padding: 3px;
+  border: 1px solid rgba(45,53,47,.13);
+  background: rgba(255,253,248,.55);
+}
+.window-preview-mode-tabs button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #7f867b;
+  font-size: 8px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.window-preview-mode-tabs button:hover { color: #465147; }
+.window-preview-mode-tabs button.is-active {
+  border-color: rgba(168,139,93,.5);
+  background: #303a33;
+  color: #f5f0e5;
+}
+.window-3d-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 355px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 5px;
+}
+.window-3d-hint {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  color: #8b9188;
+  font-size: 7px;
+  line-height: 1.5;
+  text-align: center;
+}
+.window-3d-hint span { color: #a88b5d; font-size: 14px; }
+.window-3d-scene {
+  position: relative;
+  width: 100%;
+  min-height: 278px;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  perspective-origin: 50% 48%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.window-3d-scene:focus-visible { outline: 1px solid rgba(168,139,93,.65); outline-offset: 5px; }
+.window-3d-scene.is-dragging { cursor: grabbing; }
+.window-3d-ground-shadow {
+  position: absolute;
+  left: 19%;
+  right: 17%;
+  bottom: 12%;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(47,55,48,.22);
+  filter: blur(13px);
+  transform: rotate(-3deg);
+}
+.window-3d-model {
+  position: relative;
+  width: min(78%, 405px);
+  aspect-ratio: 1.48;
+  transform-style: preserve-3d;
+  transition: transform .08s linear;
+  will-change: transform;
+}
+.window-3d-scene.is-dragging .window-3d-model { transition: none; }
+.window-3d-depth-layer {
+  position: absolute;
+  inset: 0;
+  border: 4px solid rgba(28,34,29,.28);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.2);
+  backface-visibility: hidden;
+}
+.window-3d-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 20px;
+  border: 19px solid;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.2), inset 0 0 0 6px rgba(24,31,26,.16);
+  backface-visibility: hidden;
+}
+.window-3d-front {
+  background: #f0eee5;
+}
+.window-3d-back {
+  background: #f0eee5;
+  align-items: center;
+  justify-content: center;
+}
+.window-3d-glazing {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+  transform-style: preserve-3d;
+}
+.window-3d-glazing:has(.window-3d-leaf:nth-child(3)) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.window-3d-glazing:has(.window-3d-leaf:only-child) { grid-template-columns: minmax(0,1fr); }
+.window-3d-leaf {
+  position: relative;
+  min-width: 0;
+  padding: 7px;
+  border: 9px solid;
+  background: #e9e8df;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 2px 3px 4px rgba(25,31,27,.16);
+  transform-style: preserve-3d;
+  transition: transform .38s cubic-bezier(.2,.7,.2,1);
+}
+.window-3d-leaf.is-open-left { transform-origin: left center; transform: rotateY(-31deg) translateZ(5px); }
+.window-3d-leaf.is-open-right { transform-origin: right center; transform: rotateY(31deg) translateZ(5px); }
+.window-3d-leaf.is-tilt { transform: rotateX(8deg) translateZ(5px); }
+.window-3d-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid rgba(86,108,100,.36);
+  background:
+    linear-gradient(142deg, rgba(255,255,255,.76) 0 5%, transparent 5.5% 42%, rgba(255,255,255,.22) 42.5% 45%, transparent 45.5%),
+    linear-gradient(135deg,#e4eee8 0%,#c9dcd3 48%,#9db6ab 100%);
+  box-shadow: inset 0 0 22px rgba(255,255,255,.3);
+}
+.window-3d-reflection {
+  position: absolute;
+  top: -12%;
+  left: 17%;
+  width: 17%;
+  height: 125%;
+  background: rgba(255,255,255,.24);
+  transform: rotate(22deg);
+  filter: blur(2px);
+}
+.window-3d-reflection-secondary {
+  left: 72%;
+  width: 4%;
+  opacity: .65;
+}
+.window-3d-handle {
+  position: absolute;
+  top: 43%;
+  right: 5px;
+  width: 4px;
+  height: 26px;
+  border-radius: 4px;
+  background: linear-gradient(90deg,#806a49,#e5d0a5 45%,#927449);
+  box-shadow: 1px 2px 2px rgba(25,31,27,.25);
+  transform: translateZ(7px);
+}
+.window-3d-back-glass {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 8px;
+  padding: 11px;
+  border: 7px solid rgba(20,25,22,.2);
+  background: rgba(255,255,255,.2);
+}
+.window-3d-back-glass span {
+  flex: 1;
+  border: 7px solid rgba(35,42,37,.28);
+  background: linear-gradient(135deg,rgba(223,236,227,.92),rgba(147,175,160,.86));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.3);
+}
+.window-3d-sill {
+  position: absolute;
+  z-index: -1;
+  left: -5%;
+  bottom: -6%;
+  width: 110%;
+  height: 14px;
+  border: 1px solid rgba(60,65,57,.27);
+  box-shadow: 2px 5px 6px rgba(35,42,37,.18);
+  transform-origin: center;
+}
+.window-3d-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: -2px auto 0;
+}
+.window-3d-toolbar button {
+  min-width: 31px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(45,53,47,.16);
+  background: rgba(255,253,248,.65);
+  color: #687166;
+  font-size: 11px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.window-3d-toolbar button:hover {
+  border-color: rgba(168,139,93,.65);
+  background: #303a33;
+  color: #f5f0e5;
+}
+.window-3d-toolbar button:nth-child(2) { min-width: 62px; font-size: 7px; }
+@media (max-width: 780px) {
+  .window-3d-wrap { min-height: 330px; }
+  .window-3d-scene { min-height: 250px; }
+  .window-3d-model { width: min(83%, 405px); }
+}
+@media (max-width: 480px) {
+  .window-3d-wrap { min-height: 285px; padding-inline: 0; }
+  .window-3d-hint { font-size: 6px; }
+  .window-3d-scene { min-height: 215px; }
+  .window-3d-model { width: 86%; }
+  .window-3d-face { padding: 13px; border-width: 13px; }
+  .window-3d-leaf { padding: 5px; border-width: 6px; }
+  .window-3d-glazing { gap: 5px; }
+}
