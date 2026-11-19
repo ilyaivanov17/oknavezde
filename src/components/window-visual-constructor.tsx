@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { FrameColor, GlassPriority, OpeningStyle, SashCount, SillColor } from "@/lib/quote";
 import {
   FRAME_COLOR_LABELS,
@@ -185,7 +186,7 @@ function Window3DPreview({
       : { ...current, y: Math.max(-165, Math.min(165, current.y + amount)) });
   }
 
-  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
@@ -198,7 +199,7 @@ function Window3DPreview({
     setDragging(true);
   }
 
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     const deltaX = event.clientX - drag.x;
@@ -209,13 +210,13 @@ function Window3DPreview({
     });
   }
 
-  function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
     if (dragRef.current?.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setDragging(false);
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     const keyMap: Record<string, ["x" | "y", number]> = {
       ArrowLeft: ["y", -8],
       ArrowRight: ["y", 8],
@@ -311,7 +312,7 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
   const selectedFinish = getProfileFinishOption(profileFinishId);
   const previewFrameFill = selectedFinish?.previewColor ?? baseFrameFill[frameColor];
   const previewFrameStroke = selectedFinish?.previewColor ?? baseFrameStroke[frameColor];
-  const insideFinishMatch = selectedFinish?.swatch.match(/linear-gradient\\(90deg,\\s*([^ ]+)\\s+0\\s+49%,\\s*([^ ]+)\\s+50%/);
+  const insideFinishMatch = selectedFinish?.swatch.match(/linear-gradient\(90deg,\s*([^ ]+)\s+0\s+49%,\s*([^ ]+)\s+50%/);
   const insideFrameFill = selectedFinish?.category.startsWith("two-tone-")
     ? insideFinishMatch?.[2] ?? previewFrameFill
     : previewFrameFill;
