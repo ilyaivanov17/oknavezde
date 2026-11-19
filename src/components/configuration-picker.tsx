@@ -142,7 +142,7 @@ export default function ConfigurationPicker() {
       : quote.construction === "balcony" && typeof retailRate === "number" && validDoorDimensions
         ? retailRate
         : null;
-  const retailPrice = typeof unitPrice === "number" ? Math.round(unitPrice) : null;
+  const retailPrice = typeof unitPrice === "number" ? Math.round(unitPrice / 100) * 100 : null;
   const totalPrice = retailPrice === null || !validQuantity ? null : retailPrice * quote.quantity;
   const unitLabel = quote.construction === "balcony" ? "за конструкцию" : "за окно";
   const dimensionsHint = !validMainDimensions
@@ -412,7 +412,7 @@ export default function ConfigurationPicker() {
             {typeof retailRate === "number"
               ? quote.construction === "balcony"
                 ? formatRubles(retailRate) + " за комплект"
-                : formatRubles(retailRate, 2) + " / м²"
+                : formatRubles(retailRate) + " / м²"
               : "Цена для выбранного варианта недоступна"}
           </small>
         </div>
