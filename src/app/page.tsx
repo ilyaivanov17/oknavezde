@@ -3,6 +3,8 @@ import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
 import { QuoteProvider } from "@/components/quote-context";
 import type { Construction, FrameColor, GlassPriority, Hardware, OpeningStyle, ProductGrade, SashCount, SillColor } from "@/lib/quote";
+import { PROFILE_FINISH_CATEGORIES, PROFILE_FINISH_OPTIONS } from "@/lib/profile-finishes";
+import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
 import Link from "next/link";
 
 const products = [
@@ -55,13 +57,15 @@ const allowedHardware: Hardware[] = ["VORNE", "UPT", "ROTO"];
 const allowedGlassPriorities: GlassPriority[] = ["no_preference", "warmth", "quiet"];
 const allowedSashCounts: SashCount[] = ["one", "two", "three"];
 const allowedOpeningStyles: OpeningStyle[] = ["fixed", "left", "right", "tilt-left", "tilt-right", "both"];
-const allowedFrameColors: FrameColor[] = ["white", "anthracite", "golden-oak", "walnut"];
+const allowedFrameColors: FrameColor[] = ["white", "gray", "brown", "anthracite", "golden-oak", "walnut"];
+const allowedProfileFinishCategories: ProfileFinishCategory[] = PROFILE_FINISH_CATEGORIES.map((item) => item.id);
+const allowedProfileFinishIds: ProfileFinishId[] = PROFILE_FINISH_OPTIONS.map((item) => item.id);
 const allowedSillColors: SillColor[] = ["white", "marble", "oak", "anthracite"];
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; balconyOptionId?: string | string[]; grade?: string | string[]; hardware?: string | string[]; glassPriority?: string | string[]; sashCount?: string | string[]; openingStyle?: string | string[]; frameColor?: string | string[]; sillColor?: string | string[] }>;
+  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; balconyOptionId?: string | string[]; grade?: string | string[]; hardware?: string | string[]; glassPriority?: string | string[]; sashCount?: string | string[]; openingStyle?: string | string[]; frameColor?: string | string[]; profileFinishCategory?: string | string[]; profileFinishId?: string | string[]; sillColor?: string | string[] }>;
 }) {
   const params = await searchParams;
   const requestedConstruction = Array.isArray(params.construction)
@@ -75,6 +79,8 @@ export default async function Home({
   const requestedSashCount = Array.isArray(params.sashCount) ? params.sashCount[0] : params.sashCount;
   const requestedOpeningStyle = Array.isArray(params.openingStyle) ? params.openingStyle[0] : params.openingStyle;
   const requestedFrameColor = Array.isArray(params.frameColor) ? params.frameColor[0] : params.frameColor;
+  const requestedProfileFinishCategory = Array.isArray(params.profileFinishCategory) ? params.profileFinishCategory[0] : params.profileFinishCategory;
+  const requestedProfileFinishId = Array.isArray(params.profileFinishId) ? params.profileFinishId[0] : params.profileFinishId;
   const requestedSillColor = Array.isArray(params.sillColor) ? params.sillColor[0] : params.sillColor;
   const initialConstruction = requestedConstruction && allowedConstructions.includes(requestedConstruction as Construction)
     ? requestedConstruction as Construction
@@ -103,6 +109,12 @@ export default async function Home({
   const initialFrameColor = requestedFrameColor && allowedFrameColors.includes(requestedFrameColor as FrameColor)
     ? requestedFrameColor as FrameColor
     : undefined;
+  const initialProfileFinishCategory = requestedProfileFinishCategory && allowedProfileFinishCategories.includes(requestedProfileFinishCategory as ProfileFinishCategory)
+    ? requestedProfileFinishCategory as ProfileFinishCategory
+    : undefined;
+  const initialProfileFinishId = requestedProfileFinishId && allowedProfileFinishIds.includes(requestedProfileFinishId as ProfileFinishId)
+    ? requestedProfileFinishId as ProfileFinishId
+    : undefined;
   const initialSillColor = requestedSillColor && allowedSillColors.includes(requestedSillColor as SillColor)
     ? requestedSillColor as SillColor
     : undefined;
@@ -118,6 +130,8 @@ export default async function Home({
       initialSashCount={initialSashCount}
       initialOpeningStyle={initialOpeningStyle}
       initialFrameColor={initialFrameColor}
+      initialProfileFinishCategory={initialProfileFinishCategory}
+      initialProfileFinishId={initialProfileFinishId}
       initialSillColor={initialSillColor}
     >
       <>
