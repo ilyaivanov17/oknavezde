@@ -3,9 +3,17 @@ import {
   ADD_ON_LABELS,
   CONSTRUCTION_LABELS,
   GLASS_LABELS,
+  FRAME_COLOR_LABELS,
+  OPENING_STYLE_LABELS,
+  SASH_COUNT_LABELS,
+  SILL_COLOR_LABELS,
   type AddOn,
   type Construction,
   type GlassPriority,
+  type FrameColor,
+  type OpeningStyle,
+  type SashCount,
+  type SillColor,
   type Hardware,
   type ProductGrade,
   type QuoteSpecification,
@@ -31,6 +39,10 @@ const allowedConstructions: readonly string[] = ["single", "double", "blind", "b
 const allowedGrades: readonly string[] = ["Эконом", "Комфорт", "Бизнес"];
 const allowedHardware: readonly string[] = ["VORNE", "UPT", "ROTO"];
 const allowedGlass: readonly string[] = ["no_preference", "warmth", "quiet"];
+const allowedSashCounts: readonly string[] = ["one", "two", "three"];
+const allowedOpeningStyles: readonly string[] = ["fixed", "left", "right", "tilt-left", "tilt-right", "both"];
+const allowedFrameColors: readonly string[] = ["white", "anthracite", "golden-oak", "walnut"];
+const allowedSillColors: readonly string[] = ["white", "marble", "oak", "anthracite"];
 const allowedAddOns: readonly string[] = ["mosquito_net", "sill", "child_lock"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -64,6 +76,10 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
     (value.hardware !== "" && !allowedHardware.includes(value.hardware)) ||
     typeof value.glassPriority !== "string" ||
     !allowedGlass.includes(value.glassPriority) ||
+    (value.sashCount !== undefined && (typeof value.sashCount !== "string" || !allowedSashCounts.includes(value.sashCount))) ||
+    (value.openingStyle !== undefined && (typeof value.openingStyle !== "string" || !allowedOpeningStyles.includes(value.openingStyle))) ||
+    (value.frameColor !== undefined && (typeof value.frameColor !== "string" || !allowedFrameColors.includes(value.frameColor))) ||
+    (value.sillColor !== undefined && (typeof value.sillColor !== "string" || !allowedSillColors.includes(value.sillColor))) ||
     !isDimension(value.width, 300, 6000) ||
     !isDimension(value.height, 300, 3500) ||
     !isDimension(value.doorWidth, 300, 1500) ||
@@ -90,6 +106,10 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
     doorHeight: value.doorHeight,
     quantity: value.quantity,
     glassPriority: value.glassPriority as GlassPriority,
+    sashCount: (value.sashCount ?? "two") as SashCount,
+    openingStyle: (value.openingStyle ?? "tilt-right") as OpeningStyle,
+    frameColor: (value.frameColor ?? "white") as FrameColor,
+    sillColor: (value.sillColor ?? "white") as SillColor,
     addOns: [...new Set(value.addOns as AddOn[])],
   };
 }
@@ -125,7 +145,12 @@ function buildTelegramMessage(
     "Размеры: " + dimensions,
     "Количество: " + spec.quantity + " шт.",
     spec.construction === "balcony" ? "Цена в прайсе указана за готовую конструкцию." : "Площадь одного окна: " + (result.areaSqm ?? 0).toFixed(2) + " м²",
-    "Пожелание: " + GLASS_LABELS[spec.glassPriority],
+    "Пожелание по остеклению: " + GLASS_LABELS[spec.glassPriority],
+    "Количество створок: " + SASH_COUNT_LABELS[spec.sashCount],
+    "Открывание: " + OPENING_STYLE_LABELS[spec.openingStyle],
+    "Цвет рамы: " + FRAME_COLOR_LABELS[spec.frameColor],
+    "Цвет подоконника: " + SILL_COLOR_LABELS[spec.sillColor],
+    "Визуальные параметры — ориентир для обсуждения; не меняют цену и требуют подтверждения комплектации.",
     "Дополнительно: " + extras,
     "",
     "<b>Расчёт для менеджера</b>",
