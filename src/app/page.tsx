@@ -1,6 +1,7 @@
 import SiteHeader from "@/components/site-header";
 import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
+import { QuoteProvider } from "@/components/quote-context";
 
 const products = [
   {
@@ -45,7 +46,8 @@ function ArrowUpRight() {
 
 export default function Home() {
   return (
-    <>
+    <QuoteProvider>
+      <>
       <div id="top" />
       <SiteHeader />
 
@@ -250,6 +252,7 @@ export default function Home() {
           <span>СДЕЛАНО С ВНИМАНИЕМ К ДЕТАЛЯМ</span>
         </div>
       </footer>
-    </>
+      </>
+    </QuoteProvider>
   );
 }
