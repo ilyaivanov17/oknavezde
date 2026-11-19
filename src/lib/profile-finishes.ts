@@ -12,7 +12,17 @@ export const PROFILE_FINISH_CATEGORIES = [
 
 export type ProfileFinishCategory = typeof PROFILE_FINISH_CATEGORIES[number]["id"];
 
-export const PROFILE_FINISH_OPTIONS = [
+type ProfileFinishOption = {
+  id: string;
+  category: ProfileFinishCategory;
+  label: string;
+  code?: string;
+  note?: string;
+  swatch: string;
+  previewColor: string;
+};
+
+const profileFinishOptions = [
   { id: "lam-anthracite-texture", category: "lamination", label: "Антрацитово-серый, шагрень", swatch: "#626865", previewColor: "#626865" },
   { id: "lam-anthracite-gray", category: "lamination", label: "Антрацитово-серый", code: "kpag34d", swatch: "#565d5a", previewColor: "#565d5a" },
   { id: "lam-cherry-red", category: "lamination", label: "Вишнёво-красный", code: "kgrv11d", swatch: "#743d3b", previewColor: "#743d3b" },
@@ -68,7 +78,8 @@ export const PROFILE_FINISH_OPTIONS = [
   { id: "two-teak-oak-white", category: "two-tone-white-in", label: "Тиковый дуб / белый", swatch: "linear-gradient(90deg,#a77a4d 0 49%,#f4f2ea 50% 100%)", previewColor: "#a77a4d" },
 ] as const;
 
-export type ProfileFinishId = typeof PROFILE_FINISH_OPTIONS[number]["id"];
+export type ProfileFinishId = typeof profileFinishOptions[number]["id"];
+export const PROFILE_FINISH_OPTIONS: readonly ProfileFinishOption[] = profileFinishOptions;
 
 export const PROFILE_FINISH_CATEGORY_LABELS: Record<ProfileFinishCategory, string> = {
   none: "Без дополнительной отделки",
