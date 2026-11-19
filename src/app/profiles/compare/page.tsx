@@ -5,7 +5,7 @@ import ProfileComparison from "@/components/profile-comparison";
 
 export const metadata: Metadata = {
   title: "Сравнение профильных систем пластиковых окон",
-  description: "Сравните модели REHAU, KBE, Brusbox и других профильных систем по классу, доступной фурнитуре и розничным ценам из каталога Окна Везде.",
+  description: "Сравните профильные системы и розничные цены, выберите тип конструкции и пожелания к остеклению в визуальном конфигураторе Окна Везде.",
 };
 
 export default function ProfileComparisonPage() {
