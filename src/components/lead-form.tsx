@@ -20,6 +20,7 @@ export default function LeadForm() {
   const [consent, setConsent] = useState(false);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [successTotal, setSuccessTotal] = useState<number | null>(null);
+  const [successNotice, setSuccessNotice] = useState("");
 
   const dimensions = specification.construction === "balcony"
     ? "Окно: " + specification.width + " × " + specification.height + " мм; дверь: " + specification.doorWidth + " × " + specification.doorHeight + " мм"
@@ -101,6 +102,13 @@ export default function LeadForm() {
         return;
       }
       setSuccessTotal(typeof result.retailTotal === "number" ? result.retailTotal : estimate.total);
+      setSuccessNotice(
+        result.notification === "saved_without_telegram"
+          ? "Заявка сохранена на сайте. Уведомления в Telegram пока не подключены."
+          : result.notification === "telegram_failed"
+            ? "Заявка сохранена, но уведомление в Telegram не отправилось. Менеджер увидит её в журнале заявок."
+            : "Заявка отправлена менеджеру."
+      );
       setSubmitState("success");
     } catch {
       setSubmitState("error");
@@ -114,7 +122,7 @@ export default function LeadForm() {
           <span className="form-preview-icon">✓</span>
           <span className="eyebrow">ЗАЯВКА ОТПРАВЛЕНА</span>
           <h3>Спасибо, {name.trim()}.</h3>
-          <p>Параметры переданы менеджеру. Предварительный ориентир по прайсу: <b>{formatRubles(successTotal ?? 0)}</b>. Окончательную стоимость подтвердит менеджер.</p>
+          <p>{successNotice} Предварительный ориентир по прайсу: <b>{formatRubles(successTotal ?? 0)}</b>. Окончательную стоимость подтвердит менеджер.</p>
           <button className="text-link" type="button" onClick={() => setSubmitState("idle")}>Отправить ещё одну заявку <span aria-hidden="true">↗</span></button>
         </div>
       </div>
