@@ -3,6 +3,7 @@ import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
 import { QuoteProvider } from "@/components/quote-context";
 import type { Construction } from "@/lib/quote";
+import Link from "next/link";
 
 const products = [
   {
@@ -125,13 +126,13 @@ export default async function Home({
             <div className="product-grid">
               {products.map((product) => (
                 <article className={"product-card " + product.className} key={product.number}>
-                  <a className="product-image" href={product.href} style={{ backgroundImage: "url('" + product.image + "')" }} aria-label={"Подробнее: " + product.title}>
+                  <Link className="product-image" href={product.href} style={{ backgroundImage: "url('" + product.image + "')" }} aria-label={"Подробнее: " + product.title}>
                     <span className="product-number">{product.number} / 03</span>
                     <span className="product-image-arrow"><ArrowUpRight /></span>
-                  </a>
+                  </Link>
                   <div className="product-copy">
                     <div><h3>{product.title}</h3><p>{product.description}</p></div>
-                    <a className="round-arrow" href={product.href} aria-label={"Подробнее: " + product.title}><ArrowUpRight /></a>
+                    <Link className="round-arrow" href={product.href} aria-label={"Подробнее: " + product.title}><ArrowUpRight /></Link>
                   </div>
                 </article>
               ))}
