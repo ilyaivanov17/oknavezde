@@ -5,7 +5,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { LeadRecord, LeadStatus } from "@/lib/lead-types";
 import type { QuoteSpecification } from "@/lib/quote";
-import type { CalculatedQuote } from "@/lib/pricing-calculator";
+import type { LeadEstimate } from "@/lib/lead-types";
 
 const dataDirectory = join(process.cwd(), ".data");
 const leadsPath = join(dataDirectory, "leads.json");
@@ -46,7 +46,7 @@ export async function appendLead(input: {
   phone: string;
   comment: string;
   specification: QuoteSpecification;
-  estimate: CalculatedQuote;
+  estimate: LeadEstimate;
 }): Promise<LeadRecord> {
   const lead: LeadRecord = {
     id: randomUUID(),
