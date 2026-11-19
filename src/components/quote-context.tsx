@@ -12,6 +12,7 @@ import {
   DEFAULT_QUOTE,
   type Construction,
   type Hardware,
+  type GlassPriority,
   type ProductGrade,
   type PublicPricingCatalog,
   type QuoteSpecification,
@@ -34,6 +35,7 @@ export function QuoteProvider({
   initialBalconyOptionId,
   initialGrade,
   initialHardware,
+  initialGlassPriority,
 }: {
   children: ReactNode;
   initialConstruction?: Construction;
@@ -41,9 +43,10 @@ export function QuoteProvider({
   initialBalconyOptionId?: string;
   initialGrade?: ProductGrade;
   initialHardware?: Hardware;
+  initialGlassPriority?: GlassPriority;
 }) {
   const [specification, setSpecification] = useState<QuoteSpecification>(() => {
-    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware) return DEFAULT_QUOTE;
+    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware && !initialGlassPriority) return DEFAULT_QUOTE;
     const construction = initialConstruction ?? DEFAULT_QUOTE.construction;
     return {
       ...DEFAULT_QUOTE,
@@ -52,6 +55,7 @@ export function QuoteProvider({
       balconyOptionId: initialBalconyOptionId ?? DEFAULT_QUOTE.balconyOptionId,
       grade: initialGrade ?? DEFAULT_QUOTE.grade,
       hardware: initialHardware ?? (construction === "single" || construction === "double" ? "VORNE" : ""),
+      glassPriority: initialGlassPriority ?? DEFAULT_QUOTE.glassPriority,
     };
   });
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
