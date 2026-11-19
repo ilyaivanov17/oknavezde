@@ -72,7 +72,7 @@ export default function SiteHeader() {
                 <span>0{index + 1}</span>{link.label}<b aria-hidden="true">↗</b>
               </Link>
             ))}
-            <Link className="mobile-nav-cta" href="#request" onClick={() => setMenuOpen(false)}>
+            <Link className="mobile-nav-cta" href="/#request" onClick={() => setMenuOpen(false)}>
               Обсудить проект <b aria-hidden="true">↗</b>
             </Link>
           </nav>
