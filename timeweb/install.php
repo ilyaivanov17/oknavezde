@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       $pdo=new PDO('mysql:host='.$host.';dbname='.$name.';charset=utf8mb4',$user,$pass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
       $pdo->exec("CREATE TABLE IF NOT EXISTS app_settings (setting_key VARCHAR(80) PRIMARY KEY, setting_value LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
       $pdo->exec("CREATE TABLE IF NOT EXISTS leads (id VARCHAR(40) PRIMARY KEY, created_at VARCHAR(40) NOT NULL, status VARCHAR(20) NOT NULL, name VARCHAR(80) NOT NULL, phone VARCHAR(24) NOT NULL, comment TEXT NOT NULL, specification_json LONGTEXT NOT NULL, estimate_json LONGTEXT NOT NULL, INDEX idx_leads_created(created_at), INDEX idx_leads_status(status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+      $pdo->exec("CREATE TABLE IF NOT EXISTS api_rate_limits (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, fingerprint CHAR(64) NOT NULL, bucket VARCHAR(24) NOT NULL, created_at INT UNSIGNED NOT NULL, INDEX idx_rate_fingerprint(fingerprint,bucket,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
       $seed=json_decode(file_get_contents(__DIR__.'/catalog-seed.json'),true,512,JSON_THROW_ON_ERROR);
       $put=$pdo->prepare('INSERT INTO app_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
       $put->execute(['catalog',json_encode($seed,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]);
