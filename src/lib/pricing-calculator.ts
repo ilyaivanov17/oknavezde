@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { PriceCatalog } from "@/lib/price-catalog";
+import { HARDWARE_LABELS, type PriceCatalog } from "@/lib/price-catalog";
 import type { QuoteSpecification, Hardware } from "@/lib/quote";
 import type { PricingSettings } from "@/lib/pricing-settings";
 
