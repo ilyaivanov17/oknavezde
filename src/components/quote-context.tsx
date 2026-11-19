@@ -11,6 +11,8 @@ import {
 import {
   DEFAULT_QUOTE,
   type Construction,
+  type Hardware,
+  type ProductGrade,
   type PublicPricingCatalog,
   type QuoteSpecification,
 } from "@/lib/quote";
@@ -28,16 +30,25 @@ const QuoteContext = createContext<QuoteContextValue | null>(null);
 export function QuoteProvider({
   children,
   initialConstruction,
+  initialProductId,
+  initialGrade,
+  initialHardware,
 }: {
   children: ReactNode;
   initialConstruction?: Construction;
+  initialProductId?: string;
+  initialGrade?: ProductGrade;
+  initialHardware?: Hardware;
 }) {
   const [specification, setSpecification] = useState<QuoteSpecification>(() => {
-    if (!initialConstruction) return DEFAULT_QUOTE;
+    if (!initialConstruction && !initialProductId && !initialGrade && !initialHardware) return DEFAULT_QUOTE;
+    const construction = initialConstruction ?? DEFAULT_QUOTE.construction;
     return {
       ...DEFAULT_QUOTE,
-      construction: initialConstruction,
-      hardware: initialConstruction === "single" || initialConstruction === "double" ? "VORNE" : "",
+      construction,
+      productId: initialProductId ?? DEFAULT_QUOTE.productId,
+      grade: initialGrade ?? DEFAULT_QUOTE.grade,
+      hardware: initialHardware ?? (construction === "single" || construction === "double" ? "VORNE" : ""),
     };
   });
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
