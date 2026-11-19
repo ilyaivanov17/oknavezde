@@ -2,7 +2,7 @@ import SiteHeader from "@/components/site-header";
 import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
 import { QuoteProvider } from "@/components/quote-context";
-import type { Construction } from "@/lib/quote";
+import type { Construction, Hardware, ProductGrade } from "@/lib/quote";
 import Link from "next/link";
 
 const products = [
@@ -50,22 +50,41 @@ function ArrowUpRight() {
 }
 
 const allowedConstructions: Construction[] = ["single", "double", "blind", "balcony"];
+const allowedGrades: ProductGrade[] = ["Эконом", "Комфорт", "Бизнес"];
+const allowedHardware: Hardware[] = ["VORNE", "UPT", "ROTO"];
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ construction?: string | string[] }>;
+  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; grade?: string | string[]; hardware?: string | string[] }>;
 }) {
   const params = await searchParams;
   const requestedConstruction = Array.isArray(params.construction)
     ? params.construction[0]
     : params.construction;
+  const requestedProductId = Array.isArray(params.productId) ? params.productId[0] : params.productId;
+  const requestedGrade = Array.isArray(params.grade) ? params.grade[0] : params.grade;
+  const requestedHardware = Array.isArray(params.hardware) ? params.hardware[0] : params.hardware;
   const initialConstruction = requestedConstruction && allowedConstructions.includes(requestedConstruction as Construction)
     ? requestedConstruction as Construction
     : undefined;
+  const initialProductId = requestedProductId && /^[a-z0-9-]{1,100}$/i.test(requestedProductId)
+    ? requestedProductId
+    : undefined;
+  const initialGrade = requestedGrade && allowedGrades.includes(requestedGrade as ProductGrade)
+    ? requestedGrade as ProductGrade
+    : undefined;
+  const initialHardware = requestedHardware && allowedHardware.includes(requestedHardware as Hardware)
+    ? requestedHardware as Hardware
+    : undefined;
 
   return (
-    <QuoteProvider initialConstruction={initialConstruction}>
+    <QuoteProvider
+      initialConstruction={initialConstruction}
+      initialProductId={initialProductId}
+      initialGrade={initialGrade}
+      initialHardware={initialHardware}
+    >
       <>
       <div id="top" />
       <SiteHeader />
