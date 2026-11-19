@@ -5,6 +5,10 @@ import {
   ADD_ON_LABELS,
   CONSTRUCTION_LABELS,
   GLASS_LABELS,
+  FRAME_COLOR_LABELS,
+  OPENING_STYLE_LABELS,
+  SASH_COUNT_LABELS,
+  SILL_COLOR_LABELS,
   type Hardware,
 } from "@/lib/quote";
 import { formatRubles } from "@/lib/pricing-settings";
@@ -146,6 +150,9 @@ export default function LeadForm() {
           <span>Профиль: {specification.grade} · {specification.construction === "blind" ? "Без фурнитуры" : specification.hardware || "Фурнитура уточняется"}</span>
           <span>Количество: {specification.quantity} шт.</span>
           <span>{GLASS_LABELS[specification.glassPriority]}</span>
+          <span>Визуальная конфигурация: {SASH_COUNT_LABELS[specification.sashCount]} · {OPENING_STYLE_LABELS[specification.openingStyle]}</span>
+          <span>Рама: {FRAME_COLOR_LABELS[specification.frameColor]} · подоконник: {SILL_COLOR_LABELS[specification.sillColor]}</span>
+          <small>Цвета и схема створок — пожелания для обсуждения, не влияют на предварительную цену и подтверждаются менеджером.</small>
           {specification.addOns.length > 0 && (
             <span>Дополнительно: {specification.addOns.map((item) => ADD_ON_LABELS[item]).join(", ")}</span>
           )}
