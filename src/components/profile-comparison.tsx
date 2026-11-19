@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { Construction, GlassPriority, Hardware, PublicPricingCatalog } from "@/lib/quote";
 import { PROFILE_BRANDS, type ProfileBrand } from "@/lib/profile-brands";
+import WindowVisualConstructor from "@/components/window-visual-constructor";
 
 type PriceOption = {
   hardware: string;
@@ -404,6 +405,8 @@ export default function ProfileComparison() {
             </div>
           </div>
         </div>
+
+        <WindowVisualConstructor glassPriority={glassPriority} />
 
         <section className="compare-glazing-section" aria-labelledby="compare-glazing-title">
           <div className="compare-glazing-heading">
