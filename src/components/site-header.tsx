@@ -5,6 +5,7 @@ import { useState } from "react";
 
 const links = [
   { label: "Окна", href: "/#catalog" },
+  { label: "Профили", href: "/profiles" },
   { label: "Наш подход", href: "/#approach" },
   { label: "Подбор", href: "/#selection" },
   { label: "Как заказать", href: "/#process" },
