@@ -1,3 +1,5 @@
+import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
+
 export type Construction = "single" | "double" | "blind" | "balcony";
 export type Hardware = "VORNE" | "UPT" | "ROTO";
 export type GlassPriority = "no_preference" | "warmth" | "quiet";
@@ -6,7 +8,6 @@ export type ProductGrade = "Эконом" | "Комфорт" | "Бизнес";
 export type SashCount = "one" | "two" | "three";
 export type OpeningStyle = "fixed" | "left" | "right" | "tilt-left" | "tilt-right" | "both";
 export type FrameColor = "white" | "gray" | "brown" | "anthracite" | "golden-oak" | "walnut";
-import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
 export type SillColor = "white" | "marble" | "oak" | "anthracite";
 
 export type QuoteSpecification = {
