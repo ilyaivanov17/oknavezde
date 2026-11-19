@@ -18,6 +18,8 @@ import {
   type ProductGrade,
   type QuoteSpecification,
 } from "@/lib/quote";
+import { PROFILE_FINISH_CATEGORIES, PROFILE_FINISH_OPTIONS, getProfileFinishDisplay, getProfileFinishOption } from "@/lib/profile-finishes";
+import type { ProfileFinishCategory, ProfileFinishId } from "@/lib/profile-finishes";
 import { calculateQuote } from "@/lib/pricing-calculator";
 import { readPriceCatalog } from "@/lib/price-catalog-store";
 import { appendLead } from "@/lib/lead-store";
@@ -41,7 +43,9 @@ const allowedHardware: readonly string[] = ["VORNE", "UPT", "ROTO"];
 const allowedGlass: readonly string[] = ["no_preference", "warmth", "quiet"];
 const allowedSashCounts: readonly string[] = ["one", "two", "three"];
 const allowedOpeningStyles: readonly string[] = ["fixed", "left", "right", "tilt-left", "tilt-right", "both"];
-const allowedFrameColors: readonly string[] = ["white", "anthracite", "golden-oak", "walnut"];
+const allowedFrameColors: readonly string[] = ["white", "gray", "brown", "anthracite", "golden-oak", "walnut"];
+const allowedProfileFinishCategories: readonly string[] = PROFILE_FINISH_CATEGORIES.map((item) => item.id);
+const allowedProfileFinishIds: readonly string[] = PROFILE_FINISH_OPTIONS.map((item) => item.id);
 const allowedSillColors: readonly string[] = ["white", "marble", "oak", "anthracite"];
 const allowedAddOns: readonly string[] = ["mosquito_net", "sill", "child_lock"];
 
@@ -79,6 +83,8 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
     (value.sashCount !== undefined && (typeof value.sashCount !== "string" || !allowedSashCounts.includes(value.sashCount))) ||
     (value.openingStyle !== undefined && (typeof value.openingStyle !== "string" || !allowedOpeningStyles.includes(value.openingStyle))) ||
     (value.frameColor !== undefined && (typeof value.frameColor !== "string" || !allowedFrameColors.includes(value.frameColor))) ||
+    (value.profileFinishCategory !== undefined && (typeof value.profileFinishCategory !== "string" || !allowedProfileFinishCategories.includes(value.profileFinishCategory))) ||
+    (value.profileFinishId !== undefined && (typeof value.profileFinishId !== "string" || (value.profileFinishId !== "" && !allowedProfileFinishIds.includes(value.profileFinishId)))) ||
     (value.sillColor !== undefined && (typeof value.sillColor !== "string" || !allowedSillColors.includes(value.sillColor))) ||
     !isDimension(value.width, 300, 6000) ||
     !isDimension(value.height, 300, 3500) ||
@@ -91,6 +97,13 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
     !Array.isArray(value.addOns) ||
     value.addOns.some((item) => typeof item !== "string" || !allowedAddOns.includes(item))
   ) {
+    return null;
+  }
+
+  const profileFinishCategory = (value.profileFinishCategory ?? "none") as ProfileFinishCategory;
+  const profileFinishId = (value.profileFinishId ?? "") as ProfileFinishId | "";
+  const selectedFinish = getProfileFinishOption(profileFinishId);
+  if ((profileFinishCategory === "none" && profileFinishId !== "") || (profileFinishCategory !== "none" && (!selectedFinish || selectedFinish.category !== profileFinishCategory))) {
     return null;
   }
 
@@ -109,6 +122,8 @@ function parseSpecification(value: unknown): QuoteSpecification | null {
     sashCount: (value.sashCount ?? "two") as SashCount,
     openingStyle: (value.openingStyle ?? "tilt-right") as OpeningStyle,
     frameColor: (value.frameColor ?? "white") as FrameColor,
+    profileFinishCategory,
+    profileFinishId,
     sillColor: (value.sillColor ?? "white") as SillColor,
     addOns: [...new Set(value.addOns as AddOn[])],
   };
@@ -148,7 +163,8 @@ function buildTelegramMessage(
     "Пожелание по остеклению: " + GLASS_LABELS[spec.glassPriority],
     "Количество створок: " + SASH_COUNT_LABELS[spec.sashCount],
     "Открывание: " + OPENING_STYLE_LABELS[spec.openingStyle],
-    "Цвет рамы: " + FRAME_COLOR_LABELS[spec.frameColor],
+    "Базовый цвет профиля: " + FRAME_COLOR_LABELS[spec.frameColor],
+    "Отделка профиля: " + getProfileFinishDisplay(spec.profileFinishId),
     "Цвет подоконника: " + SILL_COLOR_LABELS[spec.sillColor],
     "Визуальные параметры — ориентир для обсуждения; не меняют цену и требуют подтверждения комплектации.",
     "Дополнительно: " + extras,
