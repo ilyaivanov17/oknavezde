@@ -2,7 +2,7 @@ import SiteHeader from "@/components/site-header";
 import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
 import { QuoteProvider } from "@/components/quote-context";
-import type { Construction, Hardware, ProductGrade } from "@/lib/quote";
+import type { Construction, GlassPriority, Hardware, ProductGrade } from "@/lib/quote";
 import Link from "next/link";
 
 const products = [
@@ -52,11 +52,12 @@ function ArrowUpRight() {
 const allowedConstructions: Construction[] = ["single", "double", "blind", "balcony"];
 const allowedGrades: ProductGrade[] = ["Эконом", "Комфорт", "Бизнес"];
 const allowedHardware: Hardware[] = ["VORNE", "UPT", "ROTO"];
+const allowedGlassPriorities: GlassPriority[] = ["no_preference", "warmth", "quiet"];
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; balconyOptionId?: string | string[]; grade?: string | string[]; hardware?: string | string[] }>;
+  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; balconyOptionId?: string | string[]; grade?: string | string[]; hardware?: string | string[]; glassPriority?: string | string[] }>;
 }) {
   const params = await searchParams;
   const requestedConstruction = Array.isArray(params.construction)
@@ -66,6 +67,7 @@ export default async function Home({
   const requestedBalconyOptionId = Array.isArray(params.balconyOptionId) ? params.balconyOptionId[0] : params.balconyOptionId;
   const requestedGrade = Array.isArray(params.grade) ? params.grade[0] : params.grade;
   const requestedHardware = Array.isArray(params.hardware) ? params.hardware[0] : params.hardware;
+  const requestedGlassPriority = Array.isArray(params.glassPriority) ? params.glassPriority[0] : params.glassPriority;
   const initialConstruction = requestedConstruction && allowedConstructions.includes(requestedConstruction as Construction)
     ? requestedConstruction as Construction
     : undefined;
@@ -81,6 +83,9 @@ export default async function Home({
   const initialHardware = requestedHardware && allowedHardware.includes(requestedHardware as Hardware)
     ? requestedHardware as Hardware
     : undefined;
+  const initialGlassPriority = requestedGlassPriority && allowedGlassPriorities.includes(requestedGlassPriority as GlassPriority)
+    ? requestedGlassPriority as GlassPriority
+    : undefined;
 
   return (
     <QuoteProvider
@@ -89,6 +94,7 @@ export default async function Home({
       initialBalconyOptionId={initialBalconyOptionId}
       initialGrade={initialGrade}
       initialHardware={initialHardware}
+      initialGlassPriority={initialGlassPriority}
     >
       <>
       <div id="top" />
