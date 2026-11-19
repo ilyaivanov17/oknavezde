@@ -8,12 +8,6 @@ import { formatRubles } from "@/lib/pricing-settings";
 
 type LoadState = "loading" | "ready" | "unauthorized" | "error";
 
-const statusLabels: Record<LeadStatus, string> = {
-  new: "Новая",
-  contacted: "Связались",
-  closed: "Завершена",
-};
-
 function formatDate(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleString("ru-RU") : "Дата не указана";
