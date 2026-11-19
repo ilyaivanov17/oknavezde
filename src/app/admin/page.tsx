@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminPanel from "@/components/admin-panel";
 
 export const metadata: Metadata = {
-  title: "Управление наценкой",
+  title: "Панель управления — Окна Везде",
   robots: { index: false, follow: false },
 };
 
