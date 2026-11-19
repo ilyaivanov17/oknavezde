@@ -46,6 +46,7 @@ export default async function ProfileBrandPage({ params }: PageProps) {
               <div className="profile-brand-hero-actions">
                 <Link className="button button-dark" href="/?construction=double#selection">Перейти к подбору <span>↗</span></Link>
                 <Link className="profile-back-link" href="/profiles">Все профильные системы</Link>
+                <Link className="profile-back-link" href="/profiles/compare">Сравнить с другими ↗</Link>
               </div>
             </div>
             <div className="profile-wordmark" aria-label={brand.name}>
