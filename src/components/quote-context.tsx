@@ -13,7 +13,11 @@ import {
   type Construction,
   type Hardware,
   type GlassPriority,
+  type FrameColor,
+  type OpeningStyle,
   type ProductGrade,
+  type SashCount,
+  type SillColor,
   type PublicPricingCatalog,
   type QuoteSpecification,
 } from "@/lib/quote";
@@ -36,6 +40,10 @@ export function QuoteProvider({
   initialGrade,
   initialHardware,
   initialGlassPriority,
+  initialSashCount,
+  initialOpeningStyle,
+  initialFrameColor,
+  initialSillColor,
 }: {
   children: ReactNode;
   initialConstruction?: Construction;
@@ -44,9 +52,13 @@ export function QuoteProvider({
   initialGrade?: ProductGrade;
   initialHardware?: Hardware;
   initialGlassPriority?: GlassPriority;
+  initialSashCount?: SashCount;
+  initialOpeningStyle?: OpeningStyle;
+  initialFrameColor?: FrameColor;
+  initialSillColor?: SillColor;
 }) {
   const [specification, setSpecification] = useState<QuoteSpecification>(() => {
-    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware && !initialGlassPriority) return DEFAULT_QUOTE;
+    if (!initialConstruction && !initialProductId && !initialBalconyOptionId && !initialGrade && !initialHardware && !initialGlassPriority && !initialSashCount && !initialOpeningStyle && !initialFrameColor && !initialSillColor) return DEFAULT_QUOTE;
     const construction = initialConstruction ?? DEFAULT_QUOTE.construction;
     return {
       ...DEFAULT_QUOTE,
@@ -56,6 +68,10 @@ export function QuoteProvider({
       grade: initialGrade ?? DEFAULT_QUOTE.grade,
       hardware: initialHardware ?? (construction === "single" || construction === "double" ? "VORNE" : ""),
       glassPriority: initialGlassPriority ?? DEFAULT_QUOTE.glassPriority,
+      sashCount: initialSashCount ?? DEFAULT_QUOTE.sashCount,
+      openingStyle: initialOpeningStyle ?? DEFAULT_QUOTE.openingStyle,
+      frameColor: initialFrameColor ?? DEFAULT_QUOTE.frameColor,
+      sillColor: initialSillColor ?? DEFAULT_QUOTE.sillColor,
     };
   });
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
