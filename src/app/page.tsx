@@ -2,7 +2,7 @@ import SiteHeader from "@/components/site-header";
 import ConfigurationPicker from "@/components/configuration-picker";
 import LeadForm from "@/components/lead-form";
 import { QuoteProvider } from "@/components/quote-context";
-import type { Construction, GlassPriority, Hardware, ProductGrade } from "@/lib/quote";
+import type { Construction, FrameColor, GlassPriority, Hardware, OpeningStyle, ProductGrade, SashCount, SillColor } from "@/lib/quote";
 import Link from "next/link";
 
 const products = [
@@ -53,11 +53,15 @@ const allowedConstructions: Construction[] = ["single", "double", "blind", "balc
 const allowedGrades: ProductGrade[] = ["Эконом", "Комфорт", "Бизнес"];
 const allowedHardware: Hardware[] = ["VORNE", "UPT", "ROTO"];
 const allowedGlassPriorities: GlassPriority[] = ["no_preference", "warmth", "quiet"];
+const allowedSashCounts: SashCount[] = ["one", "two", "three"];
+const allowedOpeningStyles: OpeningStyle[] = ["fixed", "left", "right", "tilt-left", "tilt-right", "both"];
+const allowedFrameColors: FrameColor[] = ["white", "anthracite", "golden-oak", "walnut"];
+const allowedSillColors: SillColor[] = ["white", "marble", "oak", "anthracite"];
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; balconyOptionId?: string | string[]; grade?: string | string[]; hardware?: string | string[]; glassPriority?: string | string[] }>;
+  searchParams: Promise<{ construction?: string | string[]; productId?: string | string[]; balconyOptionId?: string | string[]; grade?: string | string[]; hardware?: string | string[]; glassPriority?: string | string[]; sashCount?: string | string[]; openingStyle?: string | string[]; frameColor?: string | string[]; sillColor?: string | string[] }>;
 }) {
   const params = await searchParams;
   const requestedConstruction = Array.isArray(params.construction)
@@ -68,6 +72,10 @@ export default async function Home({
   const requestedGrade = Array.isArray(params.grade) ? params.grade[0] : params.grade;
   const requestedHardware = Array.isArray(params.hardware) ? params.hardware[0] : params.hardware;
   const requestedGlassPriority = Array.isArray(params.glassPriority) ? params.glassPriority[0] : params.glassPriority;
+  const requestedSashCount = Array.isArray(params.sashCount) ? params.sashCount[0] : params.sashCount;
+  const requestedOpeningStyle = Array.isArray(params.openingStyle) ? params.openingStyle[0] : params.openingStyle;
+  const requestedFrameColor = Array.isArray(params.frameColor) ? params.frameColor[0] : params.frameColor;
+  const requestedSillColor = Array.isArray(params.sillColor) ? params.sillColor[0] : params.sillColor;
   const initialConstruction = requestedConstruction && allowedConstructions.includes(requestedConstruction as Construction)
     ? requestedConstruction as Construction
     : undefined;
@@ -86,6 +94,18 @@ export default async function Home({
   const initialGlassPriority = requestedGlassPriority && allowedGlassPriorities.includes(requestedGlassPriority as GlassPriority)
     ? requestedGlassPriority as GlassPriority
     : undefined;
+  const initialSashCount = requestedSashCount && allowedSashCounts.includes(requestedSashCount as SashCount)
+    ? requestedSashCount as SashCount
+    : undefined;
+  const initialOpeningStyle = requestedOpeningStyle && allowedOpeningStyles.includes(requestedOpeningStyle as OpeningStyle)
+    ? requestedOpeningStyle as OpeningStyle
+    : undefined;
+  const initialFrameColor = requestedFrameColor && allowedFrameColors.includes(requestedFrameColor as FrameColor)
+    ? requestedFrameColor as FrameColor
+    : undefined;
+  const initialSillColor = requestedSillColor && allowedSillColors.includes(requestedSillColor as SillColor)
+    ? requestedSillColor as SillColor
+    : undefined;
 
   return (
     <QuoteProvider
@@ -95,6 +115,10 @@ export default async function Home({
       initialGrade={initialGrade}
       initialHardware={initialHardware}
       initialGlassPriority={initialGlassPriority}
+      initialSashCount={initialSashCount}
+      initialOpeningStyle={initialOpeningStyle}
+      initialFrameColor={initialFrameColor}
+      initialSillColor={initialSillColor}
     >
       <>
       <div id="top" />
