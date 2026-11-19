@@ -207,7 +207,7 @@ export async function POST(request: Request) {
   if (!token || !chatId) {
     return NextResponse.json({
       ok: true,
-      retailTotal: calculation.retailTotal,
+      retailTotal: Math.round(calculation.retailTotal / 100) * 100,
       leadId: savedLead.id,
       notification: "saved_without_telegram",
     });
@@ -234,7 +234,7 @@ export async function POST(request: Request) {
       console.error("Telegram lead delivery failed:", telegramResult?.description ?? telegramResponse.status);
       return NextResponse.json({
         ok: true,
-        retailTotal: calculation.retailTotal,
+        retailTotal: Math.round(calculation.retailTotal / 100) * 100,
         leadId: savedLead.id,
         notification: "telegram_failed",
       });
@@ -242,7 +242,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      retailTotal: calculation.retailTotal,
+      retailTotal: Math.round(calculation.retailTotal / 100) * 100,
       leadId: savedLead.id,
       notification: "sent",
     });
@@ -250,7 +250,7 @@ export async function POST(request: Request) {
     console.error("Telegram lead delivery error:", error);
     return NextResponse.json({
       ok: true,
-      retailTotal: calculation.retailTotal,
+      retailTotal: Math.round(calculation.retailTotal / 100) * 100,
       leadId: savedLead.id,
       notification: "telegram_failed",
     });
