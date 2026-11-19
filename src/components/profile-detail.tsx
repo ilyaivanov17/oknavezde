@@ -15,6 +15,7 @@ type ConstructionChoice = {
   row: PublicWindowPrice | PublicBlindPrice;
   pricePerSqm: number;
   hardware: string[];
+  cheapestHardware: string;
 };
 
 type ProfileModel = {
@@ -45,13 +46,17 @@ function makeChoice(
   construction: "single" | "double",
   row: PublicWindowPrice
 ): ConstructionChoice | null {
+  const available = Object.entries(row.hardwarePrices)
+    .filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1]))
+    .sort((left, right) => left[1] - right[1]);
   const price = lowestHardwarePrice(row);
-  if (price === null) return null;
+  if (price === null || available.length === 0) return null;
   return {
     construction,
     row,
     pricePerSqm: price,
     hardware: Object.keys(row.hardwarePrices),
+    cheapestHardware: available[0][0],
   };
 }
 
@@ -85,6 +90,7 @@ function buildModels(catalog: PublicPricingCatalog, brand: ProfileBrand): Profil
       row,
       pricePerSqm: row.pricePerSqm,
       hardware: [],
+      cheapestHardware: "",
     });
   }
 
@@ -96,7 +102,7 @@ function buildModels(catalog: PublicPricingCatalog, brand: ProfileBrand): Profil
 
 function ProfileChoiceLink({ choice }: { choice: ConstructionChoice }) {
   const row = choice.row;
-  const hardware = choice.hardware[0] ?? "";
+  const hardware = choice.cheapestHardware;
   const href = "/?construction=" + choice.construction
     + "&productId=" + encodeURIComponent(row.id)
     + "&grade=" + encodeURIComponent(row.grade)
