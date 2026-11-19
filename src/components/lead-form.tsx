@@ -11,6 +11,7 @@ import {
   SILL_COLOR_LABELS,
   type Hardware,
 } from "@/lib/quote";
+import { getProfileFinishDisplay } from "@/lib/profile-finishes";
 import { formatRubles } from "@/lib/pricing-settings";
 import { useQuote } from "@/components/quote-context";
 
@@ -151,8 +152,10 @@ export default function LeadForm() {
           <span>Количество: {specification.quantity} шт.</span>
           <span>{GLASS_LABELS[specification.glassPriority]}</span>
           <span>Визуальная конфигурация: {SASH_COUNT_LABELS[specification.sashCount]} · {OPENING_STYLE_LABELS[specification.openingStyle]}</span>
-          <span>Рама: {FRAME_COLOR_LABELS[specification.frameColor]} · подоконник: {SILL_COLOR_LABELS[specification.sillColor]}</span>
-          <small>Цвета и схема створок — пожелания для обсуждения, не влияют на предварительную цену и подтверждаются менеджером.</small>
+          <span>Цвет профиля: {FRAME_COLOR_LABELS[specification.frameColor]}</span>
+          <span>Отделка профиля: {getProfileFinishDisplay(specification.profileFinishId)}</span>
+          <span>Подоконник: {SILL_COLOR_LABELS[specification.sillColor]}</span>
+          <small>Цвет профиля, отделка и схема створок — пожелания для обсуждения, не влияют на предварительную цену и подтверждаются менеджером.</small>
           {specification.addOns.length > 0 && (
             <span>Дополнительно: {specification.addOns.map((item) => ADD_ON_LABELS[item]).join(", ")}</span>
           )}
