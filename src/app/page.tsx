@@ -48,17 +48,6 @@ function ArrowUpRight() {
   return <span className="arrow-up-right" aria-hidden="true">↗</span>;
 }
 
-const allowedConstructions: Construction[] = ["single", "double", "blind", "balcony"];
-const allowedGrades: ProductGrade[] = ["Эконом", "Комфорт", "Бизнес"];
-const allowedHardware: Hardware[] = ["VORNE", "UPT", "ROTO"];
-const allowedGlassPriorities: GlassPriority[] = ["no_preference", "warmth", "quiet"];
-const allowedSashCounts: SashCount[] = ["one", "two", "three"];
-const allowedOpeningStyles: OpeningStyle[] = ["fixed", "left", "right", "tilt-left", "tilt-right", "both"];
-const allowedFrameColors: FrameColor[] = ["white", "gray", "brown", "anthracite", "golden-oak", "walnut"];
-const allowedProfileFinishCategories: ProfileFinishCategory[] = PROFILE_FINISH_CATEGORIES.map((item) => item.id);
-const allowedProfileFinishIds: readonly string[] = PROFILE_FINISH_OPTIONS.map((item) => item.id);
-const allowedSillColors: SillColor[] = ["white", "marble", "oak", "anthracite"];
-
 export default function Home() {
   return (
     <QuoteProvider>
