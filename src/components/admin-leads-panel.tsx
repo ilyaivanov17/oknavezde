@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ADD_ON_LABELS, CONSTRUCTION_LABELS, FRAME_COLOR_LABELS, GLASS_LABELS, OPENING_STYLE_LABELS, SASH_COUNT_LABELS, SILL_COLOR_LABELS } from "@/lib/quote";
+import { getProfileFinishDisplay } from "@/lib/profile-finishes";
 import type { LeadRecord, LeadStatus } from "@/lib/lead-types";
 import { formatRubles } from "@/lib/pricing-settings";
 
@@ -186,7 +187,8 @@ export default function AdminLeadsPanel() {
                 <div>
                   <p>Приоритет остекления: {GLASS_LABELS[lead.specification.glassPriority]}</p>
                   <p>Створки: {SASH_COUNT_LABELS[lead.specification.sashCount ?? "two"]} · {OPENING_STYLE_LABELS[lead.specification.openingStyle ?? "tilt-right"]}</p>
-                  <p>Цвет рамы: {FRAME_COLOR_LABELS[lead.specification.frameColor ?? "white"]}</p>
+                  <p>Базовый цвет профиля: {FRAME_COLOR_LABELS[lead.specification.frameColor ?? "white"]}</p>
+                  <p>Отделка профиля: {getProfileFinishDisplay(lead.specification.profileFinishId)}</p>
                   <p>Цвет подоконника: {SILL_COLOR_LABELS[lead.specification.sillColor ?? "white"]}</p>
                   <p>Дополнения: {lead.specification.addOns.length ? lead.specification.addOns.map((item) => ADD_ON_LABELS[item]).join(", ") : "Не выбраны"}</p>
                   <p>Фурнитура: {lead.estimate.hardwareName}</p>
