@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { FrameColor, GlassPriority, OpeningStyle, SashCount, SillColor } from "@/lib/quote";
 import {
   FRAME_COLOR_LABELS,
@@ -144,6 +144,160 @@ function WindowPreview({
   );
 }
 
+
+type WindowViewMode = "2d" | "3d";
+
+type Window3DProps = {
+  sashCount: SashCount;
+  openingStyle: OpeningStyle;
+  frameColor: string;
+  insideColor: string;
+  sillSurface: string;
+};
+
+function Window3DPreview({
+  sashCount,
+  openingStyle,
+  frameColor,
+  insideColor,
+  sillSurface,
+}: Window3DProps) {
+  const [rotation, setRotation] = useState({ x: -7, y: -24 });
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    rotationX: number;
+    rotationY: number;
+  } | null>(null);
+
+  const count = sashCount === "one" ? 1 : sashCount === "two" ? 2 : 3;
+  const openIndices = openingStyle === "fixed"
+    ? []
+    : openingStyle === "both"
+      ? count === 1 ? [0] : [0, count - 1]
+      : [openingStyle === "left" || openingStyle === "tilt-left" ? 0 : count - 1];
+
+  function moveRotation(axis: "x" | "y", amount: number) {
+    setRotation((current) => axis === "x"
+      ? { ...current, x: Math.max(-42, Math.min(42, current.x + amount)) }
+      : { ...current, y: Math.max(-165, Math.min(165, current.y + amount)) });
+  }
+
+  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      rotationX: rotation.x,
+      rotationY: rotation.y,
+    };
+    setDragging(true);
+  }
+
+  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.x;
+    const deltaY = event.clientY - drag.y;
+    setRotation({
+      x: Math.max(-42, Math.min(42, drag.rotationX - deltaY * 0.48)),
+      y: Math.max(-165, Math.min(165, drag.rotationY + deltaX * 0.62)),
+    });
+  }
+
+  function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const keyMap: Record<string, ["x" | "y", number]> = {
+      ArrowLeft: ["y", -8],
+      ArrowRight: ["y", 8],
+      ArrowUp: ["x", 7],
+      ArrowDown: ["x", -7],
+    };
+    const movement = keyMap[event.key];
+    if (!movement) return;
+    event.preventDefault();
+    moveRotation(movement[0], movement[1]);
+  }
+
+  return (
+    <div className="window-3d-wrap">
+      <div className="window-3d-hint"><span>↔</span> Потяните окно, чтобы повернуть · стрелки на клавиатуре тоже работают</div>
+      <div
+        className={dragging ? "window-3d-scene is-dragging" : "window-3d-scene"}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onKeyDown={handleKeyDown}
+        role="group"
+        aria-label="Интерактивная трёхмерная модель окна"
+        tabIndex={0}
+      >
+        <div className="window-3d-ground-shadow" />
+        <div
+          className="window-3d-model"
+          style={{ transform: "rotateX(" + rotation.x + "deg) rotateY(" + rotation.y + "deg)" }}
+        >
+          {Array.from({ length: 9 }, (_, index) => (
+            <span
+              className="window-3d-depth-layer"
+              key={index}
+              style={{ transform: "translateZ(" + (14 - index * 3.5) + "px)", background: frameColor }}
+            />
+          ))}
+          <div className="window-3d-face window-3d-front" style={{ background: frameColor, borderColor: frameColor, transform: "translateZ(16px)" }}>
+            <div className="window-3d-glazing">
+              {Array.from({ length: count }, (_, index) => {
+                const isOpen = openIndices.includes(index);
+                const isLeftOpen = isOpen && (openingStyle === "left" || openingStyle === "tilt-left" || (openingStyle === "both" && index === 0));
+                const isTilt = isOpen && (openingStyle === "tilt-left" || openingStyle === "tilt-right");
+                const leafClass = !isOpen
+                  ? "window-3d-leaf"
+                  : isTilt
+                    ? "window-3d-leaf is-tilt"
+                    : isLeftOpen
+                      ? "window-3d-leaf is-open-left"
+                      : "window-3d-leaf is-open-right";
+                return (
+                  <div className={leafClass} key={index} style={{ borderColor: frameColor, background: frameColor }}>
+                    <div className="window-3d-glass">
+                      <span className="window-3d-reflection" />
+                      <span className="window-3d-reflection window-3d-reflection-secondary" />
+                    </div>
+                    {isOpen && <span className="window-3d-handle" />}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="window-3d-face window-3d-back" style={{ background: insideColor, borderColor: insideColor, transform: "rotateY(180deg) translateZ(16px)" }}>
+            <div className="window-3d-back-glass">
+              {Array.from({ length: count }, (_, index) => <span key={index} />)}
+            </div>
+          </div>
+          <div className="window-3d-sill" style={{ background: sillSurface, transform: "translateZ(18px)" }} />
+        </div>
+      </div>
+      <div className="window-3d-toolbar" aria-label="Управление поворотом окна">
+        <button type="button" onClick={() => moveRotation("y", -12)} aria-label="Повернуть влево">↶</button>
+        <button type="button" onClick={() => setRotation({ x: -7, y: -24 })} aria-label="Сбросить поворот">Сбросить</button>
+        <button type="button" onClick={() => moveRotation("y", 12)} aria-label="Повернуть вправо">↷</button>
+        <button type="button" onClick={() => moveRotation("x", -7)} aria-label="Наклонить вверх">↑</button>
+        <button type="button" onClick={() => moveRotation("x", 7)} aria-label="Наклонить вниз">↓</button>
+      </div>
+    </div>
+  );
+}
+
 export default function WindowVisualConstructor({ glassPriority }: { glassPriority: GlassPriority }) {
   const [sashCount, setSashCount] = useState<SashCount>("two");
   const [openingStyle, setOpeningStyle] = useState<OpeningStyle>("tilt-right");
@@ -151,11 +305,17 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
   const [profileFinishCategory, setProfileFinishCategory] = useState<ProfileFinishCategory>("none");
   const [profileFinishId, setProfileFinishId] = useState<ProfileFinishId | "">("");
   const [sillColor, setSillColor] = useState<SillColor>("white");
+  const [viewMode, setViewMode] = useState<WindowViewMode>("3d");
 
   const finishOptions = PROFILE_FINISH_OPTIONS.filter((item) => item.category === profileFinishCategory);
   const selectedFinish = getProfileFinishOption(profileFinishId);
   const previewFrameFill = selectedFinish?.previewColor ?? baseFrameFill[frameColor];
   const previewFrameStroke = selectedFinish?.previewColor ?? baseFrameStroke[frameColor];
+  const insideFinishMatch = selectedFinish?.swatch.match(/linear-gradient\\(90deg,\\s*([^ ]+)\\s+0\\s+49%,\\s*([^ ]+)\\s+50%/);
+  const insideFrameFill = selectedFinish?.category.startsWith("two-tone-")
+    ? insideFinishMatch?.[2] ?? previewFrameFill
+    : previewFrameFill;
+  const sillSurface = sillOptions.find((item) => item.id === sillColor)?.surface ?? "#f2f0e8";
 
   const availableOpeningOptions = openingOptions.filter((item) => item.id !== "both" || sashCount !== "one");
   const construction = sashCount === "one" ? "single" : "double";
@@ -301,10 +461,24 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
         </div>
 
         <aside className="window-constructor-preview">
-          <div className="window-preview-topline"><span>ВАШ ЭСКИЗ</span><span>ОБНОВЛЯЕТСЯ В РЕАЛЬНОМ ВРЕМЕНИ</span></div>
+          <div className="window-preview-topline"><span>ВАША МОДЕЛЬ</span><span>ЦВЕТ И КОНФИГУРАЦИЯ ОБНОВЛЯЮТСЯ СРАЗУ</span></div>
+          <div className="window-preview-mode-tabs" role="group" aria-label="Режим просмотра окна">
+            <button type="button" className={viewMode === "2d" ? "is-active" : ""} aria-pressed={viewMode === "2d"} onClick={() => setViewMode("2d")}>2D · эскиз</button>
+            <button type="button" className={viewMode === "3d" ? "is-active" : ""} aria-pressed={viewMode === "3d"} onClick={() => setViewMode("3d")}>3D · вращение</button>
+          </div>
           <div className="window-preview-canvas">
             <div className="window-preview-room-light" />
-            <WindowPreview sashCount={sashCount} openingStyle={openingStyle} frameFillColor={previewFrameFill} frameStrokeColor={previewFrameStroke} sillColor={sillColor} />
+            {viewMode === "3d" ? (
+              <Window3DPreview
+                sashCount={sashCount}
+                openingStyle={openingStyle}
+                frameColor={previewFrameFill}
+                insideColor={insideFrameFill}
+                sillSurface={sillSurface}
+              />
+            ) : (
+              <WindowPreview sashCount={sashCount} openingStyle={openingStyle} frameFillColor={previewFrameFill} frameStrokeColor={previewFrameStroke} sillColor={sillColor} />
+            )}
           </div>
           <div className="window-preview-summary">
             <span>{SASH_COUNT_LABELS[sashCount]}</span>
@@ -313,7 +487,7 @@ export default function WindowVisualConstructor({ glassPriority }: { glassPriori
             <span>{getProfileFinishDisplay(profileFinishId)}</span>
             <span>{SILL_COLOR_LABELS[sillColor]} · подоконник</span>
           </div>
-          <div className="window-preview-note">Это эскиз пожеланий, а не точная визуализация готового изделия. Для двухцветных решений показан цвет наружной стороны; доступность декора, внутренняя сторона, схема открывания, размеры и комплектация подтверждаются менеджером. На предварительную цену эти настройки не влияют.</div>
+          <div className="window-preview-note">Это интерактивная концептуальная модель, а не производственный чертёж или точная визуализация профиля. В двухцветном исполнении внешняя и внутренняя стороны окрашены отдельно. Доступность декора, схема открывания, размеры и комплектация подтверждаются менеджером. На предварительную цену эти настройки не влияют.</div>
           <Link className="window-preview-cta" href={calculatorHref}>Перенести эскиз в калькулятор <span>↗</span></Link>
         </aside>
       </div>
