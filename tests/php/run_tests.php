@@ -222,7 +222,6 @@ t_eq('CSV neutralizes tab-prefixed formula', "'\t=HYPERLINK(\"https://example.in
 t_eq('CSV neutralizes BOM-prefixed formula', "'\xEF\xBB\xBF=1+1", csv_safe_cell("\xEF\xBB\xBF=1+1"));
 
 // ---------- Итог ----------
-// ---------- Итог ----------
 echo "\n====================================\n";
 echo "Тестов выполнено: {$GLOBALS['__tests_run']}\n";
 echo "Ошибок: {$GLOBALS['__tests_fail']}\n";

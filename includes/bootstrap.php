@@ -76,6 +76,22 @@ function json_response(array $data, int $status = 200): never {
   http_response_code($status); header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store'); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
+/**
+ * Treat spreadsheet-formula prefixes as literal text in exported CSV cells.
+ * Leading Unicode separators, BOMs, whitespace and control characters are
+ * stripped only for detection; the original value is preserved after prefixing
+ * an apostrophe so spreadsheet applications do not evaluate the cell.
+ */
+function csv_safe_cell(mixed $value): string {
+  $cell = (string)($value ?? '');
+  if ($cell === '') return '';
+  $probe = preg_replace('/^[\p{Z}\p{C}\s]+/u', '', $cell);
+  if ($probe === null) return "'" . $cell;
+  if (preg_match('/^[=+\-@]/u', $probe) === 1 || preg_match('/^[\x00-\x20\x7f]/', $cell) === 1) {
+    return "'" . $cell;
+  }
+  return $cell;
+}
 /** Выгрузка CSV (разделитель «;», BOM для корректного открытия в Excel). */
 function csv_response(string $filename, array $header, array $rows): never {
   header('Content-Type: text/csv; charset=utf-8');
