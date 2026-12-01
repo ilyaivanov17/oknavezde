@@ -1,0 +1,31 @@
+INCREMENT: 05
+TITLE: CAD profile sections
+BASE: edarobota-window-constructor-sash-geometry-increment-04(1).zip
+MODEL_SCHEMA: v2 (backward-compatible optional CAD snapshots)
+STATUS: implemented generic parametric reference sections; no manufacturer catalogue or production certification
+
+MODIFIED:
+- window-constructor/assets/geometry.js
+- window-constructor/assets/constructor.js
+- window-constructor/assets/constructor.css
+- window-constructor/editor.php
+- window-constructor/lib/geometry-validator.php
+- window-constructor/MODEL-SCHEMA-v2.json
+- window-constructor/GEOMETRY-ENGINE.md
+- window-constructor/NEXT-INCREMENT-05-PLAN.md
+
+ADDED:
+- window-constructor/CAD-PROFILE-SECTION-REPORT.md
+- window-constructor/TEST-REPORT-INCREMENT-05.md
+- window-constructor/CHANGELOG-INCREMENT-05.md
+- window-constructor/NEXT-INCREMENT-06-PLAN.md
+- window-constructor/tests/cad-profile-section-smoke.js
+- window-constructor/tests/cad-profile-section-validator-smoke.php
+- window-constructor/tests/cad-profile-section-fixture.json
+- window-constructor/tests/cad-profile-frame-section-fixture.json
+
+SAFETY:
+- No production edits
+- No database edits or migrations executed
+- No deployment
+- No real credentials or private keys included

@@ -1,0 +1,56 @@
+/* ADMIN R16 — one design system for every administrative screen */
+body.admin-app{--adm-ink:#20352f;--adm-muted:#718078;--adm-line:#e2eae5;--adm-panel:#fff;--adm-bg:#f3f6f4;--adm-gold:#c5a66b;background:var(--adm-bg);color:var(--adm-ink)}
+body.admin-app .admin-main{background:var(--adm-bg)}
+body.admin-app .admin-topbar{border-bottom:1px solid var(--adm-line)}
+body.admin-app .admin-wrap,body.admin-app .blog-admin-shell{width:min(100% - 64px,1480px);max-width:1480px;margin:0 auto;padding:30px 0 52px}
+body.admin-app .blog-admin-section{padding:0!important;background:transparent}
+body.admin-app .blog-admin-heading,body.admin-app .admin-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 22px;padding:24px 28px;background:linear-gradient(120deg,#fff,#f8faf8);border:1px solid var(--adm-line);border-radius:15px;box-shadow:0 4px 18px rgba(24,49,39,.035)}
+body.admin-app .blog-admin-heading .eyebrow,body.admin-app .blog-admin-heading .inner-title{color:var(--adm-ink)}
+body.admin-app .blog-admin-heading .inner-title{font-size:clamp(25px,2.4vw,34px);line-height:1.15;letter-spacing:-.035em;margin:4px 0 8px}
+body.admin-app .blog-admin-heading .section-intro{max-width:680px;margin:0;color:var(--adm-muted);font-size:14px;line-height:1.6}
+body.admin-app .blog-admin-heading>.button{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;padding:12px 18px}
+body.admin-app .blog-admin-nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 24px;padding:0 0 17px;border-bottom:1px solid var(--adm-line)}
+body.admin-app .blog-admin-nav a{display:inline-flex;align-items:center;min-height:38px;padding:8px 13px;border:1px solid #e0e8e3;border-radius:8px;background:#fff;color:#456256;text-decoration:none;font-size:12px;font-weight:650}
+body.admin-app .blog-admin-nav a.is-active,body.admin-app .blog-admin-nav a:hover{background:#203b32;border-color:#203b32;color:#fff}
+body.admin-app .blog-admin-subhead{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:24px 0 14px}
+body.admin-app .blog-admin-subhead h2,body.admin-app .blog-admin-shell h2{margin:0 0 6px;color:#29443a;font-size:19px;letter-spacing:-.02em}
+body.admin-app .blog-admin-subhead p{margin:0;color:var(--adm-muted);font-size:13px;line-height:1.55}
+body.admin-app .blog-admin-form,body.admin-app .blog-admin-tag-form,body.admin-app .blog-admin-compact-form,body.admin-app .seo-admin-grid>.admin-card,body.admin-app .seo-admin-grid>aside{padding:22px;background:#fff;border:1px solid var(--adm-line);border-radius:13px;box-shadow:0 4px 16px rgba(24,49,39,.035)}
+body.admin-app .blog-admin-columns{display:grid;grid-template-columns:minmax(280px,.78fr) minmax(0,1.5fr);gap:18px;align-items:start}
+body.admin-app .blog-admin-form label,body.admin-app .blog-admin-tag-form label,body.admin-app .seo-page-form label{display:grid;gap:7px;color:#52675d;font-size:12px;font-weight:650}
+body.admin-app .blog-admin-form input:not([type=checkbox]):not([type=radio]),body.admin-app .blog-admin-form select,body.admin-app .blog-admin-form textarea,body.admin-app .blog-admin-tag-form input,body.admin-app .seo-page-form input,body.admin-app .seo-page-form select,body.admin-app .seo-page-form textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d5e0da;border-radius:8px;padding:11px 12px;background:#fff;color:#20352f;font:inherit;font-size:14px}
+body.admin-app .blog-admin-form textarea,body.admin-app .seo-page-form textarea{min-height:110px;line-height:1.55}
+body.admin-app .blog-admin-table-wrap,body.admin-app .admin-table-wrap{max-width:100%;overflow:auto;background:#fff;border:1px solid var(--adm-line);border-radius:12px;box-shadow:0 4px 16px rgba(24,49,39,.03)}
+body.admin-app .blog-admin-table{width:100%;border-collapse:collapse;background:#fff}
+body.admin-app .blog-admin-table th{background:#f5f8f6;color:#536b60;text-align:left;font-size:11px;font-weight:750}
+body.admin-app .blog-admin-table td,body.admin-app .blog-admin-table th{padding:13px 15px;border-bottom:1px solid #edf1ee;vertical-align:middle}
+body.admin-app .blog-admin-table td{font-size:13px;color:#344a40}
+body.admin-app .blog-admin-table td small{display:block;margin-top:4px;color:#829087;font-size:11px;overflow-wrap:anywhere}
+body.admin-app .blog-admin-filter{display:flex;flex-wrap:wrap;gap:6px}
+body.admin-app .blog-admin-filter a{padding:7px 11px;border:1px solid #dce6e0;border-radius:999px;background:#fff;color:#456456;text-decoration:none;font-size:11px;font-weight:650}
+body.admin-app .blog-admin-filter a.is-active{background:#29483e;border-color:#29483e;color:#fff}
+body.admin-app .blog-empty,body.admin-app .blog-admin-alert,body.admin-app .blog-admin-success{padding:20px 22px;border:1px solid var(--adm-line);border-radius:12px;background:#fff}
+body.admin-app .blog-admin-alert{border-color:#f0d7d2;background:#fff8f6;color:#8b3c31}
+body.admin-app .blog-admin-success{border-color:#d6e8dc;background:#f6fbf7;color:#356747}
+body.admin-app .blog-status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#eef3ef;color:#496556;font-size:11px;font-weight:700}
+body.admin-app .seo-admin-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:18px;margin-top:20px}
+body.admin-app .seo-admin-wrap .blog-admin-nav{margin-top:0}
+body.admin-app .admin-wrap>h2:first-child{margin-top:0}
+body.admin-app .admin-wrap>p:first-of-type:not(:has(a)){max-width:1000px;color:#667970;line-height:1.65}
+body.admin-app .admin-wrap .form-grid{gap:16px 20px}
+body.admin-app .admin-wrap .form-grid label{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:7px;margin:0;color:#52675d;font-size:12px;font-weight:650}
+body.admin-app .admin-wrap .form-grid input:not([type=checkbox]),body.admin-app .admin-wrap .form-grid select,body.admin-app .admin-wrap .form-grid textarea{width:100%;min-width:0;box-sizing:border-box}
+body.admin-app .admin-wrap .form-grid textarea{min-height:110px}
+body.admin-app .admin-wrap form.admin-card{display:block}
+body.admin-app .admin-wrap .admin-card-head{margin-bottom:18px}
+body.admin-app .admin-wrap .admin-card-head h2{margin:0}
+body.admin-app .admin-wrap .content-note{margin:14px 0;padding:14px 17px;border:1px solid var(--adm-line);border-left:3px solid var(--adm-gold);border-radius:9px;background:#fff;color:#52675d}
+body.admin-app .admin-wrap .admin-table-wrap{margin-top:18px}
+body.admin-app .admin-wrap .admin-table-wrap table{min-width:680px}
+body.admin-app .admin-wrap .admin-table-wrap th{background:#f5f8f6;color:#536b60}
+body.admin-app .admin-wrap .admin-table-wrap td,body.admin-app .admin-wrap .admin-table-wrap th{padding:13px 15px;border-bottom:1px solid #edf1ee}
+body.admin-app .admin-wrap .admin-table-wrap td{font-size:13px}
+body.admin-app .admin-wrap a:not(.button):not(.admin-view-site){color:#426653}
+body.admin-app .admin-wrap button,body.admin-app .blog-admin-shell button{min-height:40px;border-radius:8px;font-weight:700}
+@media(max-width:900px){body.admin-app .admin-wrap,body.admin-app .blog-admin-shell{width:calc(100% - 36px);padding:24px 0 40px}body.admin-app .blog-admin-columns,body.admin-app .seo-admin-grid{grid-template-columns:1fr}}
+@media(max-width:620px){body.admin-app .admin-wrap,body.admin-app .blog-admin-shell{width:calc(100% - 24px);padding:18px 0 32px}body.admin-app .blog-admin-heading,body.admin-app .admin-page-heading{align-items:flex-start;flex-direction:column;padding:18px;margin-bottom:18px}body.admin-app .blog-admin-heading>.button{align-self:flex-start}body.admin-app .blog-admin-nav{gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:12px}body.admin-app .blog-admin-nav a{white-space:nowrap}body.admin-app .blog-admin-subhead{align-items:flex-start;flex-direction:column}body.admin-app .blog-admin-form,body.admin-app .blog-admin-tag-form,body.admin-app .blog-admin-compact-form,body.admin-app .seo-admin-grid>.admin-card,body.admin-app .seo-admin-grid>aside{padding:15px}body.admin-app .blog-admin-table{min-width:680px}body.admin-app .admin-wrap .form-grid{grid-template-columns:1fr}body.admin-app .admin-wrap .form-grid .full-field{grid-column:auto}}

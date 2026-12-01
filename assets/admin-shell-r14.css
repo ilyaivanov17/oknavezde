@@ -1,0 +1,112 @@
+
+/* ADMIN R14 — unified administrative shell */
+body.admin-app{background:#f3f6f5;color:#182522;min-width:320px}
+body.admin-app .topline,body.admin-app .site-header,body.admin-app .site-footer{display:none!important}
+body.admin-app #main-content{display:block;min-height:100vh;padding:0 0 32px 264px}
+body.admin-app .admin-sidebar{position:fixed;z-index:100;inset:0 auto 0 0;width:244px;background:#172b27;color:#eaf2ef;padding:22px 15px;display:flex;flex-direction:column;box-shadow:8px 0 28px rgba(20,40,34,.08)}
+body.admin-app .admin-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 25px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.12)}
+body.admin-app .admin-brand-mark{width:39px;height:39px;border-radius:12px;background:#c5a66b;color:#172b27;display:grid;place-items:center;font-size:23px;font-weight:900}
+body.admin-app .admin-brand b{display:block;font-size:14px;letter-spacing:.11em}
+body.admin-app .admin-brand small{display:block;color:#a8bbb4;font-size:9px;letter-spacing:.14em;margin-top:4px}
+body.admin-app .admin-nav-caption{font-size:10px;font-weight:800;letter-spacing:.14em;color:#91aaa1;padding:24px 10px 10px}
+body.admin-app .admin-side-nav{display:grid;gap:5px}
+body.admin-app .admin-side-nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;color:#d9e5e0;text-decoration:none;font-size:13px;font-weight:600;transition:background .16s,color .16s}
+body.admin-app .admin-side-nav a span{width:20px;text-align:center;color:#c5a66b;font-size:17px}
+body.admin-app .admin-side-nav a:hover,body.admin-app .admin-side-nav a:focus-visible{background:rgba(255,255,255,.1);color:#fff}
+body.admin-app .admin-sidebar-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding:16px 9px 0;display:grid;gap:13px}
+body.admin-app .admin-sidebar-bottom a{color:#c4d2cc;text-decoration:none;font-size:12px}
+body.admin-app .admin-main{min-width:0;width:100%}
+body.admin-app .admin-topbar{min-height:76px;background:#fff;border-bottom:1px solid #e5ece8;padding:14px clamp(18px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+body.admin-app .admin-topbar-kicker{display:block;color:#7a9188;font-size:9px;font-weight:800;letter-spacing:.16em;margin-bottom:5px}
+body.admin-app .admin-topbar strong{font-size:19px;color:#20352f}
+body.admin-app .admin-topbar>a{font-size:12px;color:#49685d;text-decoration:none;font-weight:700}
+body.admin-app .admin-wrap,body.admin-app .section .shell{width:min(100% - 48px,1440px);max-width:1440px;margin:0 auto;padding:30px 0}
+body.admin-app .section{padding:0!important}
+body.admin-app .inner-title,body.admin-app h1{font-size:clamp(23px,2.4vw,31px);color:#20352f;margin:0 0 20px}
+body.admin-app h2{color:#29443a;font-size:20px}
+body.admin-app .admin-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px!important;padding:0!important;border:0!important}
+body.admin-app .admin-nav a{display:inline-flex;padding:8px 12px;border:1px solid #dce6e1;border-radius:8px;background:#fff;color:#35584b;text-decoration:none;font-size:12px;font-weight:700}
+body.admin-app .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0 24px}
+body.admin-app .admin-stat{background:#fff;border:1px solid #e2ebe6;border-radius:13px;padding:19px;box-shadow:0 4px 15px rgba(25,55,43,.035)}
+body.admin-app .admin-stat strong{display:block;font-size:27px;color:#254c3d}
+body.admin-app .admin-stat span{display:block;font-size:12px;color:#71857c;margin-top:5px}
+body.admin-app .admin-table-wrap{max-width:100%;overflow:auto;background:#fff;border:1px solid #e2ebe6;border-radius:12px}
+body.admin-app table{width:100%;border-collapse:collapse;background:#fff}
+body.admin-app th{background:#f5f8f6;color:#536b60;text-align:left;font-size:11px;letter-spacing:.03em}
+body.admin-app td,body.admin-app th{padding:12px 14px;border-bottom:1px solid #edf1ee;white-space:normal}
+body.admin-app td{font-size:13px;color:#344a40}
+body.admin-app input:not([type=checkbox]):not([type=radio]),body.admin-app select,body.admin-app textarea{max-width:100%;border:1px solid #d5e0da;border-radius:8px;padding:10px 12px;background:#fff;color:#1d3029}
+body.admin-app input:focus,body.admin-app select:focus,body.admin-app textarea:focus{outline:3px solid rgba(67,125,99,.16);border-color:#54836c}
+body.admin-app button,body.admin-app .button{border-radius:8px}
+body.admin-app .content-note{border-radius:10px}
+body.admin-app .admin-wrap form{max-width:100%}
+body.admin-app .admin-wrap img{max-width:100%;height:auto}
+@media(max-width:900px){
+ body.admin-app #main-content{padding-left:0;padding-top:64px}
+ body.admin-app .admin-sidebar{inset:0 0 auto 0;width:100%;height:64px;padding:9px 15px;display:flex;flex-direction:row;align-items:center;overflow:visible}
+ body.admin-app .admin-brand{padding:0;border:0}
+ body.admin-app .admin-brand-mark{width:35px;height:35px}
+ body.admin-app .admin-brand b{font-size:12px}
+ body.admin-app .admin-brand small,body.admin-app .admin-nav-caption,body.admin-app .admin-sidebar-bottom{display:none}
+ body.admin-app .admin-side-nav{margin-left:auto;display:flex;gap:3px;overflow-x:auto;max-width:calc(100vw - 210px);scrollbar-width:thin}
+ body.admin-app .admin-side-nav a{padding:9px;font-size:0;gap:0;white-space:nowrap}
+ body.admin-app .admin-side-nav a span{font-size:17px}
+ body.admin-app .admin-topbar{min-height:66px}
+ body.admin-app .admin-wrap,body.admin-app .section .shell{width:calc(100% - 32px);padding:22px 0}
+}
+@media(max-width:560px){
+ body.admin-app #main-content{padding-top:58px}
+ body.admin-app .admin-sidebar{height:58px;padding:7px 10px}
+ body.admin-app .admin-brand-mark{width:32px;height:32px}
+ body.admin-app .admin-brand b{font-size:10px}
+ body.admin-app .admin-side-nav{max-width:calc(100vw - 155px)}
+ body.admin-app .admin-side-nav a{padding:8px}
+ body.admin-app .admin-topbar{padding:12px 16px}
+ body.admin-app .admin-topbar strong{font-size:15px}
+ body.admin-app .admin-topbar>a{font-size:0}
+ body.admin-app .admin-topbar>a:after{content:"↗";font-size:18px}
+ body.admin-app .admin-wrap,body.admin-app .section .shell{width:calc(100% - 24px);padding:18px 0}
+ body.admin-app .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body.admin-app .admin-stat{padding:13px}
+ body.admin-app .admin-stat strong{font-size:22px}
+ body.admin-app .admin-table-wrap table{min-width:680px}
+}
+
+/* ADMIN R14.1 — cohesive workspace polish */
+body.admin-app{background:#f4f6f5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.admin-app .admin-sidebar{width:258px;padding:24px 16px 18px;box-shadow:4px 0 24px rgba(17,39,31,.08)}
+body.admin-app #main-content{padding-left:258px}
+body.admin-app .admin-brand{padding:3px 8px 22px}
+body.admin-app .admin-brand-mark{border-radius:11px;box-shadow:0 5px 14px rgba(197,166,107,.2)}
+body.admin-app .admin-side-nav{gap:4px}
+body.admin-app .admin-side-nav a{min-height:42px;padding:10px 12px;border:1px solid transparent;color:#d4e0db}
+body.admin-app .admin-side-nav a span{flex:0 0 22px}
+body.admin-app .admin-side-nav a.is-active{background:#29483e;border-color:rgba(207,177,119,.24);color:#fff;box-shadow:inset 3px 0 #c5a66b}
+body.admin-app .admin-side-nav a.is-active span{color:#e1c48b}
+body.admin-app .admin-main{min-height:100vh;background:#f4f6f5}
+body.admin-app .admin-topbar{position:sticky;top:0;z-index:20;min-height:72px;padding:13px clamp(22px,3vw,44px);box-shadow:0 2px 8px rgba(24,49,39,.025)}
+body.admin-app .admin-wrap{width:min(100% - 64px,1480px);padding:34px 0 52px}
+body.admin-app .admin-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 28px;padding:25px 28px;background:linear-gradient(120deg,#fff,#f8faf8);border:1px solid #e4ebe7;border-radius:16px;box-shadow:0 5px 22px rgba(24,49,39,.035)}
+body.admin-app .admin-eyebrow{display:block;margin-bottom:8px;color:#8a9b92;font-size:10px;font-weight:800;letter-spacing:.16em}
+body.admin-app .admin-page-heading h1{margin:0 0 8px;font-size:clamp(25px,2.4vw,34px);letter-spacing:-.035em}
+body.admin-app .admin-page-heading p{margin:0;color:#718078;font-size:14px;line-height:1.55}
+body.admin-app .admin-view-site{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:11px 15px;border:1px solid #dce6e0;border-radius:9px;background:#fff;color:#355b4a;text-decoration:none;font-size:12px;font-weight:700}
+body.admin-app .admin-wrap>h1:not(.inner-title){margin:0 0 22px}
+body.admin-app .admin-wrap>p:first-of-type:has(a[href="/admin"]){display:none}
+body.admin-app .admin-wrap h2{margin:28px 0 14px;font-size:19px;letter-spacing:-.015em}
+body.admin-app .admin-wrap>h2:first-child{margin-top:0}
+body.admin-app .admin-card,body.admin-app .admin-wrap form.admin-card{padding:22px;background:#fff;border:1px solid #e3ebe6;border-radius:13px;box-shadow:0 4px 16px rgba(24,49,39,.035)}
+body.admin-app .admin-wrap form:not(.header-search):not(.mobile-search){margin:12px 0 22px}
+body.admin-app .admin-wrap label{display:inline-flex;flex-direction:column;gap:7px;margin:5px 12px 12px 0;color:#52675d;font-size:12px;font-weight:650}
+body.admin-app .admin-wrap input:not([type=checkbox]):not([type=radio]),body.admin-app .admin-wrap select,body.admin-app .admin-wrap textarea{min-height:42px;box-sizing:border-box;font:inherit;font-size:14px}
+body.admin-app .admin-wrap textarea{min-height:120px;line-height:1.5}
+body.admin-app .admin-wrap button,.admin-app .admin-wrap .button{min-height:40px;padding:9px 16px;font-weight:700}
+body.admin-app .admin-lead-filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px!important}
+body.admin-app .admin-lead-filters a{display:inline-flex;padding:8px 12px;border:1px solid #dce6e0;border-radius:999px;background:#fff;color:#456456;text-decoration:none;font-size:12px;font-weight:650}
+body.admin-app .admin-table-wrap{box-shadow:0 4px 18px rgba(24,49,39,.035)}
+body.admin-app .admin-table-wrap table{min-width:760px}
+body.admin-app .admin-table-wrap th{padding:14px 15px;font-weight:750}
+body.admin-app .admin-table-wrap td{padding:14px 15px}
+body.admin-app .admin-wrap a:not(.button):not(.admin-view-site){text-underline-offset:3px}
+@media(max-width:900px){body.admin-app #main-content{padding-left:0;padding-top:68px}body.admin-app .admin-sidebar{height:68px;padding:8px 14px}body.admin-app .admin-wrap{width:calc(100% - 36px);padding:24px 0 40px}}
+@media(max-width:600px){body.admin-app #main-content{padding-top:60px}body.admin-app .admin-sidebar{height:60px;padding:7px 10px}body.admin-app .admin-side-nav{max-width:calc(100vw - 150px)}body.admin-app .admin-page-heading{align-items:flex-start;flex-direction:column;padding:19px;margin-bottom:20px}body.admin-app .admin-view-site{align-self:flex-start}body.admin-app .admin-wrap{width:calc(100% - 24px);padding:17px 0 32px}body.admin-app .admin-card,body.admin-app .admin-wrap form.admin-card{padding:15px}body.admin-app .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

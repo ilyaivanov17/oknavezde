@@ -1,0 +1,127 @@
+/* R26 — FINAL PREMIUM BEIGE OVERRIDE. Loaded last to neutralize R21/R22 specificity. */
+:root{
+ --paper:#F4F0E8!important;--paper-deep:#EAE2D6!important;--ink:#302D27!important;
+ --muted:#756E63!important;--line:#E2D8CA!important;--gold:#B49A78!important;
+ --gold-deep:#92795A!important;--night:#49463B!important;--night-soft:#62594B!important;
+ --r22-ink:#302D27!important;--r22-muted:#756E63!important;--r22-blue:#92795A!important;
+ --r22-blue2:#49463B!important;--r22-gold:#B49A78!important;--r22-paper:#F4F0E8!important;
+ --r22-line:#E2D8CA!important;--r22-shadow:0 16px 42px rgba(55,45,33,.08)!important;
+}
+html body:not(.admin-app){background:#F4F0E8!important;color:#302D27!important}
+html body:not(.admin-app) a{color:#92795A!important}
+html body:not(.admin-app) a:hover{color:#6F5A3F!important}
+html body:not(.admin-app) h1,html body:not(.admin-app) h2,html body:not(.admin-app) h3,
+html body:not(.admin-app) h4,html body:not(.admin-app) h5,html body:not(.admin-app) h6,
+html body:not(.admin-app) .inner-title,html body:not(.admin-app) .section-title,
+html body:not(.admin-app) .section-heading{color:#302D27!important}
+html body:not(.admin-app) h1 em,html body:not(.admin-app) h2 em,
+html body:not(.admin-app) blockquote em,html body:not(.admin-app) .section-heading h2 em,
+html body:not(.admin-app) .faq-heading h2 em{color:#A58A66!important}
+html body:not(.admin-app) .topline{background:#49463B!important;color:#F4F0E8!important}
+html body:not(.admin-app) .site-header{background:rgba(248,245,239,.98)!important;border-color:#E2D8CA!important;box-shadow:0 5px 25px rgba(57,47,35,.07)!important}
+html body:not(.admin-app) .brand,html body:not(.admin-app) .brand-name,
+html body:not(.admin-app) .brand-type,html body:not(.admin-app) .brand-symbol{color:#494438!important}
+html body:not(.admin-app) .brand-symbol{background:#EAE1D5!important;border-color:#CDB99D!important}
+html body:not(.admin-app) .brand-caption{color:#92795A!important}
+html body:not(.admin-app) .desktop-nav a,html body:not(.admin-app) .mobile-nav a{color:#625B50!important}
+html body:not(.admin-app) .desktop-nav a:hover,html body:not(.admin-app) .desktop-nav a[aria-current="page"],
+html body:not(.admin-app) .mobile-nav a:hover{color:#92795A!important}
+html body:not(.admin-app) .desktop-nav a:after{background:#B49A78!important}
+html body:not(.admin-app) .header-cta,html body:not(.admin-app) .cart-link,
+html body:not(.admin-app) .header-cart,html body:not(.admin-app) .button-gold,
+html body:not(.admin-app) .primary-button,html body:not(.admin-app) .button-primary,
+html body:not(.admin-app) button.primary,html body:not(.admin-app) .form-submit,
+html body:not(.admin-app) .checkout-submit{background:#B49A78!important;color:#29271F!important;border-color:#B49A78!important;box-shadow:0 7px 18px rgba(116,91,60,.14)!important}
+html body:not(.admin-app) .header-cta:hover,html body:not(.admin-app) .button-gold:hover,
+html body:not(.admin-app) .primary-button:hover,html body:not(.admin-app) .button-primary:hover,
+html body:not(.admin-app) .form-submit:hover{background:#92795A!important;border-color:#92795A!important;color:#fff!important}
+html body:not(.admin-app) .header-cta span{color:inherit!important}
+/* Main hero and accent typography */
+html body:not(.admin-app) .hero{background:#51483B!important;color:#FBF8F2!important}
+html body:not(.admin-app) .hero-overlay{background:linear-gradient(90deg,rgba(43,39,32,.78),rgba(54,48,39,.63) 42%,rgba(59,52,43,.22) 78%,rgba(59,52,43,.10)),linear-gradient(0deg,rgba(35,31,26,.42),transparent 42%)!important}
+html body:not(.admin-app) .hero h1,html body:not(.admin-app) .hero h1 span,
+html body:not(.admin-app) .hero-copy h1{color:#FBF8F2!important}
+html body:not(.admin-app) .hero h1 em,html body:not(.admin-app) .hero h1 i,
+html body:not(.admin-app) .hero h1 .accent{color:#E3CFAD!important}
+html body:not(.admin-app) .hero-copy>p{color:rgba(255,251,244,.94)!important}
+html body:not(.admin-app) .hero .eyebrow,html body:not(.admin-app) .hero .eyebrow-light{color:#E8D8C0!important}
+html body:not(.admin-app) .hero .button-gold,html body:not(.admin-app) .hero .primary-button{background:#C6AD89!important;color:#30291F!important;border-color:#C6AD89!important}
+html body:not(.admin-app) .hero-side-note,html body:not(.admin-app) .hero-side-card,
+html body:not(.admin-app) .hero-note,html body:not(.admin-app) .hero-aside{background:rgba(65,57,47,.78)!important;border-color:rgba(231,215,191,.32)!important;color:#F7F0E5!important}
+/* Critical high-specificity fixes: R21 had more specific blue/navy selectors */
+html body:not(.admin-app) .section-heading h2 em,html body:not(.admin-app) .faq-heading h2 em{color:#A58A66!important}
+html body:not(.admin-app) .selection-section{background:#49463B!important;color:#F7F1E8!important}
+html body:not(.admin-app) .selection-section h1,html body:not(.admin-app) .selection-section h2,
+html body:not(.admin-app) .selection-section h3,html body:not(.admin-app) .selection-section p,
+html body:not(.admin-app) .selection-section .section-intro{color:#F7F1E8!important}
+html body:not(.admin-app) .selection-section h1 em,html body:not(.admin-app) .selection-section h2 em,
+html body:not(.admin-app) .selection-section .accent{color:#D8C2A0!important}
+html body:not(.admin-app) .selection-section .eyebrow{color:#D8C2A0!important}
+html body:not(.admin-app) .construction-option.selected,html body:not(.admin-app) .level-option.selected{border-color:#A88C67!important;background:#F0E8DC!important;color:#494238!important}
+html body:not(.admin-app) .process-number,html body:not(.admin-app) .eyebrow,
+html body:not(.admin-app) .product-card>span{color:#92795A!important}
+html body:not(.admin-app) .approach-section,html body:not(.admin-app) .faq-section,
+html body:not(.admin-app) .section-soft,html body:not(.admin-app) .benefits-section{background:#EEE7DC!important}
+html body:not(.admin-app) .image-stamp{background:#B49A78!important;color:#302D27!important}
+html body:not(.admin-app) .quote-shade{background:linear-gradient(90deg,rgba(43,39,32,.86),rgba(73,65,53,.48))!important}
+/* Cards, catalog, profile pages, blog, reviews, delivery, contacts */
+html body:not(.admin-app) .product-card,html body:not(.admin-app) .store-product-card,
+html body:not(.admin-app) .store-category-card,html body:not(.admin-app) .card,
+html body:not(.admin-app) .panel,html body:not(.admin-app) .info-card,
+html body:not(.admin-app) .feature-card,html body:not(.admin-app) .review-card,
+html body:not(.admin-app) .blog-card,html body:not(.admin-app) .portfolio-card,
+html body:not(.admin-app) .content-card,html body:not(.admin-app) .contact-card,
+html body:not(.admin-app) .store-config-form,html body:not(.admin-app) .store-checkout-form,
+html body:not(.admin-app) .store-summary,html body:not(.admin-app) .store-cart-line,
+html body:not(.admin-app) .store-product-extra,html body:not(.admin-app) .store-product-long,
+html body:not(.admin-app) .blog-faq,html body:not(.admin-app) .blog-related,
+html body:not(.admin-app) .blog-sources{background:#FBF9F5!important;border-color:#E4DACE!important;box-shadow:0 8px 26px rgba(63,52,38,.055)!important}
+html body:not(.admin-app) .product-card:hover,html body:not(.admin-app) .store-product-card:hover{border-color:#CDB99D!important}
+html body:not(.admin-app) .product-card> b,html body:not(.admin-app) .store-product-bottom a,
+html body:not(.admin-app) .text-link,html body:not(.admin-app) .blog-card-more,
+html body:not(.admin-app) .breadcrumb a,html body:not(.admin-app) .profile-list a{color:#92795A!important}
+html body:not(.admin-app) .product-card p,html body:not(.admin-app) .section-intro,
+html body:not(.admin-app) .approach-description,html body:not(.admin-app) .faq-heading>p,
+html body:not(.admin-app) .seo-copy,html body:not(.admin-app) .seo-managed-content,
+html body:not(.admin-app) .seo-copy h2,html body:not(.admin-app) .seo-managed-content h2,
+html body:not(.admin-app) .seo-copy h3,html body:not(.admin-app) .seo-managed-content h3{color:#625B50!important}
+html body:not(.admin-app) .catalog-filter,html body:not(.admin-app) .blog-category-chip,
+html body:not(.admin-app) .tool-button,html body:not(.admin-app) .view-toggle,
+html body:not(.admin-app) .filter-button{background:#FBF9F5!important;border-color:#DED3C4!important;color:#62594D!important}
+html body:not(.admin-app) .catalog-filter.is-active,html body:not(.admin-app) .blog-category-chip.is-active,
+html body:not(.admin-app) .view-toggle.active,html body:not(.admin-app) .filter-button.active{background:#92795A!important;border-color:#92795A!important;color:#fff!important}
+html body:not(.admin-app) input,html body:not(.admin-app) select,html body:not(.admin-app) textarea{background:#FFFEFC!important;color:#302D27!important;border-color:#D8CDBE!important}
+html body:not(.admin-app) input:focus,html body:not(.admin-app) select:focus,
+html body:not(.admin-app) textarea:focus{border-color:#A88C67!important;box-shadow:0 0 0 3px rgba(180,154,120,.16)!important}
+html body:not(.admin-app) ::placeholder{color:#9A9185!important}
+html body:not(.admin-app) .store-estimate,html body:not(.admin-app) .store-summary-total{background:#EEE7DC!important;color:#494238!important}
+html body:not(.admin-app) .store-hero,html body:not(.admin-app) .blog-hero{background:linear-gradient(125deg,#39372F,#625747 58%,#8A7559)!important;color:#FBF8F2!important}
+html body:not(.admin-app) .store-hero *,html body:not(.admin-app) .blog-hero *{color:#FBF8F2!important}
+html body:not(.admin-app) .footer{background:#39372F!important;color:#F4EDE2!important}
+html body:not(.admin-app) .footer *{color:inherit}
+html body:not(.admin-app) .footer-nav-group>strong{color:#E6D5BB!important}
+html body:not(.admin-app) .footer-links a{color:rgba(244,237,226,.76)!important}
+html body:not(.admin-app) .footer-links a:hover{color:#E2C9A6!important}
+/* Constructor workspace (editor is a standalone page and loads this file explicitly) */
+html body:has(.workspace){background:#F2EDE5!important;color:#302D27!important}
+html body:has(.workspace) .topbar{background:#FBF9F5!important;border-color:#E5DCCF!important;box-shadow:0 4px 18px rgba(63,52,38,.05)!important}
+html body:has(.workspace) .panel,html body:has(.workspace) .workspace .panel{background:#FBF9F5!important;border-color:#E5DCCF!important;color:#302D27!important}
+html body:has(.workspace) .panel-heading,html body:has(.workspace) .panel-heading h1,
+html body:has(.workspace) .control-group h2{color:#51483B!important}
+html body:has(.workspace) .eyebrow{color:#92795A!important}
+html body:has(.workspace) .drawing-panel{background:#EEE7DC!important}
+html body:has(.workspace) .drawing-stage,html body:has(.workspace) .three-stage{background:#FBF9F5!important;border-color:#DED3C4!important}
+html body:has(.workspace) .primary-button{background:#B49A78!important;color:#29271F!important;border-color:#B49A78!important}
+html body:has(.workspace) .tool-button,html body:has(.workspace) .view-toggle{background:#FBF9F5!important;border-color:#DED3C4!important;color:#62594D!important}
+html body:has(.workspace) .view-toggle.active{background:#92795A!important;color:#fff!important}
+/* Staff/admin surfaces use warm neutral tones too; no legacy green/blue active states. */
+html body.admin-app,html body.admin-app .admin-main{background:#F2EDE5!important;color:#302D27!important}
+html body.admin-app .admin-card,html body.admin-app .admin-stat,html body.admin-app .admin-table-wrap,
+html body.admin-app .admin-topbar{background:#FBF9F5!important;border-color:#E5DCCF!important}
+html body.admin-app .admin-side-nav a.is-active{background:#EEE5D8!important;color:#806746!important}
+html body.admin-app .admin-side-nav a{color:#625B50!important}
+html body.admin-app input,html body.admin-app select,html body.admin-app textarea{border-color:#D9CEBF!important;background:#FFFEFC!important;color:#302D27!important}
+html body.admin-app button{background-color:#B49A78;border-color:#B49A78;color:#29271F}
+html body.admin-app th{background:#F2EDE5!important;color:#51483B!important}
+html body.admin-app td,html body.admin-app th{border-color:#E9E0D5!important}
+@media(max-width:760px){html body:not(.admin-app) .site-header{background:#F8F5EF!important}html body:not(.admin-app) .mobile-nav{background:#F8F5EF!important}html body:not(.admin-app) .mobile-nav a{color:#51483B!important}}

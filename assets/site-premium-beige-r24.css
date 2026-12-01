@@ -1,0 +1,83 @@
+/* R24 — premium warm beige identity for the entire public storefront.
+   Presentation only: preserves URLs, content, pricing, forms and application logic. */
+:root{
+ --paper:#F5F1EA;--paper-deep:#EAE2D6;--ink:#302F2A;--muted:#777268;
+ --line:rgba(65,57,46,.14);--gold:#B99A72;--gold-deep:#927653;
+ --night:#302F2A;--night-soft:#454238;
+ --r22-ink:#302F2A;--r22-muted:#777268;--r22-blue:#927653;--r22-blue2:#39372F;
+ --r22-gold:#C1A47D;--r22-paper:#F5F1EA;--r22-line:#E5DCCF;
+ --r22-shadow:0 16px 42px rgba(63,52,38,.075);--r22-radius:20px;
+}
+html{background:#F5F1EA}
+body{background:#F5F1EA;color:#302F2A}
+a{color:inherit}
+.topline{background:#39372F;color:#E9E0D3}
+.topline a{color:#D8C2A2}
+.site-header{background:rgba(250,247,241,.97);border-bottom:1px solid #E5DCCF;box-shadow:0 5px 24px rgba(63,52,38,.045)}
+.brand,.brand-name,.brand-type{color:#39372F}
+.brand-caption{color:#927653}
+.brand-symbol{color:#927653}
+.desktop-nav a{color:#625D53}
+.desktop-nav a:hover,.desktop-nav a[aria-current="page"]{color:#927653}
+.desktop-nav a::after{background:#B99A72}
+.header-cta,.button-gold,.primary-button{
+ background:#B99A72!important;color:#292821!important;border-color:#B99A72!important;
+ box-shadow:0 8px 20px rgba(146,118,83,.16)
+}
+.header-cta:hover,.button-gold:hover,.primary-button:hover{background:#A88962!important;border-color:#A88962!important;color:#fff!important}
+.button-outline-dark{border-color:#C9BBA8;color:#51483B;background:#FBF9F5}
+.button-outline-dark:hover{background:#EEE6DA}
+.inner-title,h1,h2,h3{color:#302F2A}
+.eyebrow,.text-link,.store-product-bottom a,.blog-card-more{color:#927653}
+.section-intro,.store-product-meta{color:#777268}
+.content-note,.notice{border-color:#E4D8C7;background:#F1EAE0;color:#5B5144}
+.store-hero,.blog-hero{
+ background:linear-gradient(125deg,#39372F 0%,#625747 58%,#8A7559 100%)!important;color:#FBF8F2
+}
+.store-hero .eyebrow,.store-hero .inner-title,.store-hero .section-intro,
+.blog-hero .eyebrow,.blog-hero h1,.blog-hero p{color:#FBF8F2}
+.store-breadcrumb{color:#E8DDCE}
+.store-breadcrumb a{color:#fff}
+.store-note{border-color:rgba(236,222,201,.3);color:#F3E9DA;background:rgba(255,255,255,.08)}
+.store-catalog,.review-form-wrap{background:#F5F1EA}
+.catalog-tools,.store-product-card,.store-config-form,.store-checkout-form,.store-summary,
+.store-cart-line,.store-product-extra,.store-product-long,.blog-faq,.blog-related,.blog-sources,
+.review-card{background:#FBF9F5;border-color:#E5DCCF;box-shadow:0 8px 26px rgba(63,52,38,.055)}
+.catalog-search input,.header-search input,.mobile-search input,
+.store-config-form input,.store-config-form select,.store-checkout-form input,
+.store-checkout-form select,.store-checkout-form textarea,
+input,select,textarea{border-color:#D9CEBF}
+.catalog-filter,.blog-category-chip,.tool-button,.view-toggle{background:#FBF9F5;border-color:#DED3C4;color:#62594D}
+.catalog-filter.is-active,.blog-category-chip.is-active,.view-toggle.active{
+ background:#927653!important;border-color:#927653!important;color:#fff!important
+}
+.store-product-photo,.store-product-detail-image,.store-config-visual{background:#EEE7DC;border-color:#E2D8CA}
+.store-product-advantages{background:#F2ECE3}
+.store-product-bottom{border-color:#E9E0D5}
+.store-product-detail-image img,.store-config-photo{background:#F5F1EA}
+.footer{background:#39372F;color:#F4EDE2}
+.footer-nav-group>strong{color:#E9DCC9}
+.footer-links a,.footer-brand p,.footer-brand small{color:rgba(244,237,226,.72)}
+.footer-links a:hover{color:#fff}
+.footer-bottom{border-color:rgba(238,226,207,.18);color:rgba(244,237,226,.58)}
+body:has(.workspace){background:#F2EDE5}
+.topbar{background:#FBF9F5;border-color:#E5DCCF;box-shadow:0 4px 18px rgba(63,52,38,.05)}
+.workspace .panel{background:#FBF9F5;border-color:#E5DCCF;box-shadow:0 8px 24px rgba(63,52,38,.055)}
+.panel-heading{color:#51483B}
+.control-group{border-color:#EAE1D6}
+.control-group input,.control-group select,.field-grid input,.field-grid select{border-color:#D9CEBF}
+.drawing-panel{background:#EEE7DC}
+.drawing-stage,.three-stage{border-color:#DED3C4}
+.tool-button{color:#62594D}
+body.admin-app{background:#F2EDE5;color:#302F2A}
+body.admin-app .admin-main{background:#F2EDE5}
+body.admin-app .admin-card,body.admin-app .admin-stat,body.admin-app .admin-table-wrap{background:#FBF9F5;border-color:#E5DCCF;box-shadow:0 7px 22px rgba(63,52,38,.045)}
+body.admin-app .admin-side-nav a.is-active{background:#EEE5D8;color:#806746}
+body.admin-app input,body.admin-app select,body.admin-app textarea{border-color:#D9CEBF}
+body.admin-app th{background:#F2EDE5;color:#51483B}
+body.admin-app td,body.admin-app th{border-color:#E9E0D5}
+::selection{background:#C7AE8C;color:#302F2A}
+@media(prefers-reduced-motion:no-preference){
+ .store-product-card{transition:transform .22s ease,box-shadow .22s ease}
+ .store-product-card:hover{box-shadow:0 18px 42px rgba(63,52,38,.11)}
+}

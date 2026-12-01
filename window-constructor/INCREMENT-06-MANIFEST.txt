@@ -1,0 +1,36 @@
+INCREMENT-06 — CAD 3D ASSEMBLY
+Source archive: edarobota-window-constructor-cad-sections-increment-05(1).zip
+Model version: v2 (unchanged)
+Database: unchanged
+Migrations: none
+Production/deployment: none
+
+Changed:
+- window-constructor/assets/geometry.js
+- window-constructor/assets/constructor.js
+- window-constructor/editor.php
+- window-constructor/lib/geometry-validator.php
+
+Added:
+- window-constructor/tests/cad-assembly-smoke.js
+- window-constructor/tests/cad-mesh-validator-smoke.php
+- window-constructor/tests/cad-mesh-fixture.json
+- window-constructor/tests/generate-cad-mesh-fixture.js
+- window-constructor/tests/generate-model-v2-fixture.js
+- window-constructor/CAD-3D-ASSEMBLY-REPORT.md
+- window-constructor/TEST-REPORT-INCREMENT-06.md
+- window-constructor/CHANGELOG-INCREMENT-06.md
+- window-constructor/NEXT-INCREMENT-07-PLAN.md
+
+Capabilities:
+- Closed triangle mesh solids generated from frame/sash CAD cross-sections.
+- Mitered member ends using shared bisector planes.
+- Separate reinforcement, bead, gasket and glazing plate bodies.
+- Fixed-region glazing plates.
+- JS/PHP manifold mesh validation.
+- OBJ export and actual mesh rendering in the 3D editor view.
+
+Limits:
+- Mesh representation, not B-rep/NURBS CAD solids.
+- No Boolean unions, no physical hardware or kinematics.
+- Generic parametric reference profiles only; not manufacturer production profiles.

@@ -1,0 +1,82 @@
+/* R21 — public-site visual system. Admin UI intentionally excluded. */
+body:not(.admin-app){--paper:#f6f8fb;--paper-deep:#edf2f7;--ink:#17263b;--muted:#64748b;--line:#dce4ee;--gold:#ffbf47;--gold-deep:#d99118;--night:#10243d;--night-soft:#193653;--serif:Georgia,'Times New Roman',serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+body:not(.admin-app) .shell{width:min(1240px,calc(100% - 64px))}
+body:not(.admin-app) .topline{height:auto;min-height:34px;background:#10243d;color:#d6e0ed;font-size:10px;letter-spacing:.025em}
+body:not(.admin-app) .topline-inner{min-height:34px;gap:14px}
+body:not(.admin-app) .site-header{position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-bottom:1px solid #e4eaf1;box-shadow:0 5px 22px rgba(16,36,61,.045)}
+body:not(.admin-app) .header-inner{min-height:82px;gap:22px}
+body:not(.admin-app) .brand{gap:10px;color:#1c5d91}
+body:not(.admin-app) .brand-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e8f2fb;color:#1d6096;font-size:25px}
+body:not(.admin-app) .brand-name{font-family:var(--sans);font-size:15px;letter-spacing:.09em;font-weight:850;color:#142a43}
+body:not(.admin-app) .brand-caption{color:#6b8198;font-size:8px;letter-spacing:.13em}
+body:not(.admin-app) .desktop-nav{gap:clamp(12px,1.5vw,22px)}
+body:not(.admin-app) .desktop-nav a{font-size:12px;font-weight:600;color:#40546b}
+body:not(.admin-app) .desktop-nav a::after{height:2px;background:#2581bd;bottom:-10px}
+body:not(.admin-app) .header-cta{min-height:44px;padding:0 17px;border:0;border-radius:9px;background:#176da5;color:#fff;font-size:12px;font-weight:750;letter-spacing:0;box-shadow:0 6px 16px rgba(23,109,165,.18)}
+body:not(.admin-app) .header-cta:hover{background:#105783;border-color:transparent}
+body:not(.admin-app) .header-cta span{color:#fff}
+body:not(.admin-app) .header-search{display:none}
+body:not(.admin-app) .hero{min-height:620px;background:#15324f}
+body:not(.admin-app) .hero-image{background-position:center 55%;filter:saturate(.88)}
+body:not(.admin-app) .hero-overlay{background:linear-gradient(90deg,rgba(8,29,51,.88),rgba(8,29,51,.62) 53%,rgba(8,29,51,.12)),linear-gradient(0deg,rgba(8,29,51,.28),transparent 55%)}
+body:not(.admin-app) .hero-content{min-height:620px;padding-top:68px;padding-bottom:80px}
+body:not(.admin-app) .hero-copy{max-width:740px}
+body:not(.admin-app) .eyebrow{color:#2779b0;font-size:10px;letter-spacing:.12em}
+body:not(.admin-app) .eyebrow-light{color:#d8e9f8}
+body:not(.admin-app) .hero h1{max-width:720px;margin:22px 0;font-family:var(--sans);font-size:clamp(46px,6.1vw,78px);font-weight:850;letter-spacing:-.055em;line-height:1.02}
+body:not(.admin-app) h1 em,body:not(.admin-app) h2 em,body:not(.admin-app) blockquote em{color:#ffc65b;font-family:var(--serif);font-style:italic}
+body:not(.admin-app) .hero-copy>p{max-width:560px;color:#e0e9f2;font-size:16px;line-height:1.7}
+body:not(.admin-app) .button{min-height:50px;padding:0 21px;border-radius:9px;font-size:12px;font-weight:750;letter-spacing:0;gap:16px}
+body:not(.admin-app) .button-gold{background:#ffbf47;color:#17263b;box-shadow:0 8px 20px rgba(255,191,71,.2)}
+body:not(.admin-app) .button-gold:hover{background:#ffd078}
+body:not(.admin-app) .button-outline-light{border:1px solid rgba(255,255,255,.5);border-radius:9px}
+body:not(.admin-app) .hero-reassurance{gap:14px;flex-wrap:wrap}
+body:not(.admin-app) .hero-reassurance span{padding:10px 13px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(255,255,255,.08);font-size:10px;letter-spacing:0}
+body:not(.admin-app) .hero-reassurance i{color:#ffc65b}
+body:not(.admin-app) .hero-side-note{padding:20px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(12,35,58,.38);backdrop-filter:blur(8px)}
+body:not(.admin-app) .section{padding:88px 0}
+body:not(.admin-app) .section-heading{margin-bottom:38px}
+body:not(.admin-app) .section-heading h2,body:not(.admin-app) .selection-heading h2,body:not(.admin-app) .faq-heading h2{font-family:var(--sans);font-size:clamp(34px,4.2vw,54px);font-weight:800;letter-spacing:-.045em;line-height:1.08}
+body:not(.admin-app) .section-heading h2 em,body:not(.admin-app) .faq-heading h2 em{color:#2378b0}
+body:not(.admin-app) .section-intro,body:not(.admin-app) .approach-description,body:not(.admin-app) .faq-heading>p{color:#61748a;font-size:14px;line-height:1.75}
+body:not(.admin-app) .product-grid{gap:20px}
+body:not(.admin-app) .product-card{min-height:260px;padding:26px;border:1px solid #e0e8f0;border-radius:16px;background:#fff;box-shadow:0 10px 28px rgba(23,48,76,.055);transition:transform .22s,box-shadow .22s,border-color .22s}
+body:not(.admin-app) .product-card:nth-child(2),body:not(.admin-app) .product-card:nth-child(3){margin-top:0}
+body:not(.admin-app) .product-card:hover{transform:translateY(-5px);border-color:#b8d5e9;box-shadow:0 18px 38px rgba(23,48,76,.11)}
+body:not(.admin-app) .product-card>span{color:#2679ad;font-size:10px;font-weight:800;letter-spacing:.08em}
+body:not(.admin-app) .product-card h3{margin-top:30px;font-family:var(--sans);font-size:23px;font-weight:800;letter-spacing:-.035em}
+body:not(.admin-app) .product-card p{color:#63768a;font-size:13px;line-height:1.65}
+body:not(.admin-app) .product-card>b{color:#176da5;font-size:12px}
+body:not(.admin-app) .approach-section,body:not(.admin-app) .faq-section{background:#edf3f8}
+body:not(.admin-app) .approach-grid{gap:70px}
+body:not(.admin-app) .approach-image{border-radius:18px;overflow:hidden}
+body:not(.admin-app) .image-stamp{border-radius:0 0 0 14px;background:#ffbf47}
+body:not(.admin-app) .selection-section{background:#10243d}
+body:not(.admin-app) .picker-card{border:1px solid #dfe7ef;border-radius:16px;background:#fff;box-shadow:0 18px 45px rgba(0,0,0,.12)}
+body:not(.admin-app) .picker-visual{border-radius:12px;background:#edf3f8}
+body:not(.admin-app) .construction-option,body:not(.admin-app) .level-option{border-radius:9px}
+body:not(.admin-app) .construction-option.selected,body:not(.admin-app) .level-option.selected{border-color:#2378b0;background:#eaf4fb}
+body:not(.admin-app) .process-step{border-color:#cbd8e4}
+body:not(.admin-app) .process-step h3{font-family:var(--sans);font-size:17px;font-weight:750}
+body:not(.admin-app) .process-number{color:#2378b0}
+body:not(.admin-app) .quote-section{min-height:440px}
+body:not(.admin-app) .quote-shade{background:linear-gradient(90deg,rgba(9,30,51,.88),rgba(9,30,51,.46))}
+body:not(.admin-app) .quote-content blockquote{font-family:var(--sans);font-weight:800;font-size:clamp(36px,4.5vw,58px);letter-spacing:-.045em}
+body:not(.admin-app) .faq-list{border-color:#d5e0e9}
+body:not(.admin-app) .faq-list details{border-color:#d5e0e9}
+body:not(.admin-app) .faq-list summary{font-size:14px;font-weight:700}
+body:not(.admin-app) .faq-list details p{font-size:13px;color:#63768a;line-height:1.75}
+body:not(.admin-app) .inner-title{font-family:var(--sans);font-weight:850;letter-spacing:-.045em}
+body:not(.admin-app) .seo-copy,body:not(.admin-app) .seo-managed-content{max-width:900px;color:#40546b;font-size:15px;line-height:1.85}
+body:not(.admin-app) .seo-copy h2,body:not(.admin-app) .seo-managed-content h2{font-family:var(--sans);font-weight:800;letter-spacing:-.035em;color:#172f49}
+body:not(.admin-app) .seo-copy h3,body:not(.admin-app) .seo-managed-content h3{font-family:var(--sans);font-weight:750;color:#1c4568}
+body:not(.admin-app) .profile-list a,body:not(.admin-app) .store-product-card,body:not(.admin-app) .store-category-card{border-radius:12px}
+body:not(.admin-app) .footer{background:#10243d;color:#fff}
+body:not(.admin-app) .footer-inner>div:first-child strong{font-size:17px;letter-spacing:.1em}
+body:not(.admin-app) .footer-inner p{max-width:480px;color:#c4d2e0;font-size:13px;line-height:1.75}
+body:not(.admin-app) .footer-links a{color:#d6e1ec;font-size:12px}
+body:not(.admin-app) .footer-bottom{border-color:rgba(255,255,255,.16);color:#91a5b8;font-size:11px;letter-spacing:0}
+body:not(.admin-app) input,body:not(.admin-app) select,body:not(.admin-app) textarea{border-radius:8px}
+@media(max-width:1100px){body:not(.admin-app) .desktop-nav{gap:12px}body:not(.admin-app) .desktop-nav a{font-size:11px}body:not(.admin-app) .header-inner{gap:14px}}
+@media(max-width:780px){body:not(.admin-app) .shell{width:calc(100% - 36px)}body:not(.admin-app) .site-header{position:sticky}body:not(.admin-app) .header-inner{min-height:70px}body:not(.admin-app) .hero,body:not(.admin-app) .hero-content{min-height:570px}body:not(.admin-app) .hero h1{font-size:clamp(40px,9vw,62px)}body:not(.admin-app) .section{padding:62px 0}body:not(.admin-app) .product-card{min-height:210px}body:not(.admin-app) .approach-grid{gap:30px}}
+@media(max-width:560px){body:not(.admin-app) .shell{width:calc(100% - 28px)}body:not(.admin-app) .topline-inner{justify-content:center;text-align:center}body:not(.admin-app) .topline-inner>span:last-child{display:block;font-size:9px}body:not(.admin-app) .hero,body:not(.admin-app) .hero-content{min-height:540px}body:not(.admin-app) .hero-copy>p{font-size:14px}body:not(.admin-app) .hero-reassurance{display:grid;grid-template-columns:1fr;gap:7px}body:not(.admin-app) .hero-reassurance span{padding:8px 10px}body:not(.admin-app) .section-heading h2,body:not(.admin-app) .selection-heading h2,body:not(.admin-app) .faq-heading h2{font-size:34px}body:not(.admin-app) .product-grid{grid-template-columns:1fr}body:not(.admin-app) .product-card{min-height:190px}}

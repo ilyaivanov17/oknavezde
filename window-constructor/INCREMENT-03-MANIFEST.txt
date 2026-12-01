@@ -1,0 +1,36 @@
+EDAROBOTA WINDOW CONSTRUCTOR — INCREMENT 03
+Model version: 2 (unchanged)
+Source archive: edarobota-window-constructor-topology-increment-02.zip
+
+Changed files:
+window-constructor/MODEL-SCHEMA-v2.json
+window-constructor/assets/constructor.js
+window-constructor/assets/geometry.js
+window-constructor/editor.php
+window-constructor/lib/geometry-validator.php
+window-constructor/tests/geometry-smoke.js
+window-constructor/tests/geometry-validator-smoke.php
+
+Added reports:
+window-constructor/CHANGELOG-GEOMETRY-REGION-SASH-03.md
+window-constructor/INCREMENT-03-TECHNICAL-REPORT.md
+window-constructor/INCREMENT-03-MANIFEST.txt
+
+Verification:
+- JavaScript syntax checks: PASS
+- geometry-smoke.js: PASS
+- geometry-topology-smoke.js: PASS
+- PHP lint: PASS (43 PHP files)
+- geometry-validator-smoke.php: PASS
+- material-takeoff-smoke.php: PASS
+- production-rules-smoke.php: PASS
+- quotes-smoke.php: PASS
+- quote-drawing-smoke.php: PASS
+- php tests/php/run_tests.php: PASS (77 tests, 0 failures)
+- tests/qa_smoke.py .: PASS
+- JavaScript to PHP validator integration: PASS
+- JSON Schema v2 validation: PASS (legacy section model and polygon-owned sash model)
+- HTTP smoke for editor and versioned JS asset: PASS
+- Browser interaction test: NOT VERIFIED (headless Chromium did not complete in this environment)
+
+No production deployment. No database changes. No migrations executed.

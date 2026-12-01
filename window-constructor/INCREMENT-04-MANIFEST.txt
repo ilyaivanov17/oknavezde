@@ -1,0 +1,48 @@
+EDAROBOTA WINDOW CONSTRUCTOR — INCREMENT 04
+Model version: 2 (unchanged)
+Source archive: edarobota-window-constructor-region-sash-increment-03(1).zip
+
+Changed files:
+- window-constructor/MODEL-SCHEMA-v2.json
+- window-constructor/GEOMETRY-ENGINE.md
+- window-constructor/assets/constructor.js
+- window-constructor/assets/geometry.js
+- window-constructor/editor.php
+- window-constructor/lib/geometry-validator.php
+- window-constructor/tests/geometry-smoke.js
+- window-constructor/tests/geometry-validator-smoke.php
+
+Added reports/plans:
+- window-constructor/CHANGELOG-GEOMETRY-SASH-PROFILE-04.md
+- window-constructor/INCREMENT-04-TECHNICAL-REPORT.md
+- window-constructor/INCREMENT-04-MANIFEST.txt
+- window-constructor/NEXT-INCREMENT-05-PLAN.md
+
+SHA-256 (changed implementation files):
+0e11226daeb6fb92ff11382e9a21b66ac340f515a98397a32dde37ddd22df041  window-constructor/MODEL-SCHEMA-v2.json
+16a4ecb078820ecc4e936c2a749c2b7b4043f23e765717e29249918e0250d141  window-constructor/GEOMETRY-ENGINE.md
+17788120517085b1ce4b1ee655e7b3e81fa342fdc8ba55873c916ec0d321c8a5  window-constructor/assets/constructor.js
+d63b8ba5660c0bc9a6621882109ad06816c7bcd1cf5b8d4f60c88fa2b03ac82f  window-constructor/assets/geometry.js
+604891b54135cbf138a364409e5b02efde539e322b2ab0a9696758f818152c14  window-constructor/editor.php
+069c36c6c3bd9a8bda4ab3a4df0524ca6af29b6931f7c4c011d806d658eaea27  window-constructor/lib/geometry-validator.php
+c3cd583f9afd30080b60a85a0c30c410077d5bf14e960f4e1af0db9ddf536d38  window-constructor/tests/geometry-smoke.js
+8498cfcc55abde87a552660750720a48ec2cee795b668f2eadbfe5a70ca42c39  window-constructor/tests/geometry-validator-smoke.php
+
+Verification:
+- JavaScript syntax: PASS
+- geometry-smoke.js: PASS
+- geometry-topology-smoke.js: PASS
+- PHP lint: PASS (43 files)
+- geometry-validator-smoke.php: PASS
+- material-takeoff-smoke.php: PASS
+- production-rules-smoke.php: PASS
+- quotes-smoke.php: PASS
+- quote-drawing-smoke.php: PASS
+- php tests/php/run_tests.php: PASS (77 tests, 0 failures)
+- tests/qa_smoke.py: PASS
+- JavaScript -> PHP validator integration: PASS
+- JSON Schema v2 legacy and polygon-profile models: PASS
+- HTTP editor/asset smoke: PASS
+- Browser visual test: NOT VERIFIED (headless Chromium timed out)
+
+No production deployment. No database changes. No migrations executed.
