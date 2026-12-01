@@ -83,8 +83,8 @@ function csv_response(string $filename, array $header, array $rows): never {
   header('Cache-Control: no-store');
   $out = fopen('php://output', 'w');
   fwrite($out, "\xEF\xBB\xBF");
-  fputcsv($out, $header, ';');
-  foreach ($rows as $row) fputcsv($out, array_values($row), ';');
+  fputcsv($out, array_map('csv_safe_cell', $header), ';');
+  foreach ($rows as $row) fputcsv($out, array_map('csv_safe_cell', array_values($row)), ';');
   fclose($out);
   exit;
 }

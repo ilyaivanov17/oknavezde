@@ -77,15 +77,12 @@ if ($path === '/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $total=0.0; $itemsCount=0; foreach($lines as $line){$total+=(float)$line['estimate']['retailTotal'];$itemsCount+=(int)$line['spec']['quantity'];}
                 $orderNumber='OV-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
                 $pdo->beginTransaction();
-                // Фиксация согласия на обработку персональных данных: версия текста
-                // и момент согласия сохраняются вместе с заказом (152-ФЗ).
-                if (table_has_columns($pdo, 'shop_orders', ['consent_version','consent_at'])) {
-                    $st=$pdo->prepare("INSERT INTO shop_orders (order_number,customer_name,phone,email,city,address,customer_comment,status,total_amount,items_count,consent_version,consent_at) VALUES (?,?,?,?,?,?,?,'new',?,?,?,NOW())");
-                    $st->execute([$orderNumber,$name,$phone,$email!==''?$email:null,$city,$address!==''?$address:null,$orderComment,$total,$itemsCount,consent_version()]);
-                } else {
-                    $st=$pdo->prepare("INSERT INTO shop_orders (order_number,customer_name,phone,email,city,address,customer_comment,status,total_amount,items_count) VALUES (?,?,?,?,?,?,?,'new',?,?)");
-                    $st->execute([$orderNumber,$name,$phone,$email!==''?$email:null,$city,$address!==''?$address:null,$orderComment,$total,$itemsCount]);
+                // Refuse the order if its consent evidence cannot be persisted.
+                if (!table_has_columns($pdo, 'shop_orders', ['consent_version', 'consent_at'])) {
+                    throw new RuntimeException('Не установлена обязательная миграция фиксации согласия для заказов.');
                 }
+                $st=$pdo->prepare("INSERT INTO shop_orders (order_number,customer_name,phone,email,city,address,customer_comment,status,total_amount,items_count,consent_version,consent_at) VALUES (?,?,?,?,?,?,?,'new',?,?,?,NOW())");
+                $st->execute([$orderNumber,$name,$phone,$email!==''?$email:null,$city,$address!==''?$address:null,$orderComment,$total,$itemsCount,consent_version()]);
                 $orderId=(int)$pdo->lastInsertId();
                 $itemSt=$pdo->prepare('INSERT INTO shop_order_items (order_id,product_name,construction,specification,estimate,quantity,unit_price,line_total) VALUES (?,?,?,?,?,?,?,?)');
                 foreach($lines as $line){$itemSt->execute([$orderId,(string)$line['estimate']['productName'],(string)$line['spec']['construction'],json_encode($line['spec'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),json_encode($line['estimate'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),(int)$line['spec']['quantity'],(float)$line['estimate']['retailPerUnit'],(float)$line['estimate']['retailTotal']]);}

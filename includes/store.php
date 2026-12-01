@@ -39,7 +39,7 @@ function store_profile_image(string $name): string {
         'kommerling 76' => 'https://www.fenetre24.com/fileadmin/images/fr/fenetre/Koemmerling/koemmerling-76-md-profile.jpg',
     ];
     foreach ($images as $needle => $url) {
-        if (mb_strpos($n, $needle, 0, 'UTF-8') !== false) return $url;
+        if (strpos($n, $needle) !== false) return $url;
     }
     return '';
 }

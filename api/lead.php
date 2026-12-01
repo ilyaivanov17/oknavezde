@@ -146,31 +146,24 @@ try {
         json_response(['error' => 'invalid_price_option', 'message' => 'Выберите доступную комплектацию'], 400);
     }
 
-    // Фиксация согласия на обработку персональных данных (152-ФЗ):
-    // версия текста и момент согласия сохраняются вместе с заявкой.
-    // Работает и до применения миграции R5 (тогда колонок ещё нет).
-    if (table_has_columns($pdo, 'leads', ['consent_version', 'consent_at'])) {
-        $stmt = $pdo->prepare('INSERT INTO leads(name,phone,city,comment,specification,estimate,consent_version,consent_at) VALUES(?,?,?,?,?,?,?,NOW())');
-        $stmt->execute([
-            $name,
-            $phone,
-            $city,
-            $comment,
-            json_encode($spec, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-            json_encode($estimate, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-            consent_version(),
-        ]);
-    } else {
-        $stmt = $pdo->prepare('INSERT INTO leads(name,phone,city,comment,specification,estimate) VALUES(?,?,?,?,?,?)');
-        $stmt->execute([
-            $name,
-            $phone,
-            $city,
-            $comment,
-            json_encode($spec, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-            json_encode($estimate, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-        ]);
+    // Do not collect contact details unless the database can retain the consent
+    // text version and timestamp submitted with this lead.
+    if (!table_has_columns($pdo, 'leads', ['consent_version', 'consent_at'])) {
+        json_response([
+            'error' => 'consent_storage_unavailable',
+            'message' => 'Форма временно недоступна. Обновите базу данных и повторите попытку.',
+        ], 503);
     }
+    $stmt = $pdo->prepare('INSERT INTO leads(name,phone,city,comment,specification,estimate,consent_version,consent_at) VALUES(?,?,?,?,?,?,?,NOW())');
+    $stmt->execute([
+        $name,
+        $phone,
+        $city,
+        $comment,
+        json_encode($spec, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+        json_encode($estimate, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+        consent_version(),
+    ]);
     $id = (string)$pdo->lastInsertId();
 
     $message = "<b>Новая заявка · ОкнаВезде</b>\n" .

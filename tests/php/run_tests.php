@@ -212,6 +212,16 @@ t_assert('Stage B workflow approved to published', stage_b_transition_allowed('a
 t_assert('Stage B workflow rejects draft to published', !stage_b_transition_allowed('draft','published'));
 t_assert('Stage B workflow rejects rejected to published', !stage_b_transition_allowed('rejected','published'));
 
+// ---------- CSV formula-injection regression tests ----------
+t_eq('CSV keeps ordinary text', 'Иванов Иван', csv_safe_cell('Иванов Иван'));
+t_eq('CSV neutralizes equals formula', "'=1+1", csv_safe_cell('=1+1'));
+t_eq('CSV neutralizes plus formula', "'+SUM(A1:A2)", csv_safe_cell('+SUM(A1:A2)'));
+t_eq('CSV neutralizes minus formula', "'-1+2", csv_safe_cell('-1+2'));
+t_eq('CSV neutralizes at formula', "'@SUM(A1)", csv_safe_cell('@SUM(A1)'));
+t_eq('CSV neutralizes tab-prefixed formula', "'\t=HYPERLINK(\"https://example.invalid\")", csv_safe_cell("\t=HYPERLINK(\"https://example.invalid\")"));
+t_eq('CSV neutralizes BOM-prefixed formula', "'\xEF\xBB\xBF=1+1", csv_safe_cell("\xEF\xBB\xBF=1+1"));
+
+// ---------- Итог ----------
 // ---------- Итог ----------
 echo "\n====================================\n";
 echo "Тестов выполнено: {$GLOBALS['__tests_run']}\n";
