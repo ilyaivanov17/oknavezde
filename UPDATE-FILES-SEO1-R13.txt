@@ -1,0 +1,15 @@
+SEO-1 R13 — список файлов для обновления тестовой копии
+
+Заменить/добавить с сохранением структуры:
+- .htaccess
+- index.php
+- sitemap.php
+- assets/site.css
+- admin/router.php
+- admin/seo-pages.php (новый)
+- includes/seo_pages.php (новый)
+- seo-pages-schema-r13.sql (новая SQL-миграция, запускать отдельно)
+- SEO-1-INSTALL-R13.md
+- SEO-1-TEST-REPORT-R13.md
+
+SQL-миграция не выполняется автоматически. Не загружайте этот пакет на production до проверки staging и отдельного разрешения владельца.

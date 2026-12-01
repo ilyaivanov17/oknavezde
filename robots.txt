@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order/
+Host: https://edarabota.ru
+Sitemap: https://edarabota.ru/sitemap.xml

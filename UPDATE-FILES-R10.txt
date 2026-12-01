@@ -1,0 +1,77 @@
+ОкнаВезде R10 — этап 1
+
+Это полный пакет исходников на базе R9 с минимальными безопасными изменениями.
+
+Изменено:
+- tests/php/run_tests.php — тест санитайзера учитывает наличие/отсутствие PHP ext-dom;
+- CHANGELOG-R10.md — журнал изменений R10.
+
+Важно:
+- Не заменяйте config.php на config.example.php при обновлении действующего сайта.
+- Реальные пароли, Telegram/API-токены и ключи не включены в ZIP и не изменялись.
+- Перед установкой сделайте резервную копию файлов и базы данных.
+- SQL-миграции этого этапа не требуются.
+
+
+Этап 2:
+Заменить на сервере:
+- index.php
+- assets/site.css
+
+Также включён обновлённый CHANGELOG-R10.md.
+Не заменяйте config.php и не меняйте реальные токены/пароли.
+Перед обновлением сделайте резервную копию файлов.
+SQL-миграции не требуются.
+
+
+Этап 3:
+Заменить на сервере:
+- index.php
+- assets/site.js
+- assets/site.css
+
+SQL-миграции не требуются. config.php, секреты, API-токены и настройки не менять.
+Перед заменой сохраните резервные копии указанных файлов.
+
+
+Этап 4:
+Заменить на сервере:
+- modules/store/public.php
+- assets/site.css
+Добавить новый файл:
+- assets/catalog.js
+
+SQL-миграции не требуются. config.php, секреты, API-токены и настройки не менять.
+Перед заменой сохраните резервные копии указанных файлов.
+
+ЭТАП 5:
+- Новые файлы: modules/portfolio/public.php, portfolio-reviews-r10.sql
+- Обновлены: index.php, admin/router.php, includes/header.php, assets/site.css, sitemap.php, CHANGELOG-R10.md
+- Перед включением публичных разделов импортировать portfolio-reviews-r10.sql.
+- Фотографии портфолио добавляются через /admin/portfolio по прямым HTTP(S)-ссылкам; использовать только материалы с разрешением на публикацию.
+
+ЭТАП 6:
+- Новая SQL-миграция: product-content-r10.sql (таблица product_content).
+- Обновлены: admin/router.php, modules/store/public.php, assets/site.css, CHANGELOG-R10.md.
+- Дополнительные сведения, изображения и преимущества товаров редактируются в /admin/catalog.
+- Если изображение не задано, сайт сохраняет прежнюю векторную иллюстрацию.
+
+ЭТАП 7:
+- Новая SQL-миграция: leads-workflow-r10.sql (расширение статусов, lead_notes, lead_status_history).
+- Обновлены: index.php, .htaccess, admin/router.php, CHANGELOG-R10.md.
+- Карточка заявки: /admin/leads/{ID}; фильтры и CSV — /admin/leads.
+- Telegram-уведомление из текущего api/lead.php сохранено без изменения.
+
+ЭТАП 8:
+- Обновлены: index.php, modules/portfolio/public.php, modules/store/public.php, assets/site.css, CHANGELOG-R10.md.
+- Новые SEO-блоки: хлебные крошки, BreadcrumbList, ItemList для реального каталога, внутренние ссылки и уникальные тексты посадочных страниц.
+
+ЭТАП 9:
+- Обновлены: includes/header.php, includes/footer.php, assets/site.js, assets/site.css, CHANGELOG-R10.md.
+- Мобильное меню управляется доступно, поддерживает Escape и закрывается после выбора ссылки.
+- Добавлены skip-link, focus-visible, safe-area отступы, улучшения мобильных таблиц и reduced motion.
+
+ЭТАП 10:
+- Добавлен R10-PRODUCTION-RUNBOOK.md.
+- Обновлён production_checklist.md.
+- Проверены неизменность API/формул/базовых схем и защита SQL-файлов.

@@ -1,0 +1,77 @@
+ОКНАВЕЗДЕ — манифест пакета R5
+================================
+
+R5 — полный пакет исходников (ядро + магазин + блог + правки R1–R5).
+config.php и секреты в пакет не входят.
+
+Установка: см. R5-INSTALL.md. Изменения: CHANGELOG-R5.md.
+Полный аудит: R5-AUDIT-REPORT.md.
+
+ПЕРЕД УСТАНОВКОЙ: резервная копия webroot и БД; установка на staging-копии;
+не затирать config.php. Сравните файлы ядра на сервере с этим пакетом и
+перенесите собственные правки, если они отличаются.
+
+------------------------------------------------------------
+НОВЫЕ ФАЙЛЫ R5
+------------------------------------------------------------
+includes/ratelimit.php
+shop-schema-r5.sql
+tests/php/run_tests.php
+tests/php/run_db_tests.php
+tests/qa_smoke.py
+CHANGELOG-R5.md
+R5-INSTALL.md
+R5-AUDIT-REPORT.md
+UPDATE-FILES-R5.txt (этот файл)
+
+------------------------------------------------------------
+ИЗМЕНЁННЫЕ ФАЙЛЫ R5 (относительно R4 + базового ядра)
+------------------------------------------------------------
+.htaccess
+robots.txt
+sitemap.php
+index.php
+includes/bootstrap.php
+includes/header.php
+includes/store.php
+includes/blog.php
+admin/router.php
+admin/orders.php
+admin/blog.php
+api/lead.php
+modules/store/public.php
+modules/blog/public.php
+modules/search/public.php
+seed-prices.sql
+uploads/blog/.htaccess
+
+------------------------------------------------------------
+БАЗОВЫЕ ФАЙЛЫ (из OknaVezde_Full_Source_No_Config.zip; не изменены)
+------------------------------------------------------------
+admin/index.php
+api/prices.php
+assets/blog-admin.js
+assets/favicon.svg
+assets/site.js
+assets/store.js
+assets/site.css
+config.example.php
+schema.sql
+blog-schema.sql
+shop-schema.sql
+modules/.htaccess
+uploads/blog/index.html
+BASE-DEPENDENCIES.md
+BLOG-INSTALL.md
+IMPLEMENTATION-REPORT.md
+MIGRATION-STATUS.md
+README-DOCS-LINK.txt
+README-TIMEWEB.md
+SHOP-INSTALL.md
+UPDATE-FILES.txt
+
+------------------------------------------------------------
+НЕ ВКЛЮЧАТЬ В ПАКЕТ (секреты/служебное/локальное)
+------------------------------------------------------------
+config.php, любые .sql/.log/.bak дампы с реальными данными, каталоги
+_audit/ и _build/, временные файлы, пароли, токены.

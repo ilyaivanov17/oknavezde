@@ -1,0 +1,19 @@
+R28 — SHOP PHOTOGRAPHY SOURCES
+
+These are illustrative stock photographs, not photographs of completed OкнаВезде customer installations.
+They must be presented as “Примеры остекления” / “Иллюстрации”, never as “Наши работы”.
+
+Unsplash (free under Unsplash License):
+- Max Harlynking, “a living room with a couch and a window”:
+  https://unsplash.com/photos/a-living-room-with-a-couch-and-a-window-wcS0Bsky5yU
+- Zongnan Bao, “Modern living room with white sofa and large window”:
+  https://unsplash.com/photos/modern-living-room-with-white-sofa-and-large-window-YKMByxsdyDY
+
+Pexels (free under Pexels License):
+- Rene Terp, “Interior of modern apartment with windows”:
+  https://www.pexels.com/photo/interior-of-modern-apartment-with-windows-4180974/
+- Lisa Anna, “Opened Doors for Balcony in Living Room”:
+  https://www.pexels.com/photo/opened-doors-for-balcony-in-living-room-19857226/
+
+Images are referenced from their providers’ image CDNs; an internet connection is required to display them.
+For a stable offline/local deployment, download the original files from the credited pages and store them in /assets/shop-photos/ after checking each provider's current license terms.
