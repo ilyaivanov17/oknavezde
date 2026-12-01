@@ -21,10 +21,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Node dependencies
-        run: npm install
       - name: PHP and application smoke tests
         run: python3 tests/qa_smoke.py .
+      - name: Install Node dependencies
+        run: npm install
       - name: Lint
         run: npm run lint
       - name: Build

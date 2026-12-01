@@ -40,6 +40,7 @@ def main() -> int:
     php_files = sorted(
         p for p in root.rglob("*.php")
         if "_audit" not in p.parts and "_build" not in p.parts
+        and "node_modules" not in p.parts and ".git" not in p.parts and ".next" not in p.parts
     )
     if not php_files:
         fail("PHP-файлы не найдены")
