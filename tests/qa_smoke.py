@@ -99,6 +99,21 @@ def main() -> int:
         fail("stage10 archive must not contain live config.php")
     print("PASS stage10 production guardrails and deployment runbook")
 
+    gitignore = (root / ".gitignore").read_text(encoding="utf-8")
+    uploads_htaccess_path = root / "uploads" / "blog" / ".htaccess"
+    if any((root / name).exists() for name in ("config.php", "config.php.backup", "config.php.before_db_fix")):
+        fail("repository snapshot must not contain deployment configuration or backups")
+    if "/config.php" not in gitignore or "/config.php.*" not in gitignore:
+        fail("deployment configuration must be ignored by git")
+    if "function csv_safe_cell" not in bootstrap or "csv_safe_cell" not in (root / "tests/php/run_tests.php").read_text(encoding="utf-8"):
+        fail("CSV formula injection guard and regression tests")
+    if not uploads_htaccess_path.is_file():
+        fail("blog uploads directory protection")
+    uploads_htaccess = uploads_htaccess_path.read_text(encoding="utf-8")
+    if "Require all denied" not in uploads_htaccess or "php" not in uploads_htaccess.lower():
+        fail("blog uploads must deny executable PHP files")
+    print("PASS security fixes: secrets excluded, CSV cells neutralized, uploads protected")
+
     mobile_header = (root / "includes/header.php").read_text(encoding="utf-8")
     if "event.key === 'Escape'" not in mobile_js or "aria-expanded" not in mobile_js or "skip-link" not in mobile_header:
         fail("stage9 accessible mobile menu")

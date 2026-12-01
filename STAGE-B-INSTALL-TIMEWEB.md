@@ -26,7 +26,7 @@
    - `blog_posts`, `price_items`, `portfolio_items`, `customer_reviews` существуют;
    - движок каждой родительской таблицы — InnoDB;
    - `blog_posts.id` — BIGINT UNSIGNED;
-   - `blog_posts.category_id` — INT UNSIGNED NOT NULL;
+   - `blog_posts.id` — BIGINT UNSIGNED; `blog_posts.category_id` должен соответствовать фактической схеме `blog_categories`. В этом репозитории `blog-schema.sql` задаёт `category_id BIGINT UNSIGNED NULL`; Stage B не создаёт для этой колонки внешний ключ. При отличающейся production-схеме сохраните результат `SHOW CREATE TABLE` и остановитесь до миграции.
    - `price_items.id` — VARCHAR(100) с совместимой кодировкой/сопоставлением;
    - `portfolio_items.id` и `customer_reviews.id` — BIGINT UNSIGNED;
    - шесть новых таблиц Stage B ещё не существуют.
