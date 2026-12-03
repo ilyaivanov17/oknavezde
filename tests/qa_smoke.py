@@ -104,10 +104,14 @@ def main() -> int:
 
     gitignore = (root / ".gitignore").read_text(encoding="utf-8")
     uploads_htaccess_path = root / "uploads" / "blog" / ".htaccess"
-    if any((root / name).exists() for name in ("config.php", "config.php.backup", "config.php.before_db_fix")):
+    deployment_config_files = [
+        p for p in root.rglob("config.php")
+        if not any(part in {"node_modules", ".git", ".next", "out"} for part in p.parts)
+    ]
+    if deployment_config_files or any((root / name).exists() for name in ("config.php.backup", "config.php.before_db_fix")):
         fail("repository snapshot must not contain deployment configuration or backups")
-    if "/config.php" not in gitignore or "/config.php.*" not in gitignore:
-        fail("deployment configuration must be ignored by git")
+    if "**/config.php" not in gitignore or "**/config.php.*" not in gitignore or "**/config.local.php" not in gitignore:
+        fail("root and nested deployment configuration must be ignored by git")
     if "function csv_safe_cell" not in bootstrap or "csv_safe_cell" not in (root / "tests/php/run_tests.php").read_text(encoding="utf-8"):
         fail("CSV formula injection guard and regression tests")
     if not uploads_htaccess_path.is_file():
