@@ -4,6 +4,9 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=());
 
 function respond(array $data, int $status = 200): never {
   http_response_code($status);
@@ -28,6 +31,25 @@ function db(): PDO {
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
   );
   return $pdo;
+}
+function textLength(string $value): int {
+  $length = preg_match_all('/./us', $value, $matches);
+  return $length === false ? strlen($value) : $length;
+}
+function tableHasColumns(PDO $pdo, string $table, array $columns): bool {
+  if ($table !== 'leads' || $columns === []) return false;
+  static $cache = [];
+  $key = $table . ':' . implode(',', $columns);
+  if (array_key_exists($key, $cache)) return $cache[$key];
+  $placeholders = implode(',', array_fill(0, count($columns), '?'));
+  $q = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME IN ($placeholders)");
+  $q->execute(array_merge([$table], array_values($columns)));
+  $cache[$key] = (int)$q->fetchColumn() === count($columns);
+  return $cache[$key];
+}
+function requestIsSecure(): bool {
+  $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
+  return $https === 'on' || $https === '1' || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
 }
 function setting(string $key, mixed $default): mixed {
   $q = db()->prepare('SELECT setting_value FROM app_settings WHERE setting_key=?');
@@ -92,11 +114,12 @@ $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';
 try {
   if ($path==='prices' && $method==='GET') respond(publicPrices());
   if ($path==='leads' && $method==='POST') {
+    enforceRateLimit('lead_submit', 5, 3600);
     $b=body();
     if (!empty($b['website'])) respond(['ok'=>true]);
     $name=trim((string)($b['name']??'')); $phone=trim((string)($b['phone']??'')); $comment=trim((string)($b['comment']??''));
     $digits=preg_replace('/\D/','',$phone);
-    if (mb_strlen($name)<2 || mb_strlen($name)>80 || strlen($digits)<10 || strlen($digits)>15 || mb_strlen($phone)>24 || mb_strlen($comment)>1000 || ($b['consent']??false)!==true) respond(['error'=>'invalid_fields'],400);
+    if (textLength($name)<2 || textLength($name)>80 || strlen($digits)<10 || strlen($digits)>15 || textLength($phone)>24 || textLength($comment)>1000 || ($b['consent']??false)!==true) respond(['error'=>'invalid_fields'],400);
     $s=$b['specification']??null;
     if (!is_array($s)) respond(['error'=>'invalid_specification'],400);
     $type=$s['construction']??''; $grades=['Эконом','Комфорт','Бизнес']; $hardware=['VORNE','UPT','ROTO'];
@@ -122,23 +145,33 @@ try {
     $rate=$base*(1+(float)$m[$type]/100); $supplierUnit=$area===null?$base:$base*$area;
     $supplierTotal=$supplierUnit*$s['quantity']; $retailUnit=round($supplierUnit*(1+(float)$m[$type]/100)); $retailTotal=$retailUnit*$s['quantity'];
     $estimate=['productName'=>$product['name'],'grade'=>$product['grade'],'hardwareName'=>$hardwareName,'unitName'=>$unit,'areaSqm'=>$area,'baseRate'=>$base,'supplierTotal'=>$supplierTotal,'retailRate'=>$rate,'retailPerUnit'=>$retailUnit,'retailTotal'=>$retailTotal,'markupPercent'=>(float)$m[$type]];
+    $pdo = db();
+    if (!tableHasColumns($pdo, 'leads', ['consent_version', 'consent_at'])) {
+      respond(['error'=>'consent_storage_unavailable','message'=>'Форма временно недоступна. Обновите базу данных и повторите попытку.'],503);
+    }
+    $cfg = require dirname(__DIR__) . '/private/config.php';
+    $consentVersion = trim((string)($cfg['consent_version'] ?? 'timeweb-shared-v1'));
+    if ($consentVersion === '' || strlen($consentVersion) > 40) {
+      respond(['error'=>'consent_storage_unavailable'],503);
+    }
     $id=bin2hex(random_bytes(16)); $created=gmdate('c'); $status='new';
-    $q=db()->prepare('INSERT INTO leads(id,created_at,status,name,phone,comment,specification_json,estimate_json) VALUES(?,?,?,?,?,?,?,?)');
-    $q->execute([$id,$created,$status,$name,$phone,$comment,json_encode($s,JSON_UNESCAPED_UNICODE),json_encode($estimate,JSON_UNESCAPED_UNICODE)]);
+    $q=$pdo->prepare('INSERT INTO leads(id,created_at,status,name,phone,comment,specification_json,estimate_json,consent_version,consent_at) VALUES(?,?,?,?,?,?,?,?,?,NOW())');
+    $q->execute([$id,$created,$status,$name,$phone,$comment,json_encode($s,JSON_UNESCAPED_UNICODE),json_encode($estimate,JSON_UNESCAPED_UNICODE),$consentVersion]);
     $text="<b>Новая заявка · Окна Везде</b>\nИмя: ".tg($name)."\nТелефон: ".tg($phone)."\nТип: ".$type."\nПрофиль: ".tg((string)$product['name'])."\nКласс: ".tg((string)$product['grade'])."\nФурнитура: ".tg($hardwareName)."\nРазмер: ".$s['width']." × ".$s['height']." мм\nКоличество: ".$s['quantity']."\nБазовый цвет: ".tg((string)($s['frameColor']??'white'))."\nОтделка: ".tg((string)($s['profileFinishId']??'не выбрана'))."\nЗакупка: ".rub($supplierTotal)."\nПредварительная розница: ".rub($retailTotal)."\nКомментарий: ".tg($comment);
     $sent=telegram($text);
-    respond(['ok'=>true,'retailTotal'=>round($retailTotal/100)*100,'leadId'=>$id,'notification'=>$sent?'sent':'saved_without_telegram']);
+    respond(['ok'=>true,'retailTotal'=>round($retailTotal/100)*100,'leadId'=>$id,'consentVersion'=>$consentVersion,'notification'=>$sent?'sent':'saved_without_telegram']);
   }
   if ($path==='admin/login' && $method==='POST') {
+    enforceRateLimit('admin_login', 8, 900);
     $b=body(); $cfg=require dirname(__DIR__).'/private/config.php';
     if (empty($cfg['admin_password_hash'])) respond(['error'=>'admin_not_configured'],503);
     if (!is_string($b['password']??null) || !password_verify($b['password'],$cfg['admin_password_hash'])) respond(['error'=>'invalid_password'],401);
     $exp=time()+43200; $token=$exp.'.'.hash_hmac('sha256',(string)$exp,$cfg['admin_password_hash']);
-    setcookie('okna_admin_session',$token,['expires'=>$exp,'path'=>'/','secure'=>!empty($_SERVER['HTTPS']),'httponly'=>true,'samesite'=>'Strict']);
+    setcookie('okna_admin_session',$token,['expires'=>$exp,'path'=>'/','secure'=>requestIsSecure(),'httponly'=>true,'samesite'=>'Strict']);
     respond(['ok'=>true]);
   }
   if ($path==='admin/login' && $method==='DELETE') {
-    setcookie('okna_admin_session','',['expires'=>1,'path'=>'/','secure'=>!empty($_SERVER['HTTPS']),'httponly'=>true,'samesite'=>'Strict']); respond(['ok'=>true]);
+    setcookie('okna_admin_session','',['expires'=>1,'path'=>'/','secure'=>requestIsSecure(),'httponly'=>true,'samesite'=>'Strict']); respond(['ok'=>true]);
   }
   if (str_starts_with($path,'admin/')) requireAdmin();
   if ($path==='admin/settings' && $method==='GET') respond(['markup'=>markup(),'updatedAt'=>setting('markup_updated_at',gmdate('c'))]);
@@ -166,7 +199,7 @@ try {
   }
   if ($path==='admin/leads' && $method==='GET') {
     $rows=db()->query('SELECT * FROM leads ORDER BY created_at DESC LIMIT 1000')->fetchAll();
-    $out=[]; foreach($rows as $r) $out[]=['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)];
+    $out=[]; foreach($rows as $r) $out[]=['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'consentVersion'=>$r['consent_version']??null,'consentAt'=>$r['consent_at']??null,'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)];
     respond($out);
   }
   if ($path==='admin/leads' && $method==='PATCH') {
@@ -174,7 +207,7 @@ try {
     $q=db()->prepare('UPDATE leads SET status=? WHERE id=?'); $q->execute([$b['status'],$b['id']]);
     if (!$q->rowCount()) { $check=db()->prepare('SELECT id FROM leads WHERE id=?');$check->execute([$b['id']]);if(!$check->fetch())respond(['error'=>'not_found'],404);}
     $q=db()->prepare('SELECT * FROM leads WHERE id=?');$q->execute([$b['id']]);$r=$q->fetch();
-    respond(['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)]);
+    respond(['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'consentVersion'=>$r['consent_version']??null,'consentAt'=>$r['consent_at']??null,'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)]);
   }
   respond(['error'=>'not_found'],404);
 } catch (Throwable $e) {
