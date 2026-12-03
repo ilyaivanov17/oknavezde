@@ -15,7 +15,7 @@ import { getProfileFinishDisplay } from "@/lib/profile-finishes";
 import { formatRubles } from "@/lib/pricing-settings";
 import { useQuote } from "@/components/quote-context";
 
-type SubmitState = "idle" | "sending" | "success" | "error" | "invalid" | "not_configured";
+type SubmitState = "idle" | "sending" | "success" | "error" | "invalid" | "not_configured" | "temporarily_unavailable";
 
 export default function LeadForm() {
   const { specification, catalog } = useQuote();
@@ -100,6 +100,10 @@ export default function LeadForm() {
       const result = await response.json().catch(() => ({}));
       if (response.status === 503 && result.error === "not_configured") {
         setSubmitState("not_configured");
+        return;
+      }
+      if (response.status === 503 && result.error === "consent_storage_unavailable") {
+        setSubmitState("temporarily_unavailable");
         return;
       }
       if (!response.ok) {
@@ -188,6 +192,9 @@ export default function LeadForm() {
 
         {submitState === "not_configured" && (
           <p className="form-error" role="alert">Telegram не настроен: заявка не отправлена. Добавьте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID в секреты Codespaces.</p>
+        )}
+        {submitState === "temporarily_unavailable" && (
+          <p className="form-error" role="alert">Форма временно недоступна из-за обновления базы данных. Повторите попытку позже.</p>
         )}
         {submitState === "invalid" && (
           <p className="form-error" role="alert">Проверьте размеры, количество и выбранную комплектацию.</p>
