@@ -87,13 +87,22 @@ jobs:
 
           ready=0
           for attempt in $(seq 1 30); do
-            if curl --silent --show-error --fail "http://127.0.0.1:8123/api/index.php?route=prices" > /tmp/oknavezde-prices.json; then
+            status=$(curl --silent --output /tmp/oknavezde-prices-response.json --write-out '%{http_code}' \
+              "http://127.0.0.1:8123/api/index.php?route=prices" || true)
+            if [ "$status" = "200" ]; then
+              cp /tmp/oknavezde-prices-response.json /tmp/oknavezde-prices.json
               ready=1
               break
             fi
             sleep 1
           done
-          test "$ready" -eq 1
+          if [ "$ready" -ne 1 ]; then
+            echo "PHP server log:"
+            cat /tmp/oknavezde-php-server.log
+            echo "Last API response:"
+            cat /tmp/oknavezde-prices-response.json || true
+            exit 1
+          fi
           php -r '$v=json_decode(file_get_contents("/tmp/oknavezde-prices.json"),true); if (!is_array($v) || !isset($v["single"],$v["double"])) { fwrite(STDERR,"Invalid prices API response\n"); exit(1); } echo "PASS live prices API response\n";'
 
           curl --silent --show-error --fail \
