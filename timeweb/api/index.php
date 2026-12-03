@@ -94,14 +94,46 @@ function enforceRateLimit(string $bucket, int $limit, int $windowSeconds): void 
   $cfg = require dirname(__DIR__) . '/private/config.php';
   $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
   $fingerprint = hash_hmac('sha256', $bucket . '|' . $ip, $cfg['admin_password_hash']);
-  $cutoff = time() - $windowSeconds;
   $pdo = db();
-  $q = $pdo->prepare('SELECT COUNT(*) FROM api_rate_limits WHERE fingerprint=? AND bucket=? AND created_at>=?');
-  $q->execute([$fingerprint, $bucket, $cutoff]);
-  if ((int)$q->fetchColumn() >= $limit) respond(['error'=>'rate_limited'],429);
-  $q = $pdo->prepare('INSERT INTO api_rate_limits(fingerprint,bucket,created_at) VALUES(?,?,?)');
-  $q->execute([$fingerprint, $bucket, time()]);
-  if (random_int(1,50) === 1) $pdo->prepare('DELETE FROM api_rate_limits WHERE created_at < ?')->execute([time()-86400]);
+
+  // Serialize checks for the same client and bucket. A plain SELECT followed by
+  // INSERT lets concurrent requests all pass the limit before any insert lands.
+  // MySQL/MariaDB advisory lock names are limited to 64 characters.
+  $lockName = 'okna_rl_' . substr(hash('sha256', $fingerprint . '|' . $bucket), 0, 48);
+  $lockStmt = $pdo->prepare('SELECT GET_LOCK(?, 3)');
+  $lockStmt->execute([$lockName]);
+  if ((int)$lockStmt->fetchColumn() !== 1) {
+    error_log('Rate limiter lock unavailable for bucket: ' . $bucket);
+    respond(['error'=>'rate_limit_unavailable'],503);
+  }
+
+  $allowed = false;
+  try {
+    $cutoff = time() - $windowSeconds;
+    $q = $pdo->prepare('SELECT COUNT(*) FROM api_rate_limits WHERE fingerprint=? AND bucket=? AND created_at>=?');
+    $q->execute([$fingerprint, $bucket, $cutoff]);
+    $count = (int)$q->fetchColumn();
+
+    if ($count < $limit) {
+      $insert = $pdo->prepare('INSERT INTO api_rate_limits(fingerprint,bucket,created_at) VALUES(?,?,?)');
+      $insert->execute([$fingerprint, $bucket, time()]);
+      $allowed = true;
+    }
+
+    // Only remove rows older than a full day; current endpoint windows are shorter.
+    if (random_int(1,50) === 1) {
+      $pdo->prepare('DELETE FROM api_rate_limits WHERE created_at < ?')->execute([time()-86400]);
+    }
+  } finally {
+    try {
+      $release = $pdo->prepare('SELECT RELEASE_LOCK(?)');
+      $release->execute([$lockName]);
+    } catch (Throwable $releaseError) {
+      error_log('Rate limiter lock release failed: ' . $releaseError->getMessage());
+    }
+  }
+
+  if (!$allowed) respond(['error'=>'rate_limited'],429);
 }
 function catalog(): array { return setting('catalog', ['single'=>[],'double'=>[],'blind'=>[],'balcony'=>[],'updatedAt'=>gmdate('c')]); }
 function markup(): array { return setting('markup', ['single'=>30,'double'=>30,'blind'=>30,'balcony'=>30]); }
