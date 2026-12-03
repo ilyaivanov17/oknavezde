@@ -14,8 +14,11 @@ function respond(array $data, int $status = 200): never {
   exit;
 }
 function body(): array {
+  $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+  if ($contentLength > 65536) respond(['error' => 'payload_too_large'], 413);
   $raw = file_get_contents('php://input');
-  $value = json_decode($raw ?: '', true);
+  if ($raw === false || strlen($raw) > 65536) respond(['error' => 'payload_too_large'], 413);
+  $value = json_decode($raw, true);
   if (!is_array($value)) respond(['error' => 'invalid_json'], 400);
   return $value;
 }
@@ -134,7 +137,8 @@ try {
     foreach (['width'=>[300,6000],'height'=>[300,3500],'doorWidth'=>[300,1500],'doorHeight'=>[1200,3000],'quantity'=>[1,20]] as $key=>$range) {
       $v=$s[$key]??null; if (!is_int($v) || $v<$range[0] || $v>$range[1]) respond(['error'=>'invalid_specification'],400);
     }
-    if (!in_array($s['hardware']??'',array_merge($hardware,['']),true) || !in_array($s['glassPriority']??'', ['no_preference','warmth','quiet'],true) || !is_array($s['addOns']??null)) respond(['error'=>'invalid_specification'],400);
+    if (!in_array($s['hardware']??'',array_merge($hardware,['']),true) || !in_array($s['glassPriority']??'', ['no_preference','warmth','quiet'],true) || !is_array($s['addOns']??null) || count($s['addOns'])>3) respond(['error'=>'invalid_specification'],400);
+    foreach ($s['addOns'] as $addOn) if (!is_string($addOn) || !in_array($addOn,['mosquito_net','sill','child_lock'],true)) respond(['error'=>'invalid_specification'],400);
     $c=catalog(); $m=markup(); $product=null; $base=0.0; $hardwareName='Без фурнитуры'; $unit='за конструкцию'; $area=null;
     if ($type==='single'||$type==='double') {
       foreach ($c[$type] as $row) if (($row['id']??'')===($s['productId']??'')) {$product=$row;break;}
