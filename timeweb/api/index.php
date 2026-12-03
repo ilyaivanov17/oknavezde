@@ -55,6 +55,22 @@ function requestIsSecure(): bool {
   $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
   return $https === 'on' || $https === '1' || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
 }
+function requireSameOrigin(): void {
+  $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+  $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+  $scheme = requestIsSecure() ? 'https' : 'http';
+  $expected = $host !== '' ? parse_url($scheme . '://' . $host) : false;
+  $actual = $origin !== '' ? parse_url($origin) : false;
+  if (!is_array($expected) || !is_array($actual) || !isset($actual['scheme'], $actual['host']) ||
+      strtolower((string)$actual['scheme']) !== $scheme ||
+      strcasecmp((string)$actual['host'], (string)($expected['host'] ?? '')) !== 0) {
+    respond(['error'=>'csrf_rejected'],403);
+  }
+  $defaultPort = $scheme === 'https' ? 443 : 80;
+  if (($actual['port'] ?? $defaultPort) !== ($expected['port'] ?? $defaultPort)) {
+    respond(['error'=>'csrf_rejected'],403);
+  }
+}
 function utcTimestampIso(mixed $value): ?string {
   $raw = trim((string)$value);
   if ($raw === '') return null;
@@ -173,6 +189,7 @@ try {
     respond(['ok'=>true,'retailTotal'=>round($retailTotal/100)*100,'leadId'=>$id,'consentVersion'=>$consentVersion,'notification'=>$sent?'sent':'saved_without_telegram']);
   }
   if ($path==='admin/login' && $method==='POST') {
+    requireSameOrigin();
     enforceRateLimit('admin_login', 8, 900);
     $b=body(); $cfg=require dirname(__DIR__).'/private/config.php';
     if (empty($cfg['admin_password_hash'])) respond(['error'=>'admin_not_configured'],503);
@@ -182,9 +199,13 @@ try {
     respond(['ok'=>true]);
   }
   if ($path==='admin/login' && $method==='DELETE') {
+    requireSameOrigin();
     setcookie('okna_admin_session','',['expires'=>1,'path'=>'/','secure'=>requestIsSecure(),'httponly'=>true,'samesite'=>'Strict']); respond(['ok'=>true]);
   }
-  if (str_starts_with($path,'admin/')) requireAdmin();
+  if (str_starts_with($path,'admin/')) {
+    requireAdmin();
+    if (in_array($method,['POST','PUT','PATCH','DELETE'],true)) requireSameOrigin();
+  }
   if ($path==='admin/settings' && $method==='GET') respond(['markup'=>markup(),'updatedAt'=>setting('markup_updated_at',gmdate('c'))]);
   if ($path==='admin/settings' && $method==='PATCH') {
     $b=body(); $m=$b['markup']??null;
