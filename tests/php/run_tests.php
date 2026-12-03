@@ -136,10 +136,16 @@ t_assert('rl hit 4 blocked', rl_hit('t1', 3, 60, $k) === false);
 t_assert('rl blocked flag', rl_blocked('t1', 3, 60, $k) === true);
 t_assert('rl other key unaffected', rl_hit('t1', 3, 60, $k . '-other') === true);
 
-// Скользящее окно: короткое окно истекает, счётчик обнуляется.
+// Фиксированное окно начинается с первой попытки и не продлевается новыми запросами.
 $k2 = 'test-key2-' . bin2hex(random_bytes(4));
-rl_hit('t2', 2, 1, $k2); rl_hit('t2', 2, 1, $k2);
-t_assert('rl window limit reached', rl_hit('t2', 2, 1, $k2) === false);
+$windowStart = time() - 10;
+file_put_contents(rl_counter_file('t2', $k2), $windowStart . '|1');
+t_assert('rl hit within existing window allowed', rl_hit('t2', 2, 60, $k2) === true);
+$windowParts = explode('|', (string)file_get_contents(rl_counter_file('t2', $k2)), 2);
+t_eq('rl window start is preserved', $windowStart, (int)($windowParts[0] ?? 0));
+t_eq('rl count increments within anchored window', 2, (int)($windowParts[1] ?? 0));
+t_assert('rl hit at limit blocked', rl_hit('t2', 2, 60, $k2) === false);
+t_assert('rl blocked before expiry', rl_blocked('t2', 2, 60, $k2) === true);
 sleep(2);
 t_assert('rl window expired resets', rl_hit('t2', 2, 1, $k2) === true);
 
