@@ -7,3 +7,8 @@ out
 !.env.example
 .data/
 .DS_Store
+
+# Runtime PHP configuration (also when installed in nested hosting folders)
+**/config.php
+**/config.php.*
+**/config.local.php
