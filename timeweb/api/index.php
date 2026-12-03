@@ -53,7 +53,8 @@ function tableHasColumns(PDO $pdo, string $table, array $columns): bool {
 }
 function requestIsSecure(): bool {
   $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
-  return $https === 'on' || $https === '1' || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
+  $scheme = strtolower((string)($_SERVER['REQUEST_SCHEME'] ?? ''));
+  return $https === 'on' || $https === '1' || $scheme === 'https' || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
 }
 function requireSameOrigin(): void {
   $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
