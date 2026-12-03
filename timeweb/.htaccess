@@ -14,3 +14,6 @@ RewriteRule ^$ index.html [L]
 <FilesMatch "^(catalog-seed\.json)$">
 Require all denied
 </FilesMatch>
+<FilesMatch "(?i)\.(sql|md)$">
+Require all denied
+</FilesMatch>
