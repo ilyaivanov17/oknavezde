@@ -23,6 +23,8 @@ export type LeadRecord = {
   name: string;
   phone: string;
   comment: string;
+  consentVersion: string | null;
+  consentAt: string | null;
   specification: QuoteSpecification;
   estimate: LeadEstimate;
 };
