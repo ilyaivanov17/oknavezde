@@ -4,7 +4,7 @@ $done = false; $error = ''; $alreadyInstalled = is_file(__DIR__.'/private/config
 if ($_SERVER['REQUEST_METHOD']==='POST' && !$alreadyInstalled) {
   $host=trim((string)($_POST['db_host']??'localhost')); $name=trim((string)($_POST['db_name']??'')); $user=trim((string)($_POST['db_user']??'')); $pass=(string)($_POST['db_password']??'');
   $admin=(string)($_POST['admin_password']??''); $bot=trim((string)($_POST['telegram_bot_token']??'')); $chat=trim((string)($_POST['telegram_chat_id']??''));
-  if ($name===''||$user===''||strlen($admin)<14) $error='Заполните реквизиты базы и задайте пароль администратора не короче 14 символов.';
+  if ($name===''||$user===''||strlen($admin)<20) $error='Заполните реквизиты базы и задайте пароль администратора не короче 20 символов.';
   else {
     try {
       $pdo=new PDO('mysql:host='.$host.';dbname='.$name.';charset=utf8mb4',$user,$pass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
@@ -45,6 +45,6 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && !$alreadyInstalled) {
 <label>Имя базы данных</label><input name="db_name" required>
 <label>Пользователь базы</label><input name="db_user" required>
 <label>Пароль базы</label><input type="password" name="db_password">
-<h3>Доступ администратора</h3><label>Новый пароль администратора (минимум 14 символов)</label><input type="password" name="admin_password" minlength="14" required>
+<h3>Доступ администратора</h3><label>Новый пароль администратора (минимум 20 символов)</label><input type="password" name="admin_password" minlength="20" required>
 <h3>Telegram (можно заполнить позже)</h3><label>Токен бота</label><input name="telegram_bot_token"><label>Chat ID</label><input name="telegram_chat_id">
 <button>Установить и импортировать прайс</button></form><?php endif; ?></div></html>
