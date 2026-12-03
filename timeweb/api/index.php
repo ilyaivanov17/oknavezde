@@ -8,7 +8,7 @@ header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 
-require_once __DIR__ . '/lib/rate-limit.php';
+require_once dirname(__DIR__) . '/lib/rate-limit.php';
 
 function respond(array $data, int $status = 200): never {
   http_response_code($status);
