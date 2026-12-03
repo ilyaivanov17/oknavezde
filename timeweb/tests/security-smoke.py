@@ -16,6 +16,8 @@ checks = {
     "API bounds JSON request payloads": "CONTENT_LENGTH" in api and "65536" in api and "payload_too_large" in api,
     "API validates and caps add-on options": "count($s['addOns'])>3" in api and "'mosquito_net','sill','child_lock'" in api,
     "admin login invokes a rate limit": "enforceRateLimit('admin_login'," in api,
+    "rate-limit check and insert are serialized": "GET_LOCK(?, 3)" in api and "RELEASE_LOCK(?)" in api and "rate_limit_unavailable" in api and "finally {" in api[api.index("function enforceRateLimit"):api.index("function catalog")],
+    "rate-limit request is inserted only below the limit": api.index("if ($count < $limit)") < api.index("$insert->execute") < api.index("SELECT RELEASE_LOCK(?)"),
     "admin login, logout and writes enforce same-origin": api.count("requireSameOrigin();") >= 3 and "function requireSameOrigin(): void" in api,
     "API does not require mbstring": "mb_strlen(" not in api and "function textLength(" in api,
     "lead API checks consent storage before insert": "tableHasColumns($pdo, 'leads', ['consent_version', 'consent_at'])" in api,
