@@ -9,16 +9,28 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && !$alreadyInstalled) {
     try {
       $pdo=new PDO('mysql:host='.$host.';dbname='.$name.';charset=utf8mb4',$user,$pass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
       $pdo->exec("CREATE TABLE IF NOT EXISTS app_settings (setting_key VARCHAR(80) PRIMARY KEY, setting_value LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-      $pdo->exec("CREATE TABLE IF NOT EXISTS leads (id VARCHAR(40) PRIMARY KEY, created_at VARCHAR(40) NOT NULL, status VARCHAR(20) NOT NULL, name VARCHAR(80) NOT NULL, phone VARCHAR(24) NOT NULL, comment TEXT NOT NULL, specification_json LONGTEXT NOT NULL, estimate_json LONGTEXT NOT NULL, INDEX idx_leads_created(created_at), INDEX idx_leads_status(status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+      $pdo->exec("CREATE TABLE IF NOT EXISTS leads (id VARCHAR(40) PRIMARY KEY, created_at VARCHAR(40) NOT NULL, status VARCHAR(20) NOT NULL, name VARCHAR(80) NOT NULL, phone VARCHAR(24) NOT NULL, comment TEXT NOT NULL, specification_json LONGTEXT NOT NULL, estimate_json LONGTEXT NOT NULL, consent_version VARCHAR(40) NULL, consent_at TIMESTAMP NULL DEFAULT NULL, INDEX idx_leads_created(created_at), INDEX idx_leads_status(status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
       $pdo->exec("CREATE TABLE IF NOT EXISTS api_rate_limits (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, fingerprint CHAR(64) NOT NULL, bucket VARCHAR(24) NOT NULL, created_at INT UNSIGNED NOT NULL, INDEX idx_rate_fingerprint(fingerprint,bucket,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
       $seed=json_decode(file_get_contents(__DIR__.'/catalog-seed.json'),true,512,JSON_THROW_ON_ERROR);
       $put=$pdo->prepare('INSERT INTO app_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
       $put->execute(['catalog',json_encode($seed,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]);
       $put->execute(['markup',json_encode(['single'=>30,'double'=>30,'blind'=>30,'balcony'=>30])]);
       $put->execute(['markup_updated_at',json_encode(gmdate('c'))]);
-      $private=__DIR__.'/private'; if(!is_dir($private)) mkdir($private,0750,true);
-      $config="<?php\nreturn ".var_export(['db_host'=>$host,'db_name'=>$name,'db_user'=>$user,'db_password'=>$pass,'admin_password_hash'=>password_hash($admin, PASSWORD_DEFAULT),'telegram_bot_token'=>$bot,'telegram_chat_id'=>$chat],true).";\n";
-      file_put_contents($private.'/config.php',$config,LOCK_EX); chmod($private.'/config.php',0600);
+      $private=__DIR__.'/private';
+      if (is_link($private) || (!is_dir($private) && !mkdir($private,0750,true) && !is_dir($private))) {
+        throw new RuntimeException('Unable to create private configuration directory.');
+      }
+      $config="<?php\nreturn ".var_export(['db_host'=>$host,'db_name'=>$name,'db_user'=>$user,'db_password'=>$pass,'admin_password_hash'=>password_hash($admin, PASSWORD_DEFAULT),'telegram_bot_token'=>$bot,'telegram_chat_id'=>$chat,'consent_version'=>'timeweb-shared-v1'],true).";\n";
+      $configPath=$private.'/config.php';
+      $handle=fopen($configPath,'x');
+      if ($handle===false) throw new RuntimeException('Configuration already exists or cannot be created.');
+      $written=fwrite($handle,$config);
+      $flushed=fflush($handle);
+      fclose($handle);
+      if ($written!==strlen($config) || !$flushed || !chmod($configPath,0600)) {
+        @unlink($configPath);
+        throw new RuntimeException('Unable to securely write private configuration.');
+      }
       $done=true;
     } catch(Throwable $e) { $error='Не удалось подключиться или создать таблицы. Проверьте данные MySQL. Подробность записана в журнал PHP.'; error_log('Okna installer: '.$e->getMessage()); }
   }
