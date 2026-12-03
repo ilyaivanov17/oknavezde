@@ -80,6 +80,8 @@ def main() -> int:
     search = (root / "modules/search/public.php").read_text(encoding="utf-8")
     header = (root / "includes/header.php").read_text(encoding="utf-8")
     bootstrap = (root / "includes/bootstrap.php").read_text(encoding="utf-8")
+    r5_sql = (root / "shop-schema-r5.sql").read_text(encoding="utf-8")
+    r5_install = (root / "R5-INSTALL.md").read_text(encoding="utf-8")
     blog = (root / "includes/blog.php").read_text(encoding="utf-8")
     blog_public = (root / "modules/blog/public.php").read_text(encoding="utf-8")
     feed = (root / "modules/blog/feed.php").read_text(encoding="utf-8")
@@ -167,6 +169,9 @@ def main() -> int:
 
     checks = {
         "checkout strict consent": "($_POST['consent']??'')!=='1'" in store,
+        "checkout missing consent storage returns 503": "consent_storage_unavailable" in store and "http_response_code(503)" in store and "table_has_columns" in store,
+        "R5 migration checks each consent column independently": r5_sql.count("COLUMN_NAME = 'consent_version'") == 2 and r5_sql.count("COLUMN_NAME = 'consent_at'") == 2,
+        "R5 runbook requires migration before new PHP code": "до загрузки" in r5_install.lower() and "не сохраняет" in r5_install.lower(),
         "checkout shared phone validation": "validate_phone(" in store and "function validate_phone(" in bootstrap,
         "checkout nonce": "okna_checkout_nonce" in store,
         "consent evidence persisted": "consent_version" in store and "consent_at" in store and "consent_version" in bootstrap,
