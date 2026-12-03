@@ -14,6 +14,8 @@ gitignore = (ROOT.parent / ".gitignore").read_text(encoding="utf-8")
 
 checks = {
     "lead endpoint invokes a rate limit": "enforceRateLimit('lead_submit'," in api,
+    "API bounds JSON request payloads": "CONTENT_LENGTH" in api and "65536" in api and "payload_too_large" in api,
+    "API validates and caps add-on options": "count($s['addOns'])>3" in api and "'mosquito_net','sill','child_lock'" in api,
     "admin login invokes a rate limit": "enforceRateLimit('admin_login'," in api,
     "API does not require mbstring": "mb_strlen(" not in api and "function textLength(" in api,
     "lead API checks consent storage before insert": "tableHasColumns($pdo, 'leads', ['consent_version', 'consent_at'])" in api,
