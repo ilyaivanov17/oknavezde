@@ -19,9 +19,30 @@ concurrency:
 
 jobs:
   build:
-    name: Build static site for Timeweb Shared
+    name: Build and integration-test Timeweb Shared
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: oknavezde_test
+          MYSQL_USER: test
+          MYSQL_PASSWORD: test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --password=root"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: oknavezde_test
+      DB_USER: test
+      DB_PASSWORD: test
     steps:
       - name: Checkout deployment branch
         uses: actions/checkout@v4
@@ -33,11 +54,72 @@ jobs:
           extensions: pdo_mysql
           coverage: none
 
-      - name: Lint PHP backend
+      - name: Lint PHP backend and run static checks
         run: |
           php -l timeweb/install.php
           php -l timeweb/api/index.php
+          php -l timeweb/lib/rate-limit.php
+          php -l timeweb/tests/mysql-integration.php
           python3 timeweb/tests/security-smoke.py
+
+      - name: Prepare legacy MySQL schema
+        run: php timeweb/tests/mysql-integration.php prepare
+
+      - name: Apply production migration twice
+        run: |
+          php timeweb/tests/mysql-integration.php migrate
+          php timeweb/tests/mysql-integration.php migrate
+
+      - name: Verify migration, consent retention and concurrent rate limiting
+        run: php timeweb/tests/mysql-integration.php verify
+
+      - name: Create temporary config and lead payload
+        run: |
+          php timeweb/tests/mysql-integration.php configure
+          php timeweb/tests/mysql-integration.php payload > /tmp/oknavezde-ci-lead.json
+
+      - name: Exercise API over HTTP against MySQL
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:8123 -t timeweb > /tmp/oknavezde-php-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail "http://127.0.0.1:8123/api/index.php?route=prices" > /tmp/oknavezde-prices.json; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          php -r '$v=json_decode(file_get_contents("/tmp/oknavezde-prices.json"),true); if (!is_array($v) || !isset($v["single"],$v["double"])) { fwrite(STDERR,"Invalid prices API response\n"); exit(1); } echo "PASS live prices API response\n";'
+
+          curl --silent --show-error --fail \
+            -H 'Content-Type: application/json' \
+            --data-binary @/tmp/oknavezde-ci-lead.json \
+            "http://127.0.0.1:8123/api/index.php?route=leads" > /tmp/oknavezde-lead-response.json
+          php -r '$v=json_decode(file_get_contents("/tmp/oknavezde-lead-response.json"),true); if (($v["ok"] ?? false) !== true || ($v["consentVersion"] ?? "") !== "ci-integration-v1") { fwrite(STDERR,"Lead API did not accept and version consent\n"); exit(1); } echo "PASS live lead API accepted consent\n";'
+          php timeweb/tests/mysql-integration.php verify-lead
+
+          for attempt in $(seq 1 8); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              -X POST -H 'Origin: http://127.0.0.1:8123' -H 'Content-Type: application/json' \
+              --data '{"password":"incorrect-ci-password"}' \
+              "http://127.0.0.1:8123/api/index.php?route=admin/login")
+            test "$status" = "401"
+          done
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            -X POST -H 'Origin: http://127.0.0.1:8123' -H 'Content-Type: application/json' \
+            --data '{"password":"incorrect-ci-password"}' \
+            "http://127.0.0.1:8123/api/index.php?route=admin/login")
+          test "$status" = "429"
+          echo "PASS live admin login endpoint enforces the rate limit"
+
+      - name: Remove integration-only private configuration
+        if: always()
+        run: rm -f timeweb/private/config.php
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
