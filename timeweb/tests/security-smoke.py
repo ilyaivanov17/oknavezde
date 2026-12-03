@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Static security checks for the Timeweb Shared PHP backend."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+api = (ROOT / "api" / "index.php").read_text(encoding="utf-8")
+installer = (ROOT / "install.php").read_text(encoding="utf-8")
+migration = (ROOT / "security-migration.sql").read_text(encoding="utf-8")
+htaccess = (ROOT / ".htaccess").read_text(encoding="utf-8")
+private_htaccess = (ROOT / "private" / ".htaccess").read_text(encoding="utf-8")
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+checks = {
+    "lead endpoint invokes a rate limit": "enforceRateLimit('lead_submit'," in api,
+    "admin login invokes a rate limit": "enforceRateLimit('admin_login'," in api,
+    "API does not require mbstring": "mb_strlen(" not in api and "function textLength(" in api,
+    "lead API checks consent storage before insert": "tableHasColumns($pdo, 'leads', ['consent_version', 'consent_at'])" in api,
+    "lead INSERT persists consent version and timestamp": "consent_version,consent_at" in api and "NOW()" in api,
+    "admin API returns consent evidence": "'consentVersion'=>" in api and "'consentAt'=>" in api,
+    "fresh installs create consent columns": "consent_version VARCHAR(40) NULL" in installer and "consent_at TIMESTAMP NULL" in installer,
+    "installer uses exclusive config creation": "fopen($configPath,'x')" in installer,
+    "installer stores a consent text version": "'consent_version'=>'timeweb-shared-v1'" in installer,
+    "migration creates rate-limit storage": "CREATE TABLE IF NOT EXISTS api_rate_limits" in migration,
+    "migration adds consent columns independently": migration.count("COLUMN_NAME = 'consent_version'") == 1 and migration.count("COLUMN_NAME = 'consent_at'") == 1,
+    "HTTP access to private path is denied": "RewriteRule ^private(?:/|$) - [F,L,NC]" in htaccess,
+    "private directory denies access": "Require all denied" in private_htaccess,
+    "existing deployments are told to import migration": "security-migration.sql" in readme,
+}
+failed = [name for name, passed in checks.items() if not passed]
+for name, passed in checks.items():
+    print(("PASS " if passed else "FAIL ") + name)
+if failed:
+    raise SystemExit(1)
+print(f"PASS {len(checks)} Timeweb security checks")
