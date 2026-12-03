@@ -6,7 +6,7 @@ header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header('Permissions-Policy: camera=(), microphone=(), geolocation=());
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 
 function respond(array $data, int $status = 200): never {
   http_response_code($status);
