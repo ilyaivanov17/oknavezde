@@ -20,7 +20,7 @@ SET @has_column := (
 SET @ddl := IF(
   @has_column = 0,
   'ALTER TABLE leads ADD COLUMN consent_version VARCHAR(40) NULL AFTER estimate_json',
-  'SELECT ''consent_version already exists'' AS info'
+  'DO 0'
 );
 PREPARE migration_stmt FROM @ddl;
 EXECUTE migration_stmt;
@@ -36,7 +36,7 @@ SET @has_column := (
 SET @ddl := IF(
   @has_column = 0,
   'ALTER TABLE leads ADD COLUMN consent_at TIMESTAMP NULL DEFAULT NULL AFTER consent_version',
-  'SELECT ''consent_at already exists'' AS info'
+  'DO 0'
 );
 PREPARE migration_stmt FROM @ddl;
 EXECUTE migration_stmt;
