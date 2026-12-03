@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - timeweb-shared-production
+      - security-fixes-timeweb-shared
+  pull_request:
+    branches:
+      - timeweb-shared-production
   workflow_dispatch:
 
 permissions:
@@ -22,6 +26,19 @@ jobs:
       - name: Checkout deployment branch
         uses: actions/checkout@v4
 
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: pdo_mysql
+          coverage: none
+
+      - name: Lint PHP backend
+        run: |
+          php -l timeweb/install.php
+          php -l timeweb/api/index.php
+          python3 timeweb/tests/security-smoke.py
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -29,6 +46,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Lint frontend
+        run: npm run lint
 
       - name: Build static export with Webpack
         run: npm run build:shared -- --webpack
