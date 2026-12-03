@@ -195,6 +195,7 @@ export default function AdminLeadsPanel() {
                   <p>Цена прайса: {formatRubles(lead.estimate.baseRate, 2)} {lead.estimate.unitName}</p>
                   {lead.estimate.areaSqm !== null && <p>Площадь одной конструкции: {lead.estimate.areaSqm.toFixed(2)} м²</p>}
                   <p>Комментарий: {lead.comment || "Не указан"}</p>
+                  <p>Согласие: {lead.consentVersion || "Версия не записана"} · {lead.consentAt ? formatDate(lead.consentAt) : "Время не записано"}</p>
                   <a href={"tel:" + lead.phone.replace(/[^\d+]/g, "")}>Позвонить клиенту ↗</a>
                 </div>
               </details>
