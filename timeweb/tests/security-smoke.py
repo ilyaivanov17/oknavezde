@@ -17,7 +17,7 @@ checks = {
     "API bounds JSON request payloads": "CONTENT_LENGTH" in api and "65536" in api and "payload_too_large" in api,
     "API validates and caps add-on options": "count($s['addOns'])>3" in api and "'mosquito_net','sill','child_lock'" in api,
     "admin login invokes a rate limit": "enforceRateLimit('admin_login'," in api,
-    "API loads the shared, integration-tested rate limiter": "require_once __DIR__ . '/lib/rate-limit.php';" in api and "rateLimitAllowed(" in api,
+    "API loads the shared, integration-tested rate limiter": "require_once dirname(__DIR__) . '/lib/rate-limit.php';" in api and (ROOT / "lib" / "rate-limit.php").is_file() and "rateLimitAllowed(" in api,
     "rate limiter serializes same-client checks with a bounded advisory lock": "GET_LOCK(?, ?)" in rate_limit and "rateLimitLockName(" in rate_limit,
     "rate limiter checks and inserts while holding the lock": rate_limit.index("SELECT COUNT(*)") < rate_limit.index("INSERT INTO api_rate_limits") < rate_limit.index("SELECT RELEASE_LOCK(?)"),
     "rate limiter always attempts lock release": "finally {" in rate_limit and "RELEASE_LOCK(?)" in rate_limit,
