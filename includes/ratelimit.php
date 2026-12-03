@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * ОкнаВезде — файловый Rate Limiter для обычного виртуального хостинга (Timeweb).
  *
- * Реализация скользящего окна на файлах с атомарной блокировкой flock().
+ * Реализация фиксированного окна от первой попытки на файлах с атомарной блокировкой flock().
  * Не требует memcached/redis/APCu и дополнительных PHP-расширений.
  *
  * Важно:
@@ -107,12 +107,13 @@ function rl_hit(string $bucket, int $limit, int $windowSeconds, ?string $key = n
                 $ts = (int)($parts[0] ?? 0);
                 $count = max(0, (int)($parts[1] ?? 0));
             }
-            if ($now - $ts > $windowSeconds) { $ts = $now; $count = 0; }
+            // Anchor the window to the first hit; later hits must not extend it.
+            if ($ts <= 0 || $now < $ts || ($now - $ts) >= $windowSeconds) { $ts = $now; $count = 0; }
             $count++;
             $ok = $count <= $limit;
             @ftruncate($fp, 0);
             @rewind($fp);
-            @fwrite($fp, $now . '|' . $count);
+            @fwrite($fp, $ts . '|' . $count);
             @fflush($fp);
             @flock($fp, LOCK_UN);
         } else {
