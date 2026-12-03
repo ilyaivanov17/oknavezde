@@ -76,11 +76,11 @@ if ($path === '/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $lines=store_cart_lines($pdo); if(!$lines) throw new InvalidArgumentException('Корзина пуста. Сначала добавьте товары.');
                 $total=0.0; $itemsCount=0; foreach($lines as $line){$total+=(float)$line['estimate']['retailTotal'];$itemsCount+=(int)$line['spec']['quantity'];}
                 $orderNumber='OV-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
-                $pdo->beginTransaction();
-                // Refuse the order if its consent evidence cannot be persisted.
+                // Fail closed before opening a transaction if consent evidence cannot be persisted.
                 if (!table_has_columns($pdo, 'shop_orders', ['consent_version', 'consent_at'])) {
-                    throw new RuntimeException('Не установлена обязательная миграция фиксации согласия для заказов.');
+                    throw new RuntimeException('consent_storage_unavailable');
                 }
+                $pdo->beginTransaction();
                 $st=$pdo->prepare("INSERT INTO shop_orders (order_number,customer_name,phone,email,city,address,customer_comment,status,total_amount,items_count,consent_version,consent_at) VALUES (?,?,?,?,?,?,?,'new',?,?,?,NOW())");
                 $st->execute([$orderNumber,$name,$phone,$email!==''?$email:null,$city,$address!==''?$address:null,$orderComment,$total,$itemsCount,consent_version()]);
                 $orderId=(int)$pdo->lastInsertId();
@@ -95,7 +95,7 @@ if ($path === '/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 catch (Throwable $notifyError) { error_log('Order '.$orderNumber.' saved, Telegram notification failed: '.$notifyError->getMessage()); }
                 header('Location: /order/complete'); exit;
             } catch(InvalidArgumentException $e){if($pdo->inTransaction())$pdo->rollBack();$storeError=$e->getMessage();}
-            catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();error_log('Checkout failed: '.$e->getMessage());$storeError='Не удалось сохранить заказ. Возможно, ещё не установлена SQL-миграция магазина.';}
+            catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();error_log('Checkout failed: '.$e->getMessage());if($e->getMessage()==='consent_storage_unavailable'){http_response_code(503);$storeError='Оформление временно недоступно. Установите миграцию фиксации согласия и повторите попытку.';}else{$storeError='Не удалось сохранить заказ. Возможно, ещё не установлена SQL-миграция магазина.';}}
         }
     }
 }
