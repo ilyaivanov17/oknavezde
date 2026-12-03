@@ -10,6 +10,7 @@ migration = (ROOT / "security-migration.sql").read_text(encoding="utf-8")
 htaccess = (ROOT / ".htaccess").read_text(encoding="utf-8")
 private_htaccess = (ROOT / "private" / ".htaccess").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
+gitignore = (ROOT.parent / ".gitignore").read_text(encoding="utf-8")
 
 checks = {
     "lead endpoint invokes a rate limit": "enforceRateLimit('lead_submit'," in api,
@@ -26,6 +27,8 @@ checks = {
     "HTTP access to private path is denied": "RewriteRule ^private(?:/|$) - [F,L,NC]" in htaccess,
     "private directory denies access": "Require all denied" in private_htaccess,
     "existing deployments are told to import migration": "security-migration.sql" in readme,
+    "runtime config paths are ignored by git": "**/config.php" in gitignore and "**/config.php.*" in gitignore and "**/config.local.php" in gitignore,
+    "permissions policy header is syntactically complete": "header('Permissions-Policy: camera=(), microphone=(), geolocation=()');" in api,
 }
 failed = [name for name, passed in checks.items() if not passed]
 for name, passed in checks.items():
