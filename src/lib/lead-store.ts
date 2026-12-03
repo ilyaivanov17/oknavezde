@@ -24,7 +24,16 @@ async function readRawLeads(): Promise<LeadRecord[]> {
   try {
     const contents = await readFile(leadsPath, "utf8");
     const parsed: unknown = JSON.parse(contents);
-    return Array.isArray(parsed) ? parsed as LeadRecord[] : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((value) => {
+      if (!value || typeof value !== "object") return null;
+      const lead = value as Partial<LeadRecord>;
+      return {
+        ...lead,
+        consentVersion: lead.consentVersion ?? null,
+        consentAt: lead.consentAt ?? null,
+      } as LeadRecord;
+    }).filter((lead): lead is LeadRecord => lead !== null);
   } catch {
     return [];
   }
@@ -52,6 +61,8 @@ export async function appendLead(input: {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
     status: "new",
+    consentVersion: null,
+    consentAt: null,
     ...input,
   };
 
