@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Static security checks for the Timeweb Shared PHP backend."""
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 api = (ROOT / "api" / "index.php").read_text(encoding="utf-8")
@@ -28,19 +27,7 @@ checks = {
     "migration creates rate-limit storage": "CREATE TABLE IF NOT EXISTS api_rate_limits" in migration,
     "migration adds consent columns independently": migration.count("COLUMN_NAME = 'consent_version'") == 1 and migration.count("COLUMN_NAME = 'consent_at'") == 1,
     "HTTP access to private path is denied": "RewriteRule ^private(?:/|$) - [F,L,NC]" in htaccess,
-    "SQL migrations and deployment docs are not public": '(?i)\\.(sql|md)
-    "private directory denies access": "Require all denied" in private_htaccess,
-    "existing deployments are told to import migration": "security-migration.sql" in readme,
-    "runtime config paths are ignored by git": "**/config.php" in gitignore and "**/config.php.*" in gitignore and "**/config.local.php" in gitignore,
-    "permissions policy header is syntactically complete": "header('Permissions-Policy: camera=(), microphone=(), geolocation=()');" in api,
-}
-failed = [name for name, passed in checks.items() if not passed]
-for name, passed in checks.items():
-    print(("PASS " if passed else "FAIL ") + name)
-if failed:
-    raise SystemExit(1)
-print(f"PASS {len(checks)} Timeweb security checks")
- in htaccess,
+    "SQL migrations and deployment docs are not public": r'FilesMatch "(?i)\.(sql|md)$"' in htaccess,
     "private directory denies access": "Require all denied" in private_htaccess,
     "existing deployments are told to import migration": "security-migration.sql" in readme,
     "runtime config paths are ignored by git": "**/config.php" in gitignore and "**/config.php.*" in gitignore and "**/config.local.php" in gitignore,
