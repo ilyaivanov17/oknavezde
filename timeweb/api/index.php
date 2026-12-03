@@ -28,8 +28,9 @@ function db(): PDO {
   $pdo = new PDO(
     'mysql:host=' . $cfg['db_host'] . ';dbname=' . $cfg['db_name'] . ';charset=utf8mb4',
     $cfg['db_user'], $cfg['db_password'],
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]
   );
+  $pdo->exec("SET time_zone = '+00:00'");
   return $pdo;
 }
 function textLength(string $value): int {
@@ -50,6 +51,12 @@ function tableHasColumns(PDO $pdo, string $table, array $columns): bool {
 function requestIsSecure(): bool {
   $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
   return $https === 'on' || $https === '1' || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
+}
+function utcTimestampIso(mixed $value): ?string {
+  $raw = trim((string)$value);
+  if ($raw === '') return null;
+  $timestamp = strtotime($raw . ' UTC');
+  return $timestamp === false ? null : gmdate('c', $timestamp);
 }
 function setting(string $key, mixed $default): mixed {
   $q = db()->prepare('SELECT setting_value FROM app_settings WHERE setting_key=?');
@@ -199,7 +206,7 @@ try {
   }
   if ($path==='admin/leads' && $method==='GET') {
     $rows=db()->query('SELECT * FROM leads ORDER BY created_at DESC LIMIT 1000')->fetchAll();
-    $out=[]; foreach($rows as $r) $out[]=['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'consentVersion'=>$r['consent_version']??null,'consentAt'=>$r['consent_at']??null,'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)];
+    $out=[]; foreach($rows as $r) $out[]=['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'consentVersion'=>$r['consent_version']??null,'consentAt'=>utcTimestampIso($r['consent_at']??null),'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)];
     respond($out);
   }
   if ($path==='admin/leads' && $method==='PATCH') {
@@ -207,7 +214,7 @@ try {
     $q=db()->prepare('UPDATE leads SET status=? WHERE id=?'); $q->execute([$b['status'],$b['id']]);
     if (!$q->rowCount()) { $check=db()->prepare('SELECT id FROM leads WHERE id=?');$check->execute([$b['id']]);if(!$check->fetch())respond(['error'=>'not_found'],404);}
     $q=db()->prepare('SELECT * FROM leads WHERE id=?');$q->execute([$b['id']]);$r=$q->fetch();
-    respond(['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'consentVersion'=>$r['consent_version']??null,'consentAt'=>$r['consent_at']??null,'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)]);
+    respond(['id'=>$r['id'],'createdAt'=>$r['created_at'],'status'=>$r['status'],'name'=>$r['name'],'phone'=>$r['phone'],'comment'=>$r['comment'],'consentVersion'=>$r['consent_version']??null,'consentAt'=>utcTimestampIso($r['consent_at']??null),'specification'=>json_decode($r['specification_json'],true),'estimate'=>json_decode($r['estimate_json'],true)]);
   }
   respond(['error'=>'not_found'],404);
 } catch (Throwable $e) {
