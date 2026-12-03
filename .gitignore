@@ -7,3 +7,8 @@ out
 !.env.example
 .data/
 .DS_Store
+
+# Local secrets and deployment-only configuration (root and nested hosting paths)
+**/config.php
+**/config.php.*
+**/config.local.php

@@ -1,0 +1,47 @@
+# Apache 2.4 hardening and front-controller routing for the PHP site.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Canonicalize only the known www alias. HTTPS termination is managed by the host;
+# do not force HTTPS here until the certificate/proxy configuration is verified.
+RewriteCond %{HTTP_HOST} ^www\.edarabota\.ru$ [NC]
+RewriteRule ^ https://edarabota.ru%{REQUEST_URI} [R=301,L,NE]
+
+# Deny direct HTTP access to PHP internals and deployment-only source material.
+RewriteRule ^(?:includes|modules)(?:/|$) - [F,END,NC]
+RewriteRule ^(?:tools|tests)(?:/|$) - [F,END,NC]
+RewriteRule ^config\.php\. - [F,END,NC]
+RewriteRule ^config\.php$ - [F,END,NC]
+RewriteRule ^config\.example\.php$ - [F,END,NC]
+RewriteRule ^(?:BASE-DEPENDENCIES\.md|README-DOCS-LINK\.txt)$ - [F,END,NC]
+RewriteRule ^(?!robots\.txt$).*\.(?:md|sql|log|bak|backup|old|orig|ini|ya?ml|lock)$ - [F,END,NC]
+RewriteRule ^(?!robots\.txt$).*\.(?:txt)$ - [F,END,NC]
+RewriteRule (^|/)\.ht(?:access|passwd)$ - [F,END,NC]
+RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,END]
+
+# Explicit legacy detail route; all other non-file routes use index.php.
+RewriteRule ^admin/leads(?:/\d+)?/?$ index.php [END,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [END]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [END,QSA]
+</IfModule>
+
+<IfModule mod_setenvif.c>
+SetEnvIf Request_URI "^/(admin|cart|checkout|order)(/|$)" OKNA_ADMIN_PRIVATE
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Robots-Tag "noindex, nofollow" env=OKNA_ADMIN_PRIVATE
+Header always set Cache-Control "no-store, private" env=OKNA_ADMIN_PRIVATE
+</IfModule>
+
+# Defense in depth if rewrite rules are unavailable or overridden.
+<FilesMatch "(?i)^(?:config\.php(?:\..*)?|config\.example\.php|\.env(?:\..*)?|.*\.(?:sql|md|log|bak|backup|old|orig|ini|ya?ml|lock))$">
+  Require all denied
+</FilesMatch>

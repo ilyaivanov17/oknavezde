@@ -25,7 +25,9 @@ function store_categories(): array {
 
 /** Returns a sourced profile cross-section image when editorial image_url is not set. */
 function store_profile_image(string $name): string {
-    $n = mb_strtolower($name, 'UTF-8');
+    // Lookup keys below are ASCII model names, so ASCII case-folding is enough
+    // and avoids making mbstring a hard runtime dependency on shared hosting.
+    $n = strtolower($name);
     $images = [
         'proplex basis' => 'https://okna-pro.com/image/proplex_basis58.jpg',
         'proplex hit' => 'https://www.proplex.ru/upload/webp/upload/medialibrary/a70/propleks-premium-1_070.webp',
@@ -39,7 +41,7 @@ function store_profile_image(string $name): string {
         'kommerling 76' => 'https://www.fenetre24.com/fileadmin/images/fr/fenetre/Koemmerling/koemmerling-76-md-profile.jpg',
     ];
     foreach ($images as $needle => $url) {
-        if (mb_strpos($n, $needle, 0, 'UTF-8') !== false) return $url;
+        if (strpos($n, $needle) !== false) return $url;
     }
     return '';
 }

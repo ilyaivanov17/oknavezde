@@ -40,6 +40,7 @@ def main() -> int:
     php_files = sorted(
         p for p in root.rglob("*.php")
         if "_audit" not in p.parts and "_build" not in p.parts
+        and "node_modules" not in p.parts and ".git" not in p.parts and ".next" not in p.parts
     )
     if not php_files:
         fail("PHP-файлы не найдены")
@@ -79,6 +80,8 @@ def main() -> int:
     search = (root / "modules/search/public.php").read_text(encoding="utf-8")
     header = (root / "includes/header.php").read_text(encoding="utf-8")
     bootstrap = (root / "includes/bootstrap.php").read_text(encoding="utf-8")
+    r5_sql = (root / "shop-schema-r5.sql").read_text(encoding="utf-8")
+    r5_install = (root / "R5-INSTALL.md").read_text(encoding="utf-8")
     blog = (root / "includes/blog.php").read_text(encoding="utf-8")
     blog_public = (root / "modules/blog/public.php").read_text(encoding="utf-8")
     feed = (root / "modules/blog/feed.php").read_text(encoding="utf-8")
@@ -98,6 +101,25 @@ def main() -> int:
     if (root / "config.php").exists():
         fail("stage10 archive must not contain live config.php")
     print("PASS stage10 production guardrails and deployment runbook")
+
+    gitignore = (root / ".gitignore").read_text(encoding="utf-8")
+    uploads_htaccess_path = root / "uploads" / "blog" / ".htaccess"
+    deployment_config_files = [
+        p for p in root.rglob("config.php")
+        if not any(part in {"node_modules", ".git", ".next", "out"} for part in p.parts)
+    ]
+    if deployment_config_files or any((root / name).exists() for name in ("config.php.backup", "config.php.before_db_fix")):
+        fail("repository snapshot must not contain deployment configuration or backups")
+    if "**/config.php" not in gitignore or "**/config.php.*" not in gitignore or "**/config.local.php" not in gitignore:
+        fail("root and nested deployment configuration must be ignored by git")
+    if "function csv_safe_cell" not in bootstrap or "csv_safe_cell" not in (root / "tests/php/run_tests.php").read_text(encoding="utf-8"):
+        fail("CSV formula injection guard and regression tests")
+    if not uploads_htaccess_path.is_file():
+        fail("blog uploads directory protection")
+    uploads_htaccess = uploads_htaccess_path.read_text(encoding="utf-8")
+    if "Require all denied" not in uploads_htaccess or "php" not in uploads_htaccess.lower():
+        fail("blog uploads must deny executable PHP files")
+    print("PASS security fixes: secrets excluded, CSV cells neutralized, uploads protected")
 
     mobile_header = (root / "includes/header.php").read_text(encoding="utf-8")
     if "event.key === 'Escape'" not in mobile_js or "aria-expanded" not in mobile_js or "skip-link" not in mobile_header:
@@ -151,6 +173,9 @@ def main() -> int:
 
     checks = {
         "checkout strict consent": "($_POST['consent']??'')!=='1'" in store,
+        "checkout missing consent storage returns 503": "consent_storage_unavailable" in store and "http_response_code(503)" in store and "table_has_columns" in store,
+        "R5 migration checks each consent column independently": r5_sql.count("COLUMN_NAME = 'consent_version'") == 2 and r5_sql.count("COLUMN_NAME = 'consent_at'") == 2,
+        "R5 runbook requires migration before new PHP code": "до загрузки" in r5_install.lower() and "не сохраняет" in r5_install.lower(),
         "checkout shared phone validation": "validate_phone(" in store and "function validate_phone(" in bootstrap,
         "checkout nonce": "okna_checkout_nonce" in store,
         "consent evidence persisted": "consent_version" in store and "consent_at" in store and "consent_version" in bootstrap,

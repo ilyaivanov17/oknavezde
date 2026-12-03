@@ -76,6 +76,22 @@ function json_response(array $data, int $status = 200): never {
   http_response_code($status); header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store'); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
+/**
+ * Treat spreadsheet-formula prefixes as literal text in exported CSV cells.
+ * Leading Unicode separators, BOMs, whitespace and control characters are
+ * stripped only for detection; the original value is preserved after prefixing
+ * an apostrophe so spreadsheet applications do not evaluate the cell.
+ */
+function csv_safe_cell(mixed $value): string {
+  $cell = (string)($value ?? '');
+  if ($cell === '') return '';
+  $probe = preg_replace('/^[\p{Z}\p{C}\s]+/u', '', $cell);
+  if ($probe === null) return "'" . $cell;
+  if (preg_match('/^[=+\-@]/u', $probe) === 1 || preg_match('/^[\x00-\x20\x7f]/', $cell) === 1) {
+    return "'" . $cell;
+  }
+  return $cell;
+}
 /** Выгрузка CSV (разделитель «;», BOM для корректного открытия в Excel). */
 function csv_response(string $filename, array $header, array $rows): never {
   header('Content-Type: text/csv; charset=utf-8');
@@ -83,8 +99,8 @@ function csv_response(string $filename, array $header, array $rows): never {
   header('Cache-Control: no-store');
   $out = fopen('php://output', 'w');
   fwrite($out, "\xEF\xBB\xBF");
-  fputcsv($out, $header, ';');
-  foreach ($rows as $row) fputcsv($out, array_values($row), ';');
+  fputcsv($out, array_map('csv_safe_cell', $header), ';');
+  foreach ($rows as $row) fputcsv($out, array_map('csv_safe_cell', array_values($row)), ';');
   fclose($out);
   exit;
 }
@@ -114,8 +130,8 @@ function validate_phone(string $raw): ?array {
 
 /**
  * Проверить наличие всех перечисленных колонок в таблице текущей БД.
- * Используется, чтобы код заказов/заявок мог работать и до, и после
- * применения аддитивной миграции R5 (фиксация согласия).
+ * Защищает от сохранения заявки/заказа, если обязательная миграция R5
+ * (версия текста согласия и время согласия) ещё не установлена.
  */
 function table_has_columns(PDO $pdo, string $table, array $columns): bool {
     static $cache = [];
