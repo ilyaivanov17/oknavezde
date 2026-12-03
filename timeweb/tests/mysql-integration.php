@@ -69,7 +69,15 @@ function integrationApplyMigration(PDO $pdo): void {
   $sql = preg_replace('/^\s*--.*$/m', '', $sql) ?? $sql;
   $statements = array_filter(array_map('trim', explode(';', $sql)));
   foreach ($statements as $statement) {
-    $pdo->exec($statement);
+    // The operator-facing migration intentionally ends with a verification SELECT.
+    // Drain result sets explicitly before issuing the next statement on this PDO connection.
+    if (preg_match('/^SELECT\\b/i', $statement)) {
+      $result = $pdo->query($statement);
+      $result->fetchAll(PDO::FETCH_ASSOC);
+      $result->closeCursor();
+    } else {
+      $pdo->exec($statement);
+    }
   }
   echo "PASS applied security migration" . PHP_EOL;
 }
