@@ -43,6 +43,15 @@ $features=stage_b_parse_lines((string)($product['features']??''),50,500);
 $advantages=stage_b_parse_lines((string)($product['advantages']??''),50,500);
 $sources=stage_b_json_array($product['sources_json']??'[]');
 $faq=stage_b_json_array($product['faq_json']??'[]');
+$productFaqEntities=[];
+foreach($faq as $faqItem){
+    if(!is_array($faqItem))continue;
+    $question=trim((string)($faqItem['title']??$faqItem['question']??''));
+    $answer=trim((string)($faqItem['value']??$faqItem['answer']??''));
+    if($question!==''&&$answer!==''){
+        $productFaqEntities[]=['@type'=>'Question','name'=>$question,'acceptedAnswer'=>['@type'=>'Answer','text'=>$answer]];
+    }
+}
 $documents=stage_b_json_array($product['documents_json']??'[]');
 $relatedIds=stage_b_json_array($product['related_product_ids_json']??'[]');
 $relatedProducts=[];
@@ -71,6 +80,7 @@ require dirname(__DIR__, 2) . '/includes/header.php';
     <?php if($features||$advantages): ?><div class="store-config-details"><?php if($features): ?><div><h2>Характеристики</h2><ul><?php foreach($features as $feature): ?><li><?=h($feature)?></li><?php endforeach; ?></ul></div><?php endif; ?><?php if($advantages): ?><div><h2>Преимущества</h2><ul><?php foreach($advantages as $advantage): ?><li><?=h($advantage)?></li><?php endforeach; ?></ul></div><?php endif; ?></div><?php endif; ?>
     <?php foreach(['applications'=>'Применение','limitations'=>'Ограничения','package_contents'=>'Комплектация'] as $field=>$heading): if(trim((string)($product[$field]??''))!==''): ?><section class="store-product-extra"><h2><?=h($heading)?></h2><p><?=nl2br(h($product[$field]))?></p></section><?php endif; endforeach; ?>
     <?php if($faq): ?><section class="store-product-faq"><h2>Вопросы и ответы</h2><?php foreach($faq as $item): if(!is_array($item))continue;$q=trim((string)($item['title']??$item['question']??''));$a=trim((string)($item['value']??$item['answer']??''));if($q===''||$a==='')continue; ?><details><summary><?=h($q)?></summary><p><?=nl2br(h($a))?></p></details><?php endforeach; ?></section><?php endif; ?>
+    <?php if($productFaqEntities): ?><script type="application/ld+json"><?=json_encode(['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>$productFaqEntities],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script><?php endif; ?>
     <?php if($sources): ?><section class="store-product-sources"><h2>Источники</h2><ul><?php foreach($sources as $item): if(!is_array($item)||!stage_b_http_url((string)($item['url']??'')))continue; ?><li><a href="<?=h($item['url'])?>" target="_blank" rel="noopener nofollow"><?=h($item['title']??$item['url'])?></a></li><?php endforeach; ?></ul></section><?php endif; ?>
     <?php if($documents): ?><section class="store-product-documents"><h2>Документы</h2><ul><?php foreach($documents as $item): if(!is_array($item)||!stage_b_http_url((string)($item['url']??'')))continue; ?><li><a href="<?=h($item['url'])?>" target="_blank" rel="noopener"><?=h($item['title']??'Документ')?></a></li><?php endforeach; ?></ul></section><?php endif; ?>
     <?php if(!empty($product['author_name'])||!empty($product['reviewer_name'])||!empty($product['fact_checked_at'])): ?><p class="store-product-review-meta"><?php if(!empty($product['author_name'])): ?>Автор: <?=h($product['author_name'])?> · <?php endif; ?><?php if(!empty($product['reviewer_name'])): ?>Проверил: <?=h($product['reviewer_name'])?><?=!empty($product['reviewer_role'])?' — '.h($product['reviewer_role']):''?> · <?php endif; ?><?php if(!empty($product['fact_checked_at'])): ?>Проверено: <?=h(date('d.m.Y',strtotime((string)$product['fact_checked_at'])))?><?php endif; ?></p><?php endif; ?>
