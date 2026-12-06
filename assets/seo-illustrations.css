@@ -1,0 +1,31 @@
+.seo-illustration {
+  margin: 0 0 clamp(28px, 4vw, 48px);
+  padding: clamp(12px, 2vw, 20px);
+  overflow: hidden;
+  border: 1px solid rgba(133, 119, 97, .22);
+  border-radius: 22px;
+  background: #f3eee4;
+}
+.seo-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.seo-illustration figcaption {
+  margin: 12px 4px 0;
+  color: #71695d;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .seo-illustration {
+    margin-bottom: 26px;
+    padding: 8px;
+    border-radius: 15px;
+  }
+  .seo-illustration img { border-radius: 9px; }
+  .seo-illustration figcaption { margin: 9px 3px 2px; font-size: .76rem; }
+}
