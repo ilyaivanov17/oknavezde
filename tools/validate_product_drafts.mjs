@@ -56,9 +56,15 @@ for (const record of records) {
   if (!Array.isArray(details?.sources_json) || details.sources_json.length < 3) {
     throw new Error('Source references missing for ' + id);
   }
+  if (record.identification?.checked_at !== packageData.generated_at) {
+    throw new Error('System identification verification date missing: ' + id);
+  }
   for (const item of details.sources_json) {
     if (typeof item.url !== 'string' || !item.url.startsWith('https://')) {
       throw new Error('Invalid or missing HTTPS source for ' + id);
+    }
+    if (item.checked_at !== packageData.generated_at) {
+      throw new Error('Source verification date missing for ' + id + ': ' + item.url);
     }
   }
   if (details?.seo_title?.length > 250 || details?.seo_description?.length > 320) {
