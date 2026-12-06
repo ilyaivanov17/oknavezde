@@ -265,8 +265,8 @@ if (!$isKnownRoute): ?>
   <?php if (!$profileCompareRows): ?>
     <p class="content-note">Сейчас в каталоге нет позиций для сравнения.</p>
   <?php else: ?>
-  <div class="profile-compare-table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-    <table class="profile-compare-table" style="width:100%;min-width:720px;border-collapse:collapse">
+  <div class="catalog-compare-table-wrap">
+    <table class="catalog-compare-table" style="width:100%;min-width:720px">
       <thead><tr><th scope="col">Производитель / система</th><th scope="col">Модель из прайса</th><th scope="col">Тип конструкции</th><th scope="col">Класс в каталоге</th><th scope="col">Действие</th></tr></thead>
       <tbody>
       <?php foreach ($profileCompareRows as $compareRow):
