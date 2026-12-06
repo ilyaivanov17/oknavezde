@@ -300,7 +300,59 @@ if (!$isKnownRoute): ?>
 </div>
 <?php elseif ($path==='/profiles'): ?><div class="profile-list"><?php if (!$availableProfiles): ?><p class="content-note">В текущем каталоге пока нет подтверждённых позиций профильных систем.</p><?php endif; ?><?php foreach($availableProfiles as $slug=>$name): ?><a href="/profiles/<?=h($slug)?>"><?=h($name)?><span>Модели в каталоге ↗</span></a><?php endforeach; ?></div><p><a class="text-link" href="/profiles/compare">Как сравнивать профильные системы →</a></p>
 <?php elseif ($profileDetailSlug !== null): ?>
-<div class="seo-copy"><h2>Позиции <?=h($profileDetailName)?> в каталоге</h2><?php if ($profileLookupFailed): ?><p class="content-note">Не удалось загрузить позиции действующего каталога. Проверьте подключение к базе данных.</p><?php elseif (!$profileProducts): ?><p class="content-note">В действующем прайсе пока не найдены позиции с названием <?=h($profileDetailName)?>. Страница останется закрытой от индексации, пока каталог не будет подтверждён.</p><?php else: ?><p>Ниже приведены только позиции, которые найдены в текущем прайсе. Название и класс перенесены из каталога; дополнительные технические параметры не выводятся без подтверждающей документации производителя.</p><div class="product-grid compact-grid"><?php foreach($profileProducts as $profileProduct): ?><article class="product-card"><span><?=h(store_construction_label((string)$profileProduct['category']))?> · <?=h($profileProduct['grade'])?></span><h3><?=h($profileProduct['name'])?></h3><p>Позиция действующего каталога. Техническую комплектацию уточните перед заказом.</p><a href="/shop/configure?id=<?=rawurlencode((string)$profileProduct['id'])?>">Настроить эту позицию →</a></article><?php endforeach; ?></div><?php endif; ?><p><a class="text-link" href="/shop">Посмотреть все позиции каталога →</a></p></div>
+<div class="seo-copy">
+  <h2>Что важно знать о системе <?=h($profileDetailName)?></h2>
+  <?php if ($profileDetailSlug==='rehau'): ?>
+    <p>В каталоге встречаются отдельные обозначения REHAU: BLITZ, GRAZIO, INTELIO, DELIGHT и запись Termo. Это разные линейки и варианты, поэтому характеристики одной серии нельзя переносить на другую. Для DELIGHT дополнительно требуется сверить обозначение левой/правой створки из прайса с точной спецификацией изделия.</p>
+    <p><a href="https://www.rehau.com/kz-kk/rehau-tech" target="_blank" rel="noopener noreferrer">Техническая информация и документы REHAU ↗</a></p>
+  <?php elseif ($profileDetailSlug==='kbe'): ?>
+    <p>В каталоге представлены ENGINE 58, MASTER 70 и EXPERT 70. Сопоставляйте их раздельно: для каждой серии нужен собственный системный паспорт, а допустимые размеры створок и состав заполнения следует проверять по документации именно выбранной системы.</p>
+    <p><a href="https://archi.kbe.ru/docs/" target="_blank" rel="noopener noreferrer">Техническая документация KBE / profine ↗</a></p>
+  <?php elseif ($profileDetailSlug==='brusbox'): ?>
+    <p>В прайсе встречаются AERO 60 и SUPER AERO 70. Производитель публикует отдельные технические документы для систем BRUSBOX. Параметры, указанные для SUPER AERO, нельзя автоматически применять к AERO или к готовому оконному блоку без проверки его комплектации.</p>
+    <p><a href="https://brusbox.ru/professionalam/tehniceskaya-dokumentacia/" target="_blank" rel="noopener noreferrer">Техническая документация BRUSBOX ↗</a> · <a href="https://brusbox.ru/professionalam/products/profili-brusbox/profil-brusbox-super-aero/" target="_blank" rel="noopener noreferrer">Информация о SUPER AERO ↗</a></p>
+  <?php elseif ($profileDetailSlug==='proplex'): ?>
+    <p>В каталоге указаны BASIS 58 и HIT 70. Производитель публикует отдельные материалы по обеим системам и протоколы испытаний. Уточняйте точную модификацию и редакцию документа: результаты испытаний профиля не следует выдавать за показатели любого готового окна.</p>
+    <p><a href="https://www.proplex.ru/b2b/content/profil_proplex_basis/" target="_blank" rel="noopener noreferrer">PROPLEX BASIS ↗</a> · <a href="https://www.proplex.ru/b2b/content/profil_proplex_hit/" target="_blank" rel="noopener noreferrer">PROPLEX HIT ↗</a> · <a href="https://www.proplex.ru/b2b/certificate/protokoly-ispytaniya-produktsii/" target="_blank" rel="noopener noreferrer">Протоколы испытаний PROPLEX ↗</a></p>
+  <?php elseif ($profileDetailSlug==='novotex'): ?>
+    <p>В каталоге присутствуют обозначения TECHNO 58 и TECHNO 70. На момент подготовки страницы не подтверждён первичный открытый паспорт именно этих серий. Поэтому монтажная глубина, число камер, класс стенки и допустимые заполнения здесь не приводятся. Запросите у поставщика паспорт и подтвердите точное обозначение серии.</p>
+  <?php elseif ($profileDetailSlug==='knipping'): ?>
+    <p>В действующем прайсе указана позиция KNIPPING 58. Сходство названия с опубликованными в интернете сериями не подтверждает, что это та же модификация или поставщик. Перед выбором запросите документ с точным обозначением профиля и сопоставьте его с записью в предложении.</p>
+  <?php elseif ($profileDetailSlug==='kommerling'): ?>
+    <p>В каталоге представлены обозначения KÖMMERLING 70 и 76. Для системы 76 мм производитель описывает разные исполнения, включая варианты с двумя уплотнениями и с центральным третьим контуром. Прайсовая запись «76» сама по себе не раскрывает конкретную модификацию, поэтому требуется уточнение AD/MD и точного артикула.</p>
+    <p><a href="https://www.koemmerling.com/en/products/pvc-u/window-residential-door-systems/76-mm-systems/" target="_blank" rel="noopener noreferrer">Официальная информация о системах KÖMMERLING 76 мм ↗</a></p>
+  <?php elseif ($profileDetailSlug==='diamand'): ?>
+    <p>В прайсе используется точное написание «80 Diamand». Его производитель и соответствие похожим обозначениям других линеек по одному названию не подтверждены. Не следует автоматически считать эту позицию REHAU DIAMANT 80. До получения паспорта от фактического поставщика технические параметры системы остаются неподтверждёнными.</p>
+  <?php endif; ?>
+
+  <h2>Позиции <?=h($profileDetailName)?> в каталоге</h2>
+  <?php if ($profileLookupFailed): ?>
+    <p class="content-note">Не удалось загрузить позиции действующего каталога. Проверьте подключение к базе данных.</p>
+  <?php elseif (!$profileProducts): ?>
+    <p class="content-note">В действующем прайсе пока не найдены позиции с названием <?=h($profileDetailName)?>. Страница останется закрытой от индексации, пока каталог не будет подтверждён.</p>
+  <?php else: ?>
+    <p>Ниже приведены только позиции, найденные в действующем прайсе. Название, тип конструкции и коммерческий класс перенесены из каталога. Дополнительные технические параметры не выводятся без подтверждающей документации конкретной серии.</p>
+    <div class="product-grid compact-grid">
+      <?php foreach($profileProducts as $profileProduct): ?>
+        <article class="product-card">
+          <span><?=h(store_construction_label((string)$profileProduct['category']))?> · <?=h($profileProduct['grade'])?></span>
+          <h3><?=h($profileProduct['name'])?></h3>
+          <p>Позиция действующего каталога. Точную техническую комплектацию и совместимые опции уточните перед заказом.</p>
+          <a href="/shop/configure?id=<?=rawurlencode((string)$profileProduct['id'])?>">Настроить эту позицию →</a>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+  <h2>Как сравнивать профильные системы</h2>
+  <p>Сопоставляйте точное название серии, монтажную глубину, конструкцию камер, параметры стенок, допустимую толщину стеклопакета и совместимые варианты фурнитуры. Смотрите дату и область применения каждого документа. Если поставщик не подтверждает характеристику первичным источником, корректно считать её неизвестной.</p>
+  <div class="faq">
+    <h2>Частые вопросы</h2>
+    <details class="faq-item"><summary>Можно ли сравнить системы только по брендам?</summary><p>Нет. Внутри одного производителя есть разные серии. Сравнивайте конкретную систему и её паспорт, а также состав стеклопакета и оконного блока.</p></details>
+    <details class="faq-item"><summary>Коммерческий класс в каталоге — это класс стенки профиля?</summary><p>Нет. Это категория товара в прайсе. Технический класс профиля указывается отдельно в документации производителя.</p></details>
+    <details class="faq-item"><summary>Что делать, если паспорт на точную серию не найден?</summary><p>Не переносить характеристики похожей модели и не подставлять цифры из стороннего обзора. Запросите документ у поставщика и оставьте неподтверждённые поля незаполненными.</p></details>
+  </div>
+  <p><a class="text-link" href="/profiles/compare">Сравнить позиции из каталога →</a> · <a class="text-link" href="/shop">Посмотреть весь каталог →</a></p>
+</div>
 <?php elseif ($path==='/guide/choose-plastic-windows-yaroslavl'): ?>
 <div class="guide-body">
   <h2>Как выбрать пластиковое окно: последовательность решений</h2>
