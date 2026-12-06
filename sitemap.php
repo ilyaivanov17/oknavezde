@@ -27,7 +27,9 @@ if ($pdo instanceof PDO) {
         $profileNames=$pdo->query('SELECT name FROM price_items')->fetchAll(PDO::FETCH_COLUMN);
         foreach ($profileTerms as $slug=>$term) {
             foreach ($profileNames as $profileName) {
-                if (stripos((string)$profileName,$term)!==false) { $availableProfileSlugs[]=$slug; break; }
+                $profileName = (string)$profileName;
+                if ($slug === 'rehau' && stripos($profileName, 'TERMO') !== false) continue;
+                if (stripos($profileName,$term)!==false) { $availableProfileSlugs[]=$slug; break; }
             }
         }
     } catch (Throwable $e) { error_log('Sitemap shop/profile query failed: ' . $e->getMessage()); }
