@@ -58,11 +58,15 @@ $relatedProducts=[];
 $safeRelatedIds=array_values(array_filter($relatedIds,static fn($v)=>is_string($v)&&$v!==''&&strlen($v)<=100&&$v!==$id));
 if($safeRelatedIds){$placeholders=implode(',',array_fill(0,count($safeRelatedIds),'?'));$relatedSt=$pdo->prepare("SELECT p.id,p.name,p.grade FROM price_items p INNER JOIN product_content_details d ON d.product_id=p.id AND d.editorial_status='published' WHERE p.id IN ($placeholders) ORDER BY p.name");$relatedSt->execute($safeRelatedIds);$relatedProducts=$relatedSt->fetchAll();}
 $services=stage_b_json_array($product['related_services_json']??'[]');
-$image=store_profile_image((string)$product['name']);
-if($image==='')$image=(string)($product['image_url']??'');
-if($image!==''&&!in_array(strtolower((string)parse_url($image,PHP_URL_SCHEME)),['http','https'],true))$image='';
+// Editorially approved image_url has priority; sourced profile-section imagery is only a fallback.
+$image=trim((string)($product['image_url']??''));
+$imageScheme=strtolower((string)parse_url($image,PHP_URL_SCHEME));
+if($image===''||!in_array($imageScheme,['http','https'],true)){
+    $image=store_profile_image((string)$product['name']);
+}
 $imageScheme=strtolower((string)parse_url($image,PHP_URL_SCHEME));
 $imageValid=$image!==''&&in_array($imageScheme,['http','https'],true);
+if(!$imageValid)$image='';
 $breadcrumb=breadcrumb_jsonld([['name'=>'Главная','url'=>site_url().'/'],['name'=>'Каталог','url'=>site_url().'/shop'],['name'=>$categoryLabel,'url'=>site_url().'/shop'],['name'=>(string)$product['name']]]);
 $productSchema=['@context'=>'https://schema.org','@type'=>'Product','name'=>(string)$product['name'],'sku'=>(string)$product['id'],'category'=>$categoryLabel,'description'=>trim((string)($product['full_description']??''))?:$pageDescription,'url'=>$canonical];
 if($imageValid)$productSchema['image']=[$image];
