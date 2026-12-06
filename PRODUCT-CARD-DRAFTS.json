@@ -26,12 +26,13 @@
     "imported": 0,
     "published": 0,
     "by_evidence_status": {
-      "official_brand_system_name_supported_supplier_sku_pending": 59,
-      "registry_copy_only_primary_supplier_passport_pending": 10,
-      "rehau_termo_unresolved": 3,
-      "diamand_unresolved": 2
+      "series_name_supported_supplier_sku_pending": 56,
+      "official_brand_system_doc_available_supplier_sku_pending": 3,
+      "registry_evidence_only_primary_supplier_passport_pending": 10,
+      "unresolved_do_not_attribute_to_rehau": 3,
+      "unresolved_no_supplier_document": 2
     },
-    "evidence_note": "The three KNIPPING_Standart 58 names now have an official brand source; their exact mapping to the store supplier's SKU remains pending. Ten NOVOTEX TECHNO items still have only indirect declaration evidence plus an official current catalogue that does not list TECHNO."
+    "evidence_note": "56 have official series-name documentation with exact supplier SKU pending; 3 have an official KNIPPING_Standart 58 brand source but catalog-SKU match pending; 10 NOVOTEX TECHNO have only an indirect declaration copy and do not match the current official manufacturer's public catalog; 3 Rehau Termo and 2 Diamand remain unresolved."
   },
   "common_standards": [
     {
