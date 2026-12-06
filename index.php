@@ -403,6 +403,22 @@ if (!$isKnownRoute): ?>
       <details class="faq-item"><summary><?=h($profileFaq['q'])?></summary><p><?=h($profileFaq['a'])?></p></details>
     <?php endforeach; ?>
   </div>
+  <?php
+  $profileFaqEntities = [];
+  foreach ($profileFaqs as $profileFaq) {
+    $profileFaqEntities[] = [
+      '@type' => 'Question',
+      'name' => (string)$profileFaq['q'],
+      'acceptedAnswer' => ['@type' => 'Answer', 'text' => (string)$profileFaq['a']],
+    ];
+  }
+  $profileFaqSchema = [
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => $profileFaqEntities,
+  ];
+  ?>
+  <script type="application/ld+json"><?=json_encode($profileFaqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)?></script>
   <p><a class="text-link" href="/profiles/compare">Сравнить позиции из каталога →</a> · <a class="text-link" href="/shop">Посмотреть весь каталог →</a></p>
 </div>
 <?php elseif ($path==='/guide/choose-plastic-windows-yaroslavl'): ?>
