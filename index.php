@@ -311,8 +311,18 @@ if (!$isKnownRoute): ?>
   <h2>Что важно знать о системе <?=h($profileDetailName)?></h2>
   <?php if ($profileDetailSlug==='rehau'): ?>
     <p>В каталоге встречаются обозначения BLITZ, GRAZIO, INTELIO и DELIGHT. Это разные линейки и варианты, поэтому характеристики одной серии нельзя переносить на другую. Для DELIGHT необходимо сверить точное обозначение серии (в том числе возможное DELIGHT-DESIGN), артикул и сторону створки с документами поставщика.</p>
-    <p>Отдельно требует подтверждения каталожная строка «60 REHAU Termo». По одному названию нельзя считать её системой REHAU: производитель MONTBLANC отдельно публикует собственную систему TERMO 60. До получения паспорта и артикула от фактического поставщика эта позиция не включается в подтверждённый список REHAU и исключена из выборки ниже.</p>
-    <p><a href="https://www.rehau.com/kz-kk/rehau-tech" target="_blank" rel="noopener noreferrer">Техническая информация и документы REHAU ↗</a> · <a href="https://www.monblanc.ru/profil-pvkh/termo-60" target="_blank" rel="noopener noreferrer">Официальная информация MONTBLANC TERMO 60 ↗</a></p>
+    <p>Отдельно требует подтверждения каталожная строка «60 REHAU Termo». Официальная страница REHAU перечисляет отдельную систему THERMO-Design, но сходство слова Termo не доказывает, что прайсовая позиция относится именно к ней. До получения паспорта и артикула от фактического поставщика эта позиция не включается в подтверждённый список REHAU и исключена из выборки ниже. MONTBLANC также публикует собственную систему TERMO 60 — это отдельный бренд и не является основанием переименовать товар из прайса.</p>
+    <h3>Опубликованные показатели профильных систем REHAU</h3>
+    <p>В обзорной таблице производителя для отдельных систем указаны следующие значения:</p>
+    <div class="catalog-compare-table-wrap"><table class="catalog-compare-table"><thead><tr><th>Система</th><th>Глубина профиля</th><th>Камер</th><th>Rопр, м²·°C/Вт</th></tr></thead><tbody>
+      <tr><td>BLITZ</td><td>60 мм</td><td>3</td><td>0,70</td></tr>
+      <tr><td>GRAZIO</td><td>70 мм</td><td>5</td><td>0,85</td></tr>
+      <tr><td>DELIGHT-Design</td><td>70 мм</td><td>5</td><td>0,94</td></tr>
+      <tr><td>INTELIO 80</td><td>80 мм</td><td>6</td><td>0,99</td></tr>
+      <tr><td>THERMO-Design</td><td>60 мм</td><td>4</td><td>0,75</td></tr>
+    </tbody></table></div>
+    <p class="content-note">Это опубликованные показатели профильных систем из обзорной таблицы REHAU, а не значения готового оконного блока в конкретной комплектации. Для карточки товара требуются точный артикул, системный паспорт и спецификация поставщика. Значение THERMO-Design не переносится на прайсовое «60 REHAU Termo» без документального соответствия.</p>
+    <p><a href="https://www.rehau.com/kz-kk/pro/architects" target="_blank" rel="noopener noreferrer">Обзор оконных систем REHAU с показателями ↗</a> · <a href="https://www.rehau.com/kz-kk/rehau-tech" target="_blank" rel="noopener noreferrer">Техническая документация по сериям REHAU ↗</a> · <a href="https://www.monblanc.ru/profil-pvkh/termo-60" target="_blank" rel="noopener noreferrer">Официальная информация MONTBLANC TERMO 60 ↗</a></p>
   <?php elseif ($profileDetailSlug==='kbe'): ?>
     <p>В каталоге представлены ENGINE 58, MASTER 70 и EXPERT 70. Сопоставляйте их раздельно: для каждой серии нужен собственный системный паспорт, а допустимые размеры створок и состав заполнения следует проверять по документации именно выбранной системы.</p>
     <p><a href="https://archi.kbe.ru/docs/" target="_blank" rel="noopener noreferrer">Техническая документация KBE / profine ↗</a></p>
