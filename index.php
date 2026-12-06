@@ -529,7 +529,7 @@ if (is_string($pageOutput) && $pageOutput !== '' && !preg_match('/"@type"\\s*:\\
                 '@type' => 'FAQPage',
                 'mainEntity' => $faqEntities,
             ];
-            $pageOutput .= "\\n<script type=\\"application/ld+json\\">" . json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "</script>\\n";
+            $pageOutput .= "\n<script type=\\"application/ld+json\\">" . json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "</script>\n";
         }
     }
 }
