@@ -144,7 +144,6 @@ if (!$isKnownRoute): ?>
 <?php if ($contactPhone==='' && $contactEmail==='' && $contactAddress===''): ?><div class="content-note"><strong>Требуется заполнение контактных данных.</strong> В настройках сайта не заданы проверенные телефон, электронная почта и адрес компании. Эти сведения должен добавить владелец перед публикацией контактной страницы и её индексацией.</div><?php endif; ?>
 <p><a class="button button-gold" href="/shop">Перейти в каталог окон ↗</a></p>
 <?php elseif ($path==='/delivery' || $path==='/installation' || $path==='/about'): ?>
-<div class="content-note"><strong><?= $path==='/delivery' ? 'Доставка' : ($path==='/installation' ? 'Важно о монтаже' : 'Что делает компания') ?></strong><p><?=h($intro)?></p></div>
 <?php if ($path==='/delivery'): ?>
 <div class="seo-copy">
   <h2>Как согласовать получение заказа</h2>
