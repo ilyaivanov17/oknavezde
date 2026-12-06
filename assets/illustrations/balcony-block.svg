@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Схематическая иллюстрация балконного блока</title>
+<desc id="desc">Условная композиция из оконной и дверной частей. Не задаёт направление открывания, размеры или комплектацию конкретного изделия.</desc>
+<rect width="1200" height="720" rx="34" fill="#f3eee4"/>
+<path d="M112 615H1088" stroke="#b9b09f" stroke-width="9" stroke-linecap="round"/>
+<path d="M190 106H1010V615H190Z" fill="#e7dfd1" stroke="#988e7d" stroke-width="16"/>
+<path d="M228 145H600V566H228Z" fill="#d5e0d9" stroke="#68766b" stroke-width="17"/>
+<path d="M414 145V566M228 354H600" stroke="#68766b" stroke-width="14"/>
+<path d="M626 145H972V615H626Z" fill="#d0ded7" stroke="#68766b" stroke-width="17"/>
+<path d="M799 145V615" stroke="#68766b" stroke-width="13"/>
+<path d="M646 165H780V595H646Z" fill="#e6eee8" opacity=".8"/>
+<path d="M820 165H952V595H820Z" fill="#e6eee8" opacity=".8"/>
+<path d="M965 382V615" stroke="#9d8b72" stroke-width="9"/>
+<circle cx="946" cy="385" r="10" fill="#9d8b72"/>
+<path d="M175 582H1025" stroke="#b99f7b" stroke-width="18" stroke-linecap="round"/>
+<path d="M276 178H360M276 386H360M686 178H744M850 178H914" stroke="#f8f6f0" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+<path d="M135 105V615M1065 105V615" stroke="#c3a982" stroke-width="12" stroke-linecap="round"/>
+<path d="M145 615H1055" stroke="#9d8d77" stroke-width="8" stroke-linecap="round"/>
+</svg>
