@@ -243,6 +243,12 @@ SEO-проверки: один H1; уникальные Title/Description; canon
 ### 6.1. `/profiles/compare`
 
 **Источники проверки (06.12.2026):**
+Дополнительно зафиксированы доступные системные данные:
+- REHAU: обзор производителя [системы и показатели](https://www.rehau.com/kz-kk/pro/architects) публикует для BLITZ, GRAZIO, DELIGHT-Design, INTELIO 80 и THERMO-Design значения глубины профиля, камер и Rопр. Это данные профильных систем, не готового оконного блока; строка прайса «60 REHAU Termo» по-прежнему не сопоставлена с THERMO-Design.
+- BRUSBOX: официальный каталог [технической документации](https://brusbox.ru/professionalam/tehniceskaya-dokumentacia/) указывает AERO 60 мм / 3 камеры / класс B и SUPER AERO 70 мм / 5 камер / класс B. Характеристики оконного блока требуется считать отдельно.
+- KBE / profine: [портал документации](https://archi.kbe.ru/docs/) содержит отдельные разделы системных паспортов для ENGINE 58, MASTER 70 и EXPERT 70, руководства по монтажу, допустимым размерам створок и таблицы теплового сопротивления.
+- KÖMMERLING: [70 мм](https://www.koemmerling.com/de/produkte/kunststoff/fenster-und-haustuersysteme/70-mm-systeme/) предусматривает варианты с притворным и средним уплотнением; [76 мм](https://www.koemmerling.com/de/produkte/kunststoff/fenster-und-haustuersysteme/76-mm-systeme/) имеет отдельные исполнения AD и MD. Короткие каталожные имена не дают выбрать исполнение.
+  
 - KNIPPING: [официальный брендовый сайт](https://knipping-okna.ru/) описывает KNIPPING_Standart 58; точное соответствие записи поставщика «58 Knipping» и комплектность оконного блока требуют письменного подтверждения.
 - NOVOTEX: [официальный сайт производителя](https://n-plastic.ru/) в текущем каталоге перечисляет Classic 58/70, Doors 58/70, Light, Light Decor и Termo, но не TECHNO. Вторичная копия декларации перечисляет TECHNO 58/70 для готовых блоков; это не паспорт профиля. Нужен архивный/действующий документ поставщика.
 - KÖMMERLING: [официальный перечень 70 мм](https://www.koemmerling.com/de/produkte/kunststoff/fenster-und-haustuersysteme/70-mm-systeme/), [системы 76 мм](https://www.koemmerling.com/de/produkte/kunststoff/fenster-und-haustuersysteme/76-mm-systeme/), [официальные проспекты](https://www.koemmerling.com/de/service/prospektdownload/). Не приравнивать короткую запись «70/76» к определённому AD/MD исполнению без артикула.
