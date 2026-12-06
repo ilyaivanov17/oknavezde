@@ -60,8 +60,16 @@ if (preg_match('#^/profiles/([a-z0-9-]+)$#', $path, $profileMatch) && isset($pro
     $profileDetailSlug = $profileMatch[1];
     $profileDetailName = $profiles[$profileDetailSlug];
     try {
-        $profileSt = db()->prepare('SELECT id,category,name,grade FROM price_items WHERE name LIKE ? ORDER BY name');
-        $profileSt->execute(['%' . $profileSearchTerms[$profileDetailSlug] . '%']);
+        $profileSql = 'SELECT id,category,name,grade FROM price_items WHERE name LIKE ?';
+        $profileParams = ['%' . $profileSearchTerms[$profileDetailSlug] . '%'];
+        // "Termo" is not accepted as a REHAU match without supplier proof:
+        // MONTBLANC separately documents its own TERMO 60 profile system.
+        if ($profileDetailSlug === 'rehau') {
+            $profileSql .= ' AND name NOT LIKE ?';
+            $profileParams[] = '%TERMO%';
+        }
+        $profileSt = db()->prepare($profileSql . ' ORDER BY name');
+        $profileSt->execute($profileParams);
         $profileProducts = $profileSt->fetchAll();
     } catch (Throwable $profileError) {
         $profileLookupFailed = true;
@@ -261,22 +269,17 @@ if (!$isKnownRoute): ?>
   <h2>Сравнивайте конкретные серии и комплектации</h2>
   <p>Название бренда само по себе не описывает свойства окна. У одного производителя могут быть разные профильные серии, а итоговая конструкция дополнительно зависит от стеклопакета, размеров створок, армирования, уплотнений и совместимой фурнитуры.</p>
   <h2>Модели, которые есть в каталоге</h2>
-  <p>Ниже приведён фактический список позиций из текущего прайса. «Класс» в таблице означает коммерческую категорию товара в каталоге, а не класс толщины наружных стенок профиля.</p>
+  <p>Ниже приведены точные наименования из действующего прайса. Это каталожные обозначения, а не самостоятельное подтверждение производителя или модификации. «Класс» означает коммерческую категорию товара в каталоге, а не класс толщины наружных стенок профиля.</p>
   <?php if (!$profileCompareRows): ?>
     <p class="content-note">Сейчас в каталоге нет позиций для сравнения.</p>
   <?php else: ?>
   <div class="catalog-compare-table-wrap">
     <table class="catalog-compare-table" style="width:100%;min-width:720px">
-      <thead><tr><th scope="col">Производитель / система</th><th scope="col">Модель из прайса</th><th scope="col">Тип конструкции</th><th scope="col">Класс в каталоге</th><th scope="col">Действие</th></tr></thead>
+      <thead><tr><th scope="col">Позиция в прайсе</th><th scope="col">Тип конструкции</th><th scope="col">Класс в каталоге</th><th scope="col">Действие</th></tr></thead>
       <tbody>
-      <?php foreach ($profileCompareRows as $compareRow):
-        $compareName=(string)$compareRow['name'];
-        $compareBrand='Не определён по названию';
-        foreach($profileSearchTerms as $compareSlug=>$compareTerm){if(stripos($compareName,$compareTerm)!==false){$compareBrand=$profiles[$compareSlug];break;}}
-      ?>
+      <?php foreach ($profileCompareRows as $compareRow): ?>
         <tr>
-          <td><?=h($compareBrand)?></td>
-          <td><?=h($compareName)?></td>
+          <td><?=h((string)$compareRow['name'])?></td>
           <td><?=h(store_construction_label((string)$compareRow['category']))?></td>
           <td><?=h((string)$compareRow['grade'])?></td>
           <td><a href="/shop/configure?id=<?=rawurlencode((string)$compareRow['id'])?>">Настроить →</a></td>
@@ -303,8 +306,9 @@ if (!$isKnownRoute): ?>
 <div class="seo-copy">
   <h2>Что важно знать о системе <?=h($profileDetailName)?></h2>
   <?php if ($profileDetailSlug==='rehau'): ?>
-    <p>В каталоге встречаются отдельные обозначения REHAU: BLITZ, GRAZIO, INTELIO, DELIGHT и запись Termo. Это разные линейки и варианты, поэтому характеристики одной серии нельзя переносить на другую. Для DELIGHT дополнительно требуется сверить обозначение левой/правой створки из прайса с точной спецификацией изделия.</p>
-    <p><a href="https://www.rehau.com/kz-kk/rehau-tech" target="_blank" rel="noopener noreferrer">Техническая информация и документы REHAU ↗</a></p>
+    <p>В каталоге встречаются обозначения BLITZ, GRAZIO, INTELIO и DELIGHT. Это разные линейки и варианты, поэтому характеристики одной серии нельзя переносить на другую. Для DELIGHT необходимо сверить точное обозначение серии (в том числе возможное DELIGHT-DESIGN), артикул и сторону створки с документами поставщика.</p>
+    <p>Отдельно требует подтверждения каталожная строка «60 REHAU Termo». По одному названию нельзя считать её системой REHAU: производитель MONTBLANC отдельно публикует собственную систему TERMO 60. До получения паспорта и артикула от фактического поставщика эта позиция не включается в подтверждённый список REHAU и исключена из выборки ниже.</p>
+    <p><a href="https://www.rehau.com/kz-kk/rehau-tech" target="_blank" rel="noopener noreferrer">Техническая информация и документы REHAU ↗</a> · <a href="https://www.monblanc.ru/profil-pvkh/termo-60" target="_blank" rel="noopener noreferrer">Официальная информация MONTBLANC TERMO 60 ↗</a></p>
   <?php elseif ($profileDetailSlug==='kbe'): ?>
     <p>В каталоге представлены ENGINE 58, MASTER 70 и EXPERT 70. Сопоставляйте их раздельно: для каждой серии нужен собственный системный паспорт, а допустимые размеры створок и состав заполнения следует проверять по документации именно выбранной системы.</p>
     <p><a href="https://archi.kbe.ru/docs/" target="_blank" rel="noopener noreferrer">Техническая документация KBE / profine ↗</a></p>
