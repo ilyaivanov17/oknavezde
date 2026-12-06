@@ -21,7 +21,9 @@ $schemaData = [
     'description' => 'Подбор и продажа оконных конструкций. Монтаж обсуждается индивидуально.',
 ];
 $schemaPhone = trim((string)cfg('company_phone'));
+if ($schemaPhone === '') $schemaPhone = '8 901 056-56-67'; // R19: владелец подтвердил контакт 01.12.2026
 $schemaEmail = trim((string)cfg('company_email'));
+if ($schemaEmail === '') $schemaEmail = 'ilya-ivanov2026@bk.ru'; // R19: владелец подтвердил контакт 01.12.2026
 $schemaAddress = trim((string)cfg('company_address'));
 if ($schemaPhone !== '' || $schemaEmail !== '') {
     $contactPoint = ['@type' => 'ContactPoint', 'contactType' => 'customer service', 'availableLanguage' => 'Russian'];
