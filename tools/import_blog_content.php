@@ -792,6 +792,38 @@ HTML,
 ],
 ];
 
+/* Полная проверка пакета до транзакции: slug и текстовые поля должны
+ * соответствовать ограничениям существующей CMS; никаких записей на этом шаге нет. */
+$seenArticleSlugs = [];
+foreach ($articles as $index => $article) {
+    $slug = trim((string)($article['slug'] ?? ''));
+    $title = trim((string)($article['title'] ?? ''));
+    $excerpt = trim((string)($article['excerpt'] ?? ''));
+    $seoTitle = trim((string)($article['seo_title'] ?? ''));
+    $seoDescription = trim((string)($article['seo_description'] ?? ''));
+    $coverAlt = trim((string)($article['cover_alt'] ?? ''));
+    $categorySlug = trim((string)($article['category_slug'] ?? ''));
+
+    if ($slug === '' || strlen($slug) > 180 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug)) {
+        throw new RuntimeException('Некорректный slug статьи в пакете, позиция ' . ($index + 1));
+    }
+    if (isset($seenArticleSlugs[$slug])) {
+        throw new RuntimeException('Повторяющийся slug внутри пакета: ' . $slug . '. Импорт остановлен до транзакции.');
+    }
+    $seenArticleSlugs[$slug] = true;
+
+    if ($title === '' || text_length($title) > 250 ||
+        text_length($excerpt) > 500 ||
+        text_length($seoTitle) > 255 ||
+        text_length($seoDescription) > 320 ||
+        text_length($coverAlt) > 250) {
+        throw new RuntimeException('Текстовое поле выходит за ограничения CMS для статьи ' . $slug);
+    }
+    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $categorySlug)) {
+        throw new RuntimeException('Некорректный slug категории в статье ' . $slug);
+    }
+}
+
 /* Строки источников и вопросов приводим к формату существующей CMS. */
 $categoryCache = [];
 $categoryId = static function (string $slug) use ($pdo, &$categoryCache): int {
