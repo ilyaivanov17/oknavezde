@@ -284,6 +284,7 @@ if (!$isKnownRoute): ?>
   </div>
   <p><a class="text-link" href="/shop">Перейти к каталогу окон →</a> · <a class="text-link" href="/profiles/compare">Сравнить профильные системы →</a></p>
 </div>
+<?php endif; ?>
 <div class="content-note"><strong>Важно:</strong> «ОкнаВезде» продаёт оконные конструкции. Доставка бесплатная — её стоимость уже включена в стоимость изделий. Монтаж обсуждается индивидуально.</div></div></section>
 <?php endif; if ($isKnownRoute && $path !== '/privacy'): ?>
 <section class="selection-section" id="selection"><div class="shell"><div class="selection-heading"><span class="eyebrow eyebrow-light">02 / ПРЕДВАРИТЕЛЬНЫЙ ПОДБОР</span><h2>Соберите<br><em>свою комплектацию.</em></h2><p>Укажите основные параметры. Предварительная стоимость рассчитывается по текущему каталогу; окончательная цена и комплектация подтверждаются менеджером.</p></div><div class="php-configurator"><form id="lead-form">
