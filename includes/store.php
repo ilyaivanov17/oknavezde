@@ -23,24 +23,12 @@ function store_categories(): array {
     ];
 }
 
-/** Returns a sourced profile cross-section image when editorial image_url is not set. */
+/** Returns no unverified fallback image; approved editorial image_url is handled by templates. */
 function store_profile_image(string $name): string {
-    $n = mb_strtolower($name, 'UTF-8');
-    $images = [
-        'proplex basis' => 'https://okna-pro.com/image/proplex_basis58.jpg',
-        'proplex hit' => 'https://www.proplex.ru/upload/webp/upload/medialibrary/a70/propleks-premium-1_070.webp',
-        'kbe engine' => 'https://okna-pro.com/image/kbe_engine58.jpg',
-        'kbe master' => 'https://okna-pro.com/image/kbe_master701.jpg',
-        'brusbox aero' => 'https://okcomf.ru/image/cache/catalog/okna/brusbox/brusbox-aero-500x500.jpg',
-        'brusbox super aero' => 'https://okna-pro.com/image/brusbox_super_aero701.jpg',
-        'novotex techno 58' => 'https://okna-pro.com/image/novotex_techno58.jpg',
-        'rehau blitz' => 'https://kupiokno.ru/uploads/ckeditor/pictures/16415/content_Kartinka_Rehau_blits.png',
-        'rehau delight' => 'https://okna-pro.com/image/rehau_delight2.jpg',
-        'kommerling 76' => 'https://www.fenetre24.com/fileadmin/images/fr/fenetre/Koemmerling/koemmerling-76-md-profile.jpg',
-    ];
-    foreach ($images as $needle => $url) {
-        if (mb_strpos($n, $needle, 0, 'UTF-8') !== false) return $url;
-    }
+    // Third-party cross-section image URLs remain catalogued in IMAGE-SOURCE-AUDIT.md.
+    // They are not served automatically until both exact-series correspondence and
+    // commercial-use rights are confirmed. An approved product_content.image_url
+    // may still be shown by the product/configuration templates.
     return '';
 }
 

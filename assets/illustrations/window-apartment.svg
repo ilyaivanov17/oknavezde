@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Схематическая иллюстрация окна в комнате</title>
+<desc id="desc">Условный интерьер с оконным блоком, растением и мебелью. Не является фотографией объекта или техническим чертежом.</desc>
+<rect width="1200" height="720" rx="34" fill="#f3eee4"/>
+<path d="M70 590H1130" stroke="#b9b09f" stroke-width="8" stroke-linecap="round"/>
+<path d="M140 112H1060V590H140Z" fill="#e7dfd1" stroke="#b9b09f" stroke-width="7"/>
+<path d="M270 142H895V485H270Z" fill="#d8e2dc" stroke="#6b756c" stroke-width="20"/>
+<path d="M582 142V485M270 318H895" stroke="#6b756c" stroke-width="18"/>
+<path d="M288 159L569 159V301H288Z" fill="#eaf0eb" opacity=".8"/>
+<path d="M602 159H877V301H602Z" fill="#eaf0eb" opacity=".8"/>
+<path d="M288 336H569V468H288Z" fill="#cbd9d1"/>
+<path d="M602 336H877V468H602Z" fill="#cbd9d1"/>
+<path d="M245 493H920" stroke="#a9977d" stroke-width="19" stroke-linecap="round"/>
+<path d="M218 118C168 210 172 380 218 493M946 118C998 220 994 383 946 493" fill="none" stroke="#c3a982" stroke-width="20" stroke-linecap="round"/>
+<path d="M176 498V580M988 498V580" stroke="#c3a982" stroke-width="10" stroke-linecap="round"/>
+<path d="M980 586V455M980 490C930 465 925 422 950 398C984 418 1003 446 980 490ZM980 520C1034 490 1080 514 1080 550C1040 572 1006 562 980 520ZM980 465C1000 413 1042 398 1065 423C1050 465 1017 481 980 465Z" fill="#91a18e"/>
+<path d="M935 588H1028L1012 650H950Z" fill="#c7b49b" stroke="#9e8d77" stroke-width="7"/>
+<path d="M320 606H730L700 662H350Z" fill="#cdbda8"/>
+<path d="M352 602V560H698V602" fill="none" stroke="#9a8b78" stroke-width="14" stroke-linejoin="round"/>
+<path d="M385 560V526H665V560" fill="none" stroke="#9a8b78" stroke-width="12"/>
+<circle cx="602" cy="235" r="13" fill="#7e8f83"/>
+<circle cx="602" cy="404" r="13" fill="#7e8f83"/>
+</svg>

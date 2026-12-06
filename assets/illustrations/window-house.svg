@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Схематическая иллюстрация окон в загородном доме</title>
+<desc id="desc">Условный силуэт дома с несколькими оконными проёмами. Не изображает реальный объект и не задаёт размеры конструкций.</desc>
+<rect width="1200" height="720" rx="34" fill="#f3eee4"/>
+<path d="M110 608H1090" stroke="#b9b09f" stroke-width="9" stroke-linecap="round"/>
+<path d="M230 335L600 112L970 335" fill="#d9cbb7" stroke="#8c8779" stroke-width="20" stroke-linejoin="round"/>
+<path d="M300 325V606H900V325L600 145Z" fill="#e8e0d3" stroke="#8c8779" stroke-width="15"/>
+<path d="M390 385H555V530H390Z" fill="#d2dfd8" stroke="#647368" stroke-width="15"/>
+<path d="M473 385V530M390 456H555" stroke="#647368" stroke-width="12"/>
+<path d="M646 385H811V530H646Z" fill="#d2dfd8" stroke="#647368" stroke-width="15"/>
+<path d="M728 385V530M646 456H811" stroke="#647368" stroke-width="12"/>
+<path d="M545 606V445H655V606" fill="#c9b79e" stroke="#8b806e" stroke-width="12"/>
+<circle cx="637" cy="530" r="6" fill="#6d756a"/>
+<path d="M175 608V444M175 490C132 467 126 435 145 411C177 431 191 458 175 490ZM175 532C219 500 251 515 251 544C223 564 196 560 175 532Z" fill="#90a18e"/>
+<path d="M145 608H207L197 653H158Z" fill="#c6b59b" stroke="#a29177" stroke-width="7"/>
+<path d="M1010 608V460M1010 504C970 480 964 447 984 423C1013 442 1025 470 1010 504ZM1010 538C1052 509 1080 523 1081 551C1057 572 1030 567 1010 538Z" fill="#90a18e"/>
+<path d="M980 608H1040L1031 653H991Z" fill="#c6b59b" stroke="#a29177" stroke-width="7"/>
+<path d="M260 335H940" stroke="#b29f84" stroke-width="16" stroke-linecap="round"/>
+<path d="M600 145L600 112" stroke="#8c8779" stroke-width="8"/>
+</svg>
