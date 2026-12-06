@@ -1,4 +1,4 @@
-# CONTENT-PLAN.md — аудит контента и план развития edar abota.ru
+# CONTENT-PLAN.md — аудит контента и план развития edarabota.ru
 
 **Дата аудита:** 06.12.2026  
 **Сайт:** https://edarabota.ru/  
