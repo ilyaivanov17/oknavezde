@@ -23,6 +23,7 @@ if (records.length !== 74) throw new Error('Expected 74 drafts, found ' + record
 
 const seen = new Set();
 const categories = { single: 0, double: 0, blind: 0, balcony: 0 };
+const evidenceStatuses = {};
 for (const record of records) {
   const id = record?.product_id;
   if (typeof id !== 'string' || !expected.has(id)) throw new Error('Unknown product_id: ' + id);
@@ -37,6 +38,9 @@ for (const record of records) {
     }
   }
   categories[source.category]++;
+  const evidenceStatus = record.identification?.status;
+  if (typeof evidenceStatus !== 'string' || !evidenceStatus) throw new Error('Missing system evidence status: ' + id);
+  evidenceStatuses[evidenceStatus] = (evidenceStatuses[evidenceStatus] || 0) + 1;
 
   const details = record.product_content_details;
   const control = record.publication_control;
@@ -81,9 +85,25 @@ for (const id of expected.keys()) {
   if (!seen.has(id)) throw new Error('Seed SKU missing from editorial drafts: ' + id);
 }
 
+const expectedEvidence = {
+  series_name_supported_supplier_sku_pending: 56,
+  official_brand_system_doc_available_supplier_sku_pending: 3,
+  registry_evidence_only_primary_supplier_passport_pending: 10,
+  unresolved_do_not_attribute_to_rehau: 3,
+  unresolved_no_supplier_document: 2,
+};
+for (const [status, count] of Object.entries(expectedEvidence)) {
+  if (evidenceStatuses[status] !== count) {
+    throw new Error('Evidence status count mismatch: ' + status + ' expected ' + count + ', found ' + (evidenceStatuses[status] || 0));
+  }
+}
+if (Object.keys(evidenceStatuses).length !== Object.keys(expectedEvidence).length) {
+  throw new Error('Unexpected product evidence status in package');
+}
+
 console.log('PASS product editorial drafts: 74 unique SKU');
 console.log('PASS seed snapshot match: ID, category, exact name and grade');
 console.log('PASS status guard: all entries draft_not_imported; no import or publication');
 console.log('PASS author/reviewer/date empty; no image assigned');
-console.log('PASS source links, FAQ and SEO column limits');
+console.log('PASS source links, checked_at dates, FAQ, SEO column limits and supplier evidence classes');
 console.log('PASS category counts:', JSON.stringify(categories));
