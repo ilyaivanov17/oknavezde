@@ -84,6 +84,7 @@ if ($path === '/profiles' || $path === '/profiles/compare') {
         foreach ($profileCatalogRows as $profileCatalogRow) {
             $profileNameRow = (string)($profileCatalogRow['name'] ?? '');
             foreach ($profileSearchTerms as $slug => $searchTerm) {
+                if ($slug === 'rehau' && stripos($profileNameRow, 'TERMO') !== false) continue;
                 if (stripos($profileNameRow, $searchTerm) !== false) { $availableProfiles[$slug] = $profiles[$slug]; break; }
             }
         }
