@@ -69,15 +69,18 @@ if (preg_match('#^/profiles/([a-z0-9-]+)$#', $path, $profileMatch) && isset($pro
     }
     if (!$profileProducts) $robots = 'noindex, follow';
 }
+$profileCompareRows = [];
 if ($path === '/profiles' || $path === '/profiles/compare') {
     try {
-        $profileNameRows = db()->query('SELECT name FROM price_items')->fetchAll(PDO::FETCH_COLUMN);
-        foreach ($profileSearchTerms as $slug => $searchTerm) {
-            foreach ($profileNameRows as $profileNameRow) {
-                if (stripos((string)$profileNameRow, $searchTerm) !== false) { $availableProfiles[$slug] = $profiles[$slug]; break; }
+        $profileCatalogRows = db()->query('SELECT id,category,name,grade FROM price_items ORDER BY name')->fetchAll();
+        foreach ($profileCatalogRows as $profileCatalogRow) {
+            $profileNameRow = (string)($profileCatalogRow['name'] ?? '');
+            foreach ($profileSearchTerms as $slug => $searchTerm) {
+                if (stripos($profileNameRow, $searchTerm) !== false) { $availableProfiles[$slug] = $profiles[$slug]; break; }
             }
         }
-        if (!$profileNameRows) $robots = 'noindex, follow';
+        if ($path === '/profiles/compare') $profileCompareRows = $profileCatalogRows;
+        if (!$profileCatalogRows) $robots = 'noindex, follow';
     } catch (Throwable $profileListError) {
         $profileLookupFailed = true;
         error_log('Profile list lookup failed: ' . $profileListError->getMessage());
@@ -254,7 +257,47 @@ if (!$isKnownRoute): ?>
 <?php endif; ?>
 <div class="seo-related"><a href="/shop">Открыть каталог окон →</a><a href="/delivery">Условия доставки →</a><a href="/contacts">Связаться с компанией →</a></div>
 <?php elseif ($path==='/profiles/compare'): ?>
-<div class="seo-copy"><h2>Сравнивайте конкретные модели, а не только названия брендов</h2><p>В прайсе сайта для каждой позиции доступны наименование, класс, тип конструкции и параметры комплектации. Этих полей недостаточно, чтобы достоверно сравнить монтажную глубину, число камер, толщину стенки или теплотехнические показатели: такие характеристики нужно сверять с техническим паспортом конкретной системы.</p><p>Для корректного выбора сопоставьте модели одного назначения, уточните совместимые варианты стеклопакета и фурнитуры, а затем проверьте характеристики в документации производителя. В каталоге можно выбрать несколько позиций для сравнения по данным, которые действительно есть в карточках.</p><p><a class="button button-gold" href="/shop">Открыть каталог и сравнить позиции ↗</a> <a class="text-link" href="/guide/choose-plastic-windows-yaroslavl">Руководство по выбору окон →</a></p></div>
+<div class="seo-copy">
+  <h2>Сравнивайте конкретные серии и комплектации</h2>
+  <p>Название бренда само по себе не описывает свойства окна. У одного производителя могут быть разные профильные серии, а итоговая конструкция дополнительно зависит от стеклопакета, размеров створок, армирования, уплотнений и совместимой фурнитуры.</p>
+  <h2>Модели, которые есть в каталоге</h2>
+  <p>Ниже приведён фактический список позиций из текущего прайса. «Класс» в таблице означает коммерческую категорию товара в каталоге, а не класс толщины наружных стенок профиля.</p>
+  <?php if (!$profileCompareRows): ?>
+    <p class="content-note">Сейчас в каталоге нет позиций для сравнения.</p>
+  <?php else: ?>
+  <div class="profile-compare-table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+    <table class="profile-compare-table" style="width:100%;min-width:720px;border-collapse:collapse">
+      <thead><tr><th scope="col">Производитель / система</th><th scope="col">Модель из прайса</th><th scope="col">Тип конструкции</th><th scope="col">Класс в каталоге</th><th scope="col">Действие</th></tr></thead>
+      <tbody>
+      <?php foreach ($profileCompareRows as $compareRow):
+        $compareName=(string)$compareRow['name'];
+        $compareBrand='Не определён по названию';
+        foreach($profileSearchTerms as $compareSlug=>$compareTerm){if(stripos($compareName,$compareTerm)!==false){$compareBrand=$profiles[$compareSlug];break;}}
+      ?>
+        <tr>
+          <td><?=h($compareBrand)?></td>
+          <td><?=h($compareName)?></td>
+          <td><?=h(store_construction_label((string)$compareRow['category']))?></td>
+          <td><?=h((string)$compareRow['grade'])?></td>
+          <td><a href="/shop/configure?id=<?=rawurlencode((string)$compareRow['id'])?>">Настроить →</a></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+  <?php endif; ?>
+  <h2>Какие технические параметры нужно запросить</h2>
+  <p>Текущая таблица прайса позволяет сравнить названия, типы конструкций и коммерческие классы. Она не подтверждает монтажную глубину, число камер, класс стенки, допустимую толщину заполнения или расчётные теплотехнические и акустические показатели. Для этого нужны паспорта именно тех серий, которые указаны в названии модели.</p>
+  <ul>
+    <li>Монтажная глубина и конструкция камер профиля.</li>
+    <li>Класс и толщина наружных/внутренних стенок по применимому стандарту.</li>
+    <li>Допустимые формулы и диапазоны толщин стеклопакета.</li>
+    <li>Подтверждённые характеристики окна в конкретной комплектации, а не только профиля.</li>
+    <li>Совместимые варианты фурнитуры и ограничения по размерам створок.</li>
+  </ul>
+  <p>Пока параметр не подтверждён документом для конкретной серии, корректное значение — «нет проверенных данных». Поэтому эта страница не ранжирует производителей и не объявляет одну систему лучшей.</p>
+  <p><a class="button button-gold" href="/shop">Открыть каталог и сравнить позиции ↗</a> <a class="text-link" href="/guide/choose-plastic-windows-yaroslavl">Руководство по выбору окон →</a></p>
+</div>
 <?php elseif ($path==='/profiles'): ?><div class="profile-list"><?php if (!$availableProfiles): ?><p class="content-note">В текущем каталоге пока нет подтверждённых позиций профильных систем.</p><?php endif; ?><?php foreach($availableProfiles as $slug=>$name): ?><a href="/profiles/<?=h($slug)?>"><?=h($name)?><span>Модели в каталоге ↗</span></a><?php endforeach; ?></div><p><a class="text-link" href="/profiles/compare">Как сравнивать профильные системы →</a></p>
 <?php elseif ($profileDetailSlug !== null): ?>
 <div class="seo-copy"><h2>Позиции <?=h($profileDetailName)?> в каталоге</h2><?php if ($profileLookupFailed): ?><p class="content-note">Не удалось загрузить позиции действующего каталога. Проверьте подключение к базе данных.</p><?php elseif (!$profileProducts): ?><p class="content-note">В действующем прайсе пока не найдены позиции с названием <?=h($profileDetailName)?>. Страница останется закрытой от индексации, пока каталог не будет подтверждён.</p><?php else: ?><p>Ниже приведены только позиции, которые найдены в текущем прайсе. Название и класс перенесены из каталога; дополнительные технические параметры не выводятся без подтверждающей документации производителя.</p><div class="product-grid compact-grid"><?php foreach($profileProducts as $profileProduct): ?><article class="product-card"><span><?=h(store_construction_label((string)$profileProduct['category']))?> · <?=h($profileProduct['grade'])?></span><h3><?=h($profileProduct['name'])?></h3><p>Позиция действующего каталога. Техническую комплектацию уточните перед заказом.</p><a href="/shop/configure?id=<?=rawurlencode((string)$profileProduct['id'])?>">Настроить эту позицию →</a></article><?php endforeach; ?></div><?php endif; ?><p><a class="text-link" href="/shop">Посмотреть все позиции каталога →</a></p></div>
