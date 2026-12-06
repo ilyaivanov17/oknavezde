@@ -884,8 +884,16 @@ try {
                     json_encode([], JSON_THROW_ON_ERROR),
                     json_encode($services, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 ]);
-                stage_b_workflow_event($pdo, 'blog_post', (string)$postId, null, 'draft', 'Подготовлен черновик импортёром контента');
             }
+
+            stage_b_workflow_event(
+                $pdo,
+                'blog_post',
+                (string)$postId,
+                'draft',
+                'draft',
+                'Обновлён черновик импортёром контента; изменение зафиксировано в истории редакции'
+            );
             $updatedDrafts++;
             continue;
         }
