@@ -23,7 +23,7 @@ function store_categories(): array {
     ];
 }
 
-/** Returns a sourced profile cross-section image when editorial image_url is not set. */
+/** Returns no unverified fallback image; approved editorial image_url is handled by templates. */
 function store_profile_image(string $name): string {
     // Third-party cross-section image URLs remain catalogued in IMAGE-SOURCE-AUDIT.md.
     // They are not served automatically until both exact-series correspondence and
