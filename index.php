@@ -118,6 +118,7 @@ if (!$isKnownRoute && !str_starts_with($path, '/admin')) {
 }
 if (!$isKnownRoute) { http_response_code(404); $pageTitle='Страница не найдена — ОкнаВезде'; $pageDescription='Запрошенная страница не найдена.'; $robots='noindex, follow'; $noCanonical=true; }
 if ($path==='/') { $ogImage='https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'; }
+ob_start();
 require __DIR__.'/includes/header.php';
 if (!$isKnownRoute): ?>
 <section class="section"><div class="shell"><span class="eyebrow">ОКНАВЕЗДЕ / 404</span><h1 class="inner-title">Страница не найдена</h1><p class="section-intro wide">Проверьте адрес или вернитесь на главную страницу.</p><p><a class="button button-gold" href="/">На главную ↗</a></p></div></section>
@@ -506,4 +507,31 @@ if (!$isKnownRoute): ?>
 <div class="quiz-nav"><button type="button" class="button button-outline-dark quiz-prev" id="quiz-prev" hidden>← Назад</button><button type="button" class="button button-gold quiz-next" id="quiz-next">Далее →</button></div>
 <p id="form-result" role="status"></p></form></div></div></section>
 <?php endif;
+$pageOutput = ob_get_clean();
+if (is_string($pageOutput) && $pageOutput !== '' && !preg_match('/"@type"\\s*:\\s*"FAQPage"/', $pageOutput)) {
+    $faqPattern = '~<details\\b[^>]*class="[^"]*\\bfaq-item\\b[^"]*"[^>]*>\\s*<summary>(.*?)</summary>\\s*<p>(.*?)</p>\\s*</details>~si';
+    if (preg_match_all($faqPattern, $pageOutput, $faqMatches, PREG_SET_ORDER)) {
+        $faqEntities = [];
+        foreach ($faqMatches as $faqMatch) {
+            $question = trim(preg_replace('/\\s+/u', ' ', html_entity_decode(strip_tags($faqMatch[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+            $answer = trim(preg_replace('/\\s+/u', ' ', html_entity_decode(strip_tags($faqMatch[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+            if ($question !== '' && $answer !== '') {
+                $faqEntities[] = [
+                    '@type' => 'Question',
+                    'name' => $question,
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer],
+                ];
+            }
+        }
+        if ($faqEntities) {
+            $faqSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'mainEntity' => $faqEntities,
+            ];
+            $pageOutput .= "\\n<script type=\\"application/ld+json\\">" . json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "</script>\\n";
+        }
+    }
+}
+echo $pageOutput;
 require __DIR__.'/includes/footer.php';
