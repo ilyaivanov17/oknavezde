@@ -6,8 +6,8 @@ header('Cache-Control: public, max-age=1800');
 
 // Static URLs below are pages that have a real, maintained public purpose.
 // Database-backed destinations are added only after their public records are verified.
-$urls=['/','/catalog/apartment','/catalog/house','/catalog/balcony','/geography','/delivery','/installation','/about','/plastic-windows-yaroslavl','/guide/choose-plastic-windows-yaroslavl'];
-if (trim((string)cfg('company_phone')) !== '' || trim((string)cfg('company_email')) !== '' || trim((string)cfg('company_address')) !== '') $urls[]='/contacts';
+$urls=['/','/catalog/apartment','/catalog/house','/catalog/balcony','/geography','/delivery','/installation','/about','/contacts','/plastic-windows-yaroslavl','/guide/choose-plastic-windows-yaroslavl'];
+// /contacts is a maintained public page with owner-confirmed fallback phone/email.
 
 $now=blog_now();
 $blogRows=[]; $categoryRows=[]; $productRows=[]; $managedSeoRows=[]; $portfolioHasPublicItems=false; $reviewsHavePublicItems=false; $shopHasItems=false;
