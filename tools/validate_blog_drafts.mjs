@@ -8,10 +8,20 @@ const schemaPath = path.join(root, 'blog-schema.sql');
 const importer = fs.readFileSync(importerPath, 'utf8');
 const schema = fs.readFileSync(schemaPath, 'utf8');
 
-const categorySlugs = new Set(
+const schemaCategorySlugs = new Set(
   [...schema.matchAll(/SELECT\s+'[^']+'\s*,\s*'([^']+)'/g)].map(match => match[1])
 );
-if (categorySlugs.size < 5) throw new Error('Could not read the five existing blog categories');
+if (schemaCategorySlugs.size < 5) throw new Error('Could not read the five bootstrap blog categories');
+
+// blog-schema.sql is a historical bootstrap template. Production CMS already has
+// canonical category slugs used by the live admin: the aliases above are not the
+// IDs/slugs to insert into the deployed blog_categories table.
+const categorySlugs = new Set([
+  'sovety',
+  'tehnologii',
+  'sravnenie',
+  'pomeshcheniya',
+]);
 
 const parts = importer.split(/\n\[\s*\n\s*'title'\s*=>\s*'/).slice(1);
 if (parts.length !== 12) throw new Error('Expected 12 blog article drafts, found ' + parts.length);
@@ -77,7 +87,7 @@ for (const part of parts) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 180) throw new Error('Invalid slug: ' + slug);
   if (seenSlugs.has(slug)) throw new Error('Duplicate blog slug: ' + slug);
   seenSlugs.add(slug);
-  if (!categorySlugs.has(category)) throw new Error('Unknown blog category: ' + category + ' (' + slug + ')');
+  if (!categorySlugs.has(category)) throw new Error('Unknown production CMS blog category: ' + category + ' (' + slug + ')');
   if (excerpt.length > 500 || seoTitle.length > 255 || seoDescription.length > 320 || coverAlt.length > 250) {
     throw new Error('CMS text field exceeds column limit: ' + slug);
   }
