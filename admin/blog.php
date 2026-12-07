@@ -98,6 +98,10 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $workflowPost = $postSt->fetch();
                     if (!$workflowPost) throw new RuntimeException('Статья не найдена.');
 
+                    $categorySt = $pdo->prepare('SELECT id FROM blog_categories WHERE id=? LIMIT 1');
+                    $categorySt->execute([(int)($workflowPost['category_id'] ?? 0)]);
+                    if (!$categorySt->fetchColumn()) throw new RuntimeException('Перед сменой редакционного статуса выберите существующую категорию статьи.');
+
                     $metaSt = $pdo->prepare('SELECT * FROM blog_post_editorial WHERE post_id=? FOR UPDATE');
                     $metaSt->execute([$postId]);
                     $workflowMeta = $metaSt->fetch() ?: null;
