@@ -21,7 +21,7 @@
 - `includes/content_stage_b.php` — чистые функции проверки статьи перед проверкой и публикацией.
 - `assets/site.css` — адаптивное оформление блока процесса и фильтров.
 - `assets/blog-admin.js` — подтверждение действий процесса.
-- `tests/php/run_tests.php` — тесты правил переходов и публикационных условий.
+- `tests/php/run_tests.php` — тесты правил переходов, публикационных условий, подтверждения publish/unpublish и будущей даты факт-проверки.
 - `tools/validate_blog_drafts.mjs` — сверка статей с фактическими slug production CMS вместо устаревших alias из bootstrap SQL.
 - `.github/workflows/ci.yml` — ручной запуск Build/Lint через `workflow_dispatch`.
 - `BLOG-ADMIN-WORKFLOW-GUIDE.md` — руководство администратора.

@@ -217,6 +217,11 @@ t_assert('Stage B workflow rejects draft to approved', !stage_b_transition_allow
 t_assert('Stage B workflow rejects in-review to published bypass', !stage_b_transition_allowed('in_review','published'));
 
 // ---------- 17. Blog editorial workflow gates ----------
+t_eq('publication requires explicit confirmation', ['confirm_publish'], stage_b_transition_confirmation_errors('approved','published', []));
+t_eq('publication accepts explicit confirmation', [], stage_b_transition_confirmation_errors('approved','published', ['confirm_publish'=>'1']));
+t_eq('unpublish requires explicit confirmation', ['confirm_unpublish'], stage_b_transition_confirmation_errors('published','draft', []));
+t_eq('unpublish accepts explicit confirmation', [], stage_b_transition_confirmation_errors('published','draft', ['confirm_unpublish'=>'1']));
+t_eq('ordinary draft transition needs no extra confirmation', [], stage_b_transition_confirmation_errors('draft','in_review', []));
 $readyBlogPost = [
     'title' => 'Проверочная статья',
     'slug' => 'proverochnaya-statya',

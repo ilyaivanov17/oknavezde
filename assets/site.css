@@ -2680,3 +2680,6 @@ body { max-width: 100%; overflow-x: clip; }
 .blog-admin-row-actions a+ a{font-size:10px}
 @media(max-width:900px){.blog-admin-list-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-admin-list-filter-actions{grid-column:1/-1}}
 @media(max-width:640px){.blog-admin-workflow{padding:17px}.blog-admin-workflow-heading{flex-direction:column}.blog-admin-workflow-checks,.blog-admin-workflow-actions,.blog-admin-list-filters{grid-template-columns:1fr}.blog-admin-list-filter-actions{grid-column:auto;justify-content:space-between}.blog-admin-history li{grid-template-columns:1fr;gap:4px}}
+
+.blog-workflow-explicit-confirm{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:9px!important;color:#39413b!important;font-size:11px!important;line-height:1.5}
+.blog-workflow-explicit-confirm input{flex:0 0 auto;width:16px;height:16px;margin:1px 0 0;accent-color:#927b52}

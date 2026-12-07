@@ -62,6 +62,21 @@ function stage_b_transition_allowed(string $from, string $to): bool {
  * Checks whether a blog article contains the minimum editorial data required
  * to enter review. Kept pure so the rules are testable without a database.
  */
+/**
+ * Explicit confirmation guard for externally visible state changes.
+ * Requiring a posted affirmative control also protects requests with JS disabled.
+ */
+function stage_b_transition_confirmation_errors(string $from, string $to, array $input): array {
+    $errors = [];
+    if ($to === 'published' && (string)($input['confirm_publish'] ?? '') !== '1') {
+        $errors[] = 'confirm_publish';
+    }
+    if ($from === 'published' && $to === 'draft' && (string)($input['confirm_unpublish'] ?? '') !== '1') {
+        $errors[] = 'confirm_unpublish';
+    }
+    return $errors;
+}
+
 function stage_b_blog_review_errors(array $post): array {
     $errors = [];
     $title = trim((string)($post['title'] ?? ''));
@@ -105,10 +120,10 @@ function stage_b_blog_publication_errors(array $post, array $editorial): array {
 
     if ((int)($editorial['reviewer_expert_id'] ?? 0) <= 0) $errors[] = 'эксперт-рецензент';
     $factDate = trim((string)($editorial['fact_checked_at'] ?? ''));
-    $parsedDate = $factDate !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $factDate) : false;
+    $parsedDate = $factDate !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $factDate, new DateTimeZone('Europe/Moscow')) : false;
     if (!$parsedDate || $parsedDate->format('Y-m-d') !== $factDate) {
         $errors[] = 'дата технической проверки';
-    } elseif ($parsedDate > new DateTimeImmutable('today')) {
+    } elseif ($parsedDate > new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow'))) {
         $errors[] = 'дата технической проверки не может быть в будущем';
     }
     if (trim((string)($post['cover_image'] ?? '')) !== '' && trim((string)($editorial['cover_alt'] ?? '')) === '') {

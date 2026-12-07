@@ -129,9 +129,19 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new RuntimeException('Укажите причину отклонения статьи.');
                     }
 
+                    $confirmationErrors = stage_b_transition_confirmation_errors($fromStatus, $targetStatus, $_POST);
+                    if ($confirmationErrors) {
+                        $message = in_array('confirm_publish', $confirmationErrors, true)
+                            ? 'Подтвердите публикацию статьи отдельным флажком в форме.'
+                            : 'Подтвердите снятие статьи с публикации отдельным флажком в форме.';
+                        throw new RuntimeException($message);
+                    }
+
                     $now = blog_now();
                     $isPublished = $targetStatus === 'published';
-                    $reviewedAt = in_array($targetStatus, ['approved','published'], true) ? $now : null;
+                    $reviewedAt = $targetStatus === 'approved'
+                        ? $now
+                        : ($isPublished ? (($workflowMeta['reviewed_at'] ?? null) ?: $now) : null);
                     $publishedAt = $isPublished ? $now : null;
 
                     $postUpdate = $pdo->prepare('UPDATE blog_posts SET status=?,publish_at=? WHERE id=?');
@@ -203,8 +213,8 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $factDateInput = trim((string)($_POST['fact_checked_at'] ?? ''));
                 $factDate = null;
                 if ($factDateInput !== '') {
-                    $factDt = DateTimeImmutable::createFromFormat('!Y-m-d', $factDateInput);
-                    if (!$factDt || $factDt->format('Y-m-d') !== $factDateInput || $factDt > new DateTimeImmutable('today')) throw new RuntimeException('Укажите корректную дату технической проверки не позднее сегодняшнего дня.');
+                    $factDt = DateTimeImmutable::createFromFormat('!Y-m-d', $factDateInput, new DateTimeZone('Europe/Moscow'));
+                    if (!$factDt || $factDt->format('Y-m-d') !== $factDateInput || $factDt > new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow'))) throw new RuntimeException('Укажите корректную дату технической проверки не позднее сегодняшнего дня.');
                     $factDate = $factDt->format('Y-m-d');
                 }
                 if ($reviewerId > 0) {
@@ -463,6 +473,47 @@ require __DIR__ . '/../includes/header.php';
         $contentValue=$post ? blog_sanitise_html((string)$post['content']) : '<p></p>';
         $editorialMeta=['author_name'=>'','reviewer_expert_id'=>null,'fact_checked_at'=>'','cover_alt'=>'','reading_time_minutes'=>'','editorial_status'=>'draft','sources_json'=>'[]','faq_json'=>'[]','related_product_ids_json'=>'[]','related_services_json'=>'[]'];
         if($post){$metaFind=$pdo->prepare('SELECT * FROM blog_post_editorial WHERE post_id=?');$metaFind->execute([(int)$post['id']]);$editorialMeta=array_merge($editorialMeta,$metaFind->fetch()?:[]);}
+
+        // Keep submitted text and editorial metadata visible when server-side validation
+        // rejects a save. File inputs cannot be restored by browsers and must be reselected.
+        $sourceText='';
+        foreach(stage_b_json_array($editorialMeta['sources_json']??'[]') as $source) {
+            if(is_array($source)) $sourceText.=trim((string)($source['title']??'')).' | '.trim((string)($source['url']??$source['value']??''))."\n";
+        }
+        $serviceText='';
+        foreach(stage_b_json_array($editorialMeta['related_services_json']??'[]') as $service) {
+            if(is_array($service)) $serviceText.=trim((string)($service['label']??$service['title']??'')).' | '.trim((string)($service['url']??$service['value']??''))."\n";
+        }
+        $formValues=[
+            'title'=>$post['title']??'',
+            'slug'=>$post['slug']??'',
+            'excerpt'=>$post['excerpt']??'',
+            'content'=>$contentValue,
+            'category_id'=>$post['category_id']??0,
+            'tags'=>$tagText,
+            'author_name'=>$editorialMeta['author_name']??'',
+            'reviewer_expert_id'=>$editorialMeta['reviewer_expert_id']??0,
+            'fact_checked_at'=>$editorialMeta['fact_checked_at']??'',
+            'cover_alt'=>$editorialMeta['cover_alt']??'',
+            'reading_time_minutes'=>$editorialMeta['reading_time_minutes']??'',
+            'sources'=>trim($sourceText),
+            'faq'=>stage_b_pairs_to_text(stage_b_json_array($editorialMeta['faq_json']??'[]')),
+            'related_product_ids'=>implode("\n",stage_b_json_array($editorialMeta['related_product_ids_json']??'[]')),
+            'related_services'=>trim($serviceText),
+            'seo_title'=>$post['seo_title']??'',
+            'seo_description'=>$post['seo_description']??'',
+        ];
+        $restoreSubmittedForm = $_SERVER['REQUEST_METHOD']==='POST'
+            && (string)($_POST['action']??'')==='save_post'
+            && (int)($_POST['post_id']??0)===(int)($post['id']??0);
+        if($restoreSubmittedForm) {
+            foreach(array_keys($formValues) as $field) {
+                if(array_key_exists($field,$_POST)) $formValues[$field]=(string)$_POST[$field];
+            }
+            $formValues['content']=blog_sanitise_html((string)$formValues['content']);
+            $contentValue=$formValues['content']!==''?$formValues['content']:'<p></p>';
+            $tagText=$formValues['tags'];
+        }
         $currentStatus=(string)($editorialMeta['editorial_status']??'draft');
         $experts=$pdo->query('SELECT id,display_name,role_title FROM content_experts WHERE is_active=1 ORDER BY display_name')->fetchAll();
     ?>
@@ -470,31 +521,31 @@ require __DIR__ . '/../includes/header.php';
     <form class="blog-admin-form" method="post" enctype="multipart/form-data" action="/admin/blog/<?=$post?'edit/'.(int)$post['id']:'new'?>">
         <input type="hidden" name="csrf" value="<?=h(csrf_token())?>"><input type="hidden" name="action" value="save_post"><input type="hidden" name="post_id" value="<?=h($post['id']??0)?>">
         <div class="blog-admin-form-grid"><div class="blog-admin-main-fields">
-            <label>Заголовок статьи<input type="text" name="title" maxlength="250" required value="<?=h($post['title']??'')?>" placeholder="Например, как выбрать стеклопакет"></label>
-            <label>ЧПУ-адрес (slug)<input type="text" name="slug" maxlength="190" value="<?=h($post['slug']??'')?>" placeholder="kak-vybrat-steklopaket"><small>Можно оставить пустым: адрес будет сформирован из заголовка.</small></label>
-            <label>Краткое описание<textarea name="excerpt" rows="3" maxlength="500" placeholder="Короткий анонс для карточки статьи"><?=h($post['excerpt']??'')?></textarea></label>
+            <label>Заголовок статьи<input type="text" name="title" maxlength="250" required value="<?=h($formValues['title'])?>" placeholder="Например, как выбрать стеклопакет"></label>
+            <label>ЧПУ-адрес (slug)<input type="text" name="slug" maxlength="190" value="<?=h($formValues['slug'])?>" placeholder="kak-vybrat-steklopaket"><small>Можно оставить пустым: адрес будет сформирован из заголовка.</small></label>
+            <label>Краткое описание<textarea name="excerpt" rows="3" maxlength="500" placeholder="Короткий анонс для карточки статьи"><?=h($formValues['excerpt'])?></textarea></label>
             <label>Текст статьи</label>
             <div class="blog-editor-toolbar"><button type="button" data-cmd="bold"><b>Ж</b></button><button type="button" data-cmd="italic"><i>К</i></button><button type="button" data-block="h2">H2</button><button type="button" data-block="h3">H3</button><button type="button" data-cmd="insertUnorderedList">Список</button><button type="button" data-cmd="insertOrderedList">Нумерация</button><button type="button" data-cmd="createLink">Ссылка</button></div>
             <div class="blog-editor" contenteditable="true" data-blog-editor><?= $contentValue ?></div><textarea class="blog-editor-source" id="blog-content-source" name="content" aria-label="HTML статьи"><?=h($contentValue)?></textarea><small class="blog-editor-help">Форматирование сохраняется при сохранении. Разрешены заголовки H2–H3, абзацы, списки, выделение и ссылки.</small>
         </div><aside class="blog-admin-side-fields">
             <div class="blog-admin-current-status"><span>Редакционный статус</span><strong class="blog-status blog-status-<?=h($currentStatus)?>"><?=h(['draft'=>'Черновик','in_review'=>'На проверке','approved'=>'Одобрено','published'=>'Опубликовано','rejected'=>'Отклонено'][$currentStatus]??$currentStatus)?></strong><small>Обычное сохранение меняет содержание, но не публикует статью и не переключает этапы проверки.</small></div>
-            <label>Категория<select name="category_id" required><option value="">Выберите категорию</option><?php foreach(blog_categories($pdo) as $cat): ?><option value="<?=h($cat['id'])?>" <?=((int)($post['category_id']??0)===(int)$cat['id'])?'selected':''?>><?=h($cat['name'])?></option><?php endforeach; ?></select></label>
-            <label>Теги<input type="text" name="tags" value="<?=h($tagText)?>" placeholder="профиль, стеклопакет, советы"><small>Несколько тегов разделяйте запятыми. Новые теги создаются автоматически.</small></label>
+            <label>Категория<select name="category_id" required><option value="">Выберите категорию</option><?php foreach(blog_categories($pdo) as $cat): ?><option value="<?=h($cat['id'])?>" <?=((int)$formValues['category_id']===(int)$cat['id'])?'selected':''?>><?=h($cat['name'])?></option><?php endforeach; ?></select></label>
+            <label>Теги<input type="text" name="tags" value="<?=h($formValues['tags'])?>" placeholder="профиль, стеклопакет, советы"><small>Несколько тегов разделяйте запятыми. Новые теги создаются автоматически.</small></label>
             <label>Обложка статьи<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG или WebP, не более 5 МБ.</small></label>
             <?php if (!empty($post['cover_image'])): ?><img class="blog-admin-cover-preview" src="<?=h($post['cover_image'])?>" alt="Текущая обложка"><p class="blog-admin-muted">Текущая обложка. Новая заменит её.</p><?php endif; ?>
-            <label>Автор (если подтверждён)<input type="text" name="author_name" maxlength="160" value="<?=h($editorialMeta['author_name']??'')?>"></label>
-            <label>Эксперт-рецензент<select name="reviewer_expert_id"><option value="0">Не указан</option><?php foreach($experts as $expert): ?><option value="<?= (int)$expert['id'] ?>" <?=((int)($editorialMeta['reviewer_expert_id']??0)===(int)$expert['id'])?'selected':''?>><?=h($expert['display_name'].' — '.($expert['role_title']??''))?></option><?php endforeach; ?></select><small>Список управляется в разделе «Авторы и эксперты».</small></label>
-            <label>Дата технической проверки<input type="date" name="fact_checked_at" value="<?=h($editorialMeta['fact_checked_at']??'')?>"></label>
-            <label>ALT обложки<input type="text" name="cover_alt" maxlength="250" value="<?=h($editorialMeta['cover_alt']??'')?>"></label>
-            <label>Время чтения, минут (0 — автоматически)<input type="number" name="reading_time_minutes" min="0" max="240" value="<?=h($editorialMeta['reading_time_minutes']??'')?>"></label>
+            <label>Автор (если подтверждён)<input type="text" name="author_name" maxlength="160" value="<?=h($formValues['author_name'])?>"></label>
+            <label>Эксперт-рецензент<select name="reviewer_expert_id"><option value="0">Не указан</option><?php foreach($experts as $expert): ?><option value="<?= (int)$expert['id'] ?>" <?=((int)$formValues['reviewer_expert_id']===(int)$expert['id'])?'selected':''?>><?=h($expert['display_name'].' — '.($expert['role_title']??''))?></option><?php endforeach; ?></select><small>Список управляется в разделе «Авторы и эксперты».</small></label>
+            <label>Дата технической проверки<input type="date" name="fact_checked_at" value="<?=h($formValues['fact_checked_at'])?>"></label>
+            <label>ALT обложки<input type="text" name="cover_alt" maxlength="250" value="<?=h($formValues['cover_alt'])?>"></label>
+            <label>Время чтения, минут (0 — автоматически)<input type="number" name="reading_time_minutes" min="0" max="240" value="<?=h($formValues['reading_time_minutes'])?>"></label>
             <?php $sourceText='';foreach(stage_b_json_array($editorialMeta['sources_json']??'[]') as $x)if(is_array($x))$sourceText.=trim((string)($x['title']??'')).' | '.trim((string)($x['url']??''))."\n"; ?>
-            <label class="full-field">Источники (одна строка: название | HTTP(S)-ссылка)<textarea name="sources" rows="4"><?=h(trim($sourceText))?></textarea></label>
-            <label class="full-field">FAQ (одна строка: вопрос | ответ)<textarea name="faq" rows="4"><?=h(stage_b_pairs_to_text(stage_b_json_array($editorialMeta['faq_json']??'[]')))?></textarea></label>
-            <label class="full-field">Связанные товары — ID из каталога, по одному на строку<textarea name="related_product_ids" rows="2"><?=h(implode("\n",stage_b_json_array($editorialMeta['related_product_ids_json']??'[]')))?></textarea></label>
+            <label class="full-field">Источники (одна строка: название | HTTP(S)-ссылка)<textarea name="sources" rows="4"><?=h($formValues['sources'])?></textarea></label>
+            <label class="full-field">FAQ (одна строка: вопрос | ответ)<textarea name="faq" rows="4"><?=h($formValues['faq'])?></textarea></label>
+            <label class="full-field">Связанные товары — ID из каталога, по одному на строку<textarea name="related_product_ids" rows="2"><?=h($formValues['related_product_ids'])?></textarea></label>
             <?php $serviceText='';foreach(stage_b_json_array($editorialMeta['related_services_json']??'[]') as $x)if(is_array($x))$serviceText.=trim((string)($x['label']??'')).' | '.trim((string)($x['url']??''))."\n"; ?>
-            <label class="full-field">Связанные услуги (подпись | внутренний URL)<textarea name="related_services" rows="2"><?=h(trim($serviceText))?></textarea></label>
-            <label>SEO Title<input type="text" name="seo_title" maxlength="250" value="<?=h($post['seo_title']??'')?>" placeholder="Пусто — использовать заголовок статьи"></label>
-            <label>SEO Description<textarea name="seo_description" rows="4" maxlength="320" placeholder="Описание для поисковых систем"><?=h($post['seo_description']??'')?></textarea></label>
+            <label class="full-field">Связанные услуги (подпись | внутренний URL)<textarea name="related_services" rows="2"><?=h($formValues['related_services'])?></textarea></label>
+            <label>SEO Title<input type="text" name="seo_title" maxlength="250" value="<?=h($formValues['seo_title'])?>" placeholder="Пусто — использовать заголовок статьи"></label>
+            <label>SEO Description<textarea name="seo_description" rows="4" maxlength="320" placeholder="Описание для поисковых систем"><?=h($formValues['seo_description'])?></textarea></label>
             <div class="blog-editor-actions"><button class="button button-gold blog-save-button" type="submit">Сохранить изменения</button><button class="button button-quiet blog-preview-button" type="submit" name="preview" value="1" formaction="/admin/blog/preview" formtarget="_blank">Предпросмотр ↗</button></div><small class="blog-admin-muted">Сохранение не публикует статью. Состояние редакционного процесса меняется отдельно ниже.</small>
         </aside></div>
     </form>
@@ -527,6 +578,7 @@ require __DIR__ . '/../includes/header.php';
                     <input type="hidden" name="action" value="transition_post">
                     <input type="hidden" name="post_id" value="<?= (int)$post['id'] ?>">
                     <input type="hidden" name="target_status" value="<?=h($targetStatus)?>">
+                    <?php if($targetStatus==='published'): ?><label class="blog-workflow-explicit-confirm"><input type="checkbox" name="confirm_publish" value="1" required> Подтверждаю немедленную публикацию статьи на сайте</label><?php elseif($targetStatus==='draft' && $currentStatus==='published'): ?><label class="blog-workflow-explicit-confirm"><input type="checkbox" name="confirm_unpublish" value="1" required> Подтверждаю снятие статьи с публичного сайта и возврат в черновик</label><?php endif; ?>
                     <?php if($targetStatus==='rejected'): ?><label>Причина отклонения<textarea name="workflow_note" rows="2" maxlength="500" required></textarea></label><?php else: ?><label>Комментарий к действию (необязательно)<textarea name="workflow_note" rows="2" maxlength="500" placeholder="Например, что именно проверено"></textarea></label><?php endif; ?>
                     <button class="button <?=$style==='primary'?'button-gold':'button-quiet'?>" type="submit"><?=h($actionLabel)?></button>
                 </form>
