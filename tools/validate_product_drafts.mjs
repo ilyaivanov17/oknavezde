@@ -121,8 +121,12 @@ for (const record of records) {
   if (/<\/?(?:p|h[1-6]|ul|ol|li|code|strong|em)\b/i.test(description)) {
     throw new Error('full_description must be plain text for the current escaping template: ' + id);
   }
-  if (details?.advantages !== undefined && String(record.product_content?.advantages ?? '').trim() !== '') {
+  const benefits = String(record.product_content?.advantages ?? '').trim();
+  if (benefits !== '' && control?.benefits_claims_status !== 'evidence_checked') {
     throw new Error('Unsubstantiated benefits must not be added without evidence: ' + id);
+  }
+  if (benefits === '' && control?.benefits_claims_status !== 'not_claimed_evidence_pending') {
+    throw new Error('Empty benefits need an explicit evidence status: ' + id);
   }
   if (String(details?.applications ?? '').trim() === '' || String(details?.package_contents ?? '').trim() === '') {
     if (!control?.optional_fields_empty_reason) throw new Error('Empty optional fields need an evidence explanation: ' + id);
