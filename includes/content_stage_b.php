@@ -58,6 +58,61 @@ function stage_b_transition_allowed(string $from, string $to): bool {
     return in_array($to, $allowed[$from] ?? [], true);
 }
 
+/**
+ * Checks whether a blog article contains the minimum editorial data required
+ * to enter review. Kept pure so the rules are testable without a database.
+ */
+function stage_b_blog_review_errors(array $post): array {
+    $errors = [];
+    $title = trim((string)($post['title'] ?? ''));
+    $slug = trim((string)($post['slug'] ?? ''));
+    $content = trim(strip_tags((string)($post['content'] ?? '')));
+    if ($title === '' || text_length($title) > 250) $errors[] = 'заголовок';
+    if ($slug === '' || strlen($slug) > 190 || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug)) $errors[] = 'корректный адрес (slug)';
+    if ($content === '') $errors[] = 'текст статьи';
+    if ((int)($post['category_id'] ?? 0) <= 0) $errors[] = 'категория';
+    return $errors;
+}
+
+/**
+ * Full publication gate. Both approval and publication use the same checks,
+ * so an article cannot be approved in a state that cannot be published.
+ */
+function stage_b_blog_publication_errors(array $post, array $editorial): array {
+    $errors = stage_b_blog_review_errors($post);
+    if (trim((string)($post['seo_title'] ?? '')) === '') $errors[] = 'SEO Title';
+    if (trim((string)($post['seo_description'] ?? '')) === '') $errors[] = 'SEO Description';
+
+    $sources = stage_b_json_array($editorial['sources_json'] ?? []);
+    $validSources = 0;
+    foreach ($sources as $source) {
+        if (!is_array($source)) continue;
+        $label = trim((string)($source['title'] ?? ''));
+        $url = trim((string)($source['url'] ?? $source['value'] ?? ''));
+        if ($label !== '' && stage_b_http_url($url)) $validSources++;
+    }
+    if ($validSources === 0) $errors[] = 'хотя бы один источник с названием и HTTP(S)-ссылкой';
+
+    $faq = stage_b_json_array($editorial['faq_json'] ?? []);
+    $validFaq = 0;
+    foreach ($faq as $item) {
+        if (!is_array($item)) continue;
+        $question = trim((string)($item['title'] ?? $item['question'] ?? ''));
+        $answer = trim((string)($item['value'] ?? $item['answer'] ?? ''));
+        if ($question !== '' && $answer !== '') $validFaq++;
+    }
+    if ($validFaq === 0) $errors[] = 'хотя бы один полный вопрос и ответ FAQ';
+
+    if ((int)($editorial['reviewer_expert_id'] ?? 0) <= 0) $errors[] = 'эксперт-рецензент';
+    $factDate = trim((string)($editorial['fact_checked_at'] ?? ''));
+    $parsedDate = $factDate !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $factDate) : false;
+    if (!$parsedDate || $parsedDate->format('Y-m-d') !== $factDate) $errors[] = 'дата технической проверки';
+    if (trim((string)($post['cover_image'] ?? '')) !== '' && trim((string)($editorial['cover_alt'] ?? '')) === '') {
+        $errors[] = 'ALT изображения обложки';
+    }
+    return array_values(array_unique($errors));
+}
+
 function stage_b_workflow_event(PDO $pdo, string $type, string $key, ?string $from, string $to, string $note = ''): void {
     $allowedTypes = ['blog_post', 'product', 'portfolio_item', 'customer_review'];
     if (!in_array($type, $allowedTypes, true) || $key === '' || strlen($key) > 100) return;

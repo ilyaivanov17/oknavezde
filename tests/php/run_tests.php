@@ -211,6 +211,44 @@ t_assert('Stage B workflow review to approved', stage_b_transition_allowed('in_r
 t_assert('Stage B workflow approved to published', stage_b_transition_allowed('approved','published'));
 t_assert('Stage B workflow rejects draft to published', !stage_b_transition_allowed('draft','published'));
 t_assert('Stage B workflow rejects rejected to published', !stage_b_transition_allowed('rejected','published'));
+t_assert('Stage B workflow allows published to draft', stage_b_transition_allowed('published','draft'));
+t_assert('Stage B workflow allows published to re-review', stage_b_transition_allowed('published','in_review'));
+t_assert('Stage B workflow rejects draft to approved', !stage_b_transition_allowed('draft','approved'));
+t_assert('Stage B workflow rejects in-review to published bypass', !stage_b_transition_allowed('in_review','published'));
+
+// ---------- 17. Blog editorial workflow gates ----------
+$readyBlogPost = [
+    'title' => 'Проверочная статья',
+    'slug' => 'proverochnaya-statya',
+    'content' => '<h2>Раздел</h2><p>Текст статьи.</p>',
+    'category_id' => 2,
+    'seo_title' => 'Проверочная статья — ОкнаВезде',
+    'seo_description' => 'Описание проверочной статьи для поисковых систем.',
+    'cover_image' => '/uploads/blog/test.webp',
+];
+$readyBlogEditorial = [
+    'reviewer_expert_id' => 1,
+    'fact_checked_at' => '2026-12-07',
+    'cover_alt' => 'Пластиковое окно в интерьере',
+    'sources_json' => '[{"title":"Техническая документация","url":"https://example.com/spec"}]',
+    'faq_json' => '[{"title":"Что проверить?","value":"Проверить характеристики и комплектацию."}]',
+];
+t_eq('blog publication gate accepts complete article', [], stage_b_blog_publication_errors($readyBlogPost, $readyBlogEditorial));
+$withoutReviewer = $readyBlogEditorial; $withoutReviewer['reviewer_expert_id'] = null;
+t_assert('blog publication gate requires reviewer', in_array('эксперт-рецензент', stage_b_blog_publication_errors($readyBlogPost, $withoutReviewer), true));
+$withoutFactDate = $readyBlogEditorial; $withoutFactDate['fact_checked_at'] = '';
+t_assert('blog publication gate requires fact-check date', in_array('дата технической проверки', stage_b_blog_publication_errors($readyBlogPost, $withoutFactDate), true));
+$withoutSources = $readyBlogEditorial; $withoutSources['sources_json'] = '[]';
+t_assert('blog publication gate requires source', in_array('хотя бы один источник с названием и HTTP(S)-ссылкой', stage_b_blog_publication_errors($readyBlogPost, $withoutSources), true));
+$withoutFaq = $readyBlogEditorial; $withoutFaq['faq_json'] = '[{"title":"Вопрос","value":""}]';
+t_assert('blog publication gate requires complete FAQ', in_array('хотя бы один полный вопрос и ответ FAQ', stage_b_blog_publication_errors($readyBlogPost, $withoutFaq), true));
+$withoutSeo = $readyBlogPost; $withoutSeo['seo_description'] = '';
+t_assert('blog publication gate requires SEO description', in_array('SEO Description', stage_b_blog_publication_errors($withoutSeo, $readyBlogEditorial), true));
+$withoutAlt = $readyBlogEditorial; $withoutAlt['cover_alt'] = '';
+t_assert('blog publication gate requires cover alt when image exists', in_array('ALT изображения обложки', stage_b_blog_publication_errors($readyBlogPost, $withoutAlt), true));
+$invalidSlug = $readyBlogPost; $invalidSlug['slug'] = 'javascript:alert(1)';
+t_assert('blog publication gate rejects invalid slug', in_array('корректный адрес (slug)', stage_b_blog_publication_errors($invalidSlug, $readyBlogEditorial), true));
+t_eq('blog review gate allows a complete draft without editorial approval data', [], stage_b_blog_review_errors($readyBlogPost));
 
 // ---------- Итог ----------
 echo "\n====================================\n";
