@@ -22,17 +22,22 @@
 - `assets/site.css` — адаптивное оформление блока процесса и фильтров.
 - `assets/blog-admin.js` — подтверждение действий процесса.
 - `tests/php/run_tests.php` — тесты правил переходов и публикационных условий.
+- `tools/validate_blog_drafts.mjs` — сверка статей с фактическими slug production CMS вместо устаревших alias из bootstrap SQL.
+- `.github/workflows/ci.yml` — ручной запуск Build/Lint через `workflow_dispatch`.
 - `BLOG-ADMIN-WORKFLOW-GUIDE.md` — руководство администратора.
+- `BLOG-ADMIN-WORKFLOW-TEST-PLAN.md` — 14 приёмочных сценариев для staging.
 - `BLOG-ADMIN-WORKFLOW-IMPLEMENTATION.md` — этот отчёт.
 
 ## Проверки
 
-- В набор tests/php/run_tests.php добавлены unit-тесты для минимальных полей, SEO, источников, FAQ, reviewer, fact-check date, ALT обложки, корректного slug и допустимых переходов.
-- Существующие публичные условия публикации не ослаблялись.
-- На коммите `e0ff5d9c157fa9b94261fd7089c3843f470f2396` GitHub API пока не показывает ни одного check run/workflow run. Автоматический CI для этого head не стартовал; PHP lint и unit tests для новых изменений ещё не подтверждены.
-- Последние ранее успешные шесть workflows относятся к старому коммиту `72ac32fab78ff6bd0219b570841333bd0d9c4910` и не считаются проверкой этого изменения.
-- Перед deployment необходимо вручную запустить на PR #8 через вкладку **Actions** доступные `workflow_dispatch` проверки: PHP syntax, PHP content importer syntax, PHP unit tests, Build / lint, Blog content draft validation и Product content draft validation; проверить, что все завершились `success`.
-- Интеграционные POST-сценарии с реальной БД, браузерный UX и реальные экспертные записи не проверялись в production и не должны проверяться там без отдельного согласованного staging.
+- Unit-тесты чистой логики прошли на коммите `ca3a94a826d9d2cc8d605e37e99d0849e1930556`.
+- PHP syntax и PHP content/importer syntax прошли на том же коммите.
+- Build/Lint прошёл успешно: `https://github.com/ilyaivanov17/oknavezde/actions/runs/47905293159`.
+- Product content draft validation прошёл успешно: `https://github.com/ilyaivanov17/oknavezde/actions/runs/47905292934`.
+- Blog content draft validation на том коммите упал из-за проверки по историческим slug из `blog-schema.sql` (в production CMS применяются `sovety`, `tehnologii`, `sravnenie`, `pomeshcheniya`). Валидатор исправлен в коммите `5639cdb119bffcd054363bd0368ab010405d48fe`, чтобы проверять фактические CMS slug.
+- Для последних изменений после коммита `ca3a94a826d9d2cc8d605e37e99d0849e1930556` GitHub Actions пока не создал новый набор check runs. Следовательно, исправленный валидатор и дополнительные изменения пока нельзя считать повторно проверенными CI.
+- Для Build/Lint добавлен ручной триггер `workflow_dispatch`; PHP syntax, PHP content lint, unit tests и контентные валидаторы уже имеют ручной триггер.
+- Интеграционные POST-сценарии с реальной БД, браузерный UX, CSRF/права доступа и работа реальных экспертных записей не проверялись на production. Для этого предназначен staging-план в `BLOG-ADMIN-WORKFLOW-TEST-PLAN.md`.
 
 ## Что не делалось
 
