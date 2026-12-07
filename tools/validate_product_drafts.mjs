@@ -24,9 +24,9 @@ const normalize = value => String(value ?? '')
   .toLocaleLowerCase('ru-RU')
   .replace(/<[^>]*>/g, ' ')
   .replace(/&[a-z#0-9]+;/gi, ' ')
-  .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim()
-  .split(/\\s+/)
+  .split(/\s+/)
   .filter(Boolean);
 const shingles = value => {
   const words = normalize(value);
@@ -41,11 +41,11 @@ const similarity = (a, b) => {
   return intersection / (a.size + b.size - intersection);
 };
 const stripSharedCautions = value => String(value ?? '')
-  .replace(/коммерческая метка[^.]+\\./gi, ' ')
-  .replace(/в переданном наборе данных не подтверждены[^.]+\\./gi, ' ')
-  .replace(/эти значения не заполняются[^.]+\\./gi, ' ')
-  .replace(/перед оформлением попросите поставщика связать[^.]+\\./gi, ' ')
-  .replace(/сверьте окончательные размеры[^.]+\\./gi, ' ');
+  .replace(/коммерческая метка[^.]+\./gi, ' ')
+  .replace(/в переданном наборе данных не подтверждены[^.]+\./gi, ' ')
+  .replace(/эти значения не заполняются[^.]+\./gi, ' ')
+  .replace(/перед оформлением попросите поставщика связать[^.]+\./gi, ' ')
+  .replace(/сверьте окончательные размеры[^.]+\./gi, ' ');
 const pairAudit = (items, getter) => {
   const sets = items.map(item => shingles(stripSharedCautions(getter(item))));
   const pairs = [];
@@ -118,7 +118,7 @@ for (const record of records) {
   if (typeof short !== 'string' || short.length < 50 || short.length > 500) throw new Error('Invalid short description: ' + id);
   if (typeof features !== 'string' || normalize(features).length < 25) throw new Error('Features/confirmation checklist missing: ' + id);
   if (typeof description !== 'string' || normalize(description).length < 150) throw new Error('Full description too short: ' + id);
-  if (/<\\/?(?:p|h[1-6]|ul|ol|li|code|strong|em)\\b/i.test(description)) {
+  if (/<\/?(?:p|h[1-6]|ul|ol|li|code|strong|em)\b/i.test(description)) {
     throw new Error('full_description must be plain text for the current escaping template: ' + id);
   }
   if (details?.advantages !== undefined && String(record.product_content?.advantages ?? '').trim() !== '') {
@@ -144,7 +144,7 @@ for (const record of records) {
   if (!Array.isArray(services) || services.length < 1) throw new Error('Internal service links missing: ' + id);
   for (const link of services) {
     const url = String(link?.url ?? '');
-    if (!link?.label || !/^\\/(?!\\/)[a-z0-9-]+(?:\\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?$/i.test(url)) {
+    if (!link?.label || !/^\/(?!\/)[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?$/i.test(url)) {
       throw new Error('Invalid internal URL: ' + id + ' — ' + url);
     }
     if (!sitemapSource.includes("'" + url + "'") && !sitemapSource.includes('"' + url + '"')) {
