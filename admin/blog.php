@@ -283,10 +283,12 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $publishedAt = $oldEditorial['published_at'] ?? null;
                 $publishAt = $oldPost['publish_at'] ?? null;
                 $returnedToReview = false;
+                $returnedToDraft = false;
 
-                // Editing content after approval invalidates the previous sign-off.
-                // Keep the text, but hide a previously published article until it is approved again.
-                if (in_array($currentEditorialStatus, ['approved','published'], true) && $contentChanged) {
+                // A material edit invalidates the stage that was reached before the edit.
+                // Approved/published content returns to review; an in-review/rejected item
+                // returns to draft so reviewers never approve a moving target.
+                if ($contentChanged && in_array($currentEditorialStatus, ['approved','published'], true)) {
                     if (!stage_b_transition_allowed($currentEditorialStatus, 'in_review')) {
                         throw new RuntimeException('Изменения требуют повторной редакционной проверки, но текущий переход статуса запрещён.');
                     }
@@ -295,6 +297,15 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $publishedAt = null;
                     $publishAt = null;
                     $returnedToReview = true;
+                } elseif ($contentChanged && in_array($currentEditorialStatus, ['in_review','rejected'], true)) {
+                    if (!stage_b_transition_allowed($currentEditorialStatus, 'draft')) {
+                        throw new RuntimeException('Изменения требуют возврата в черновик, но текущий переход статуса запрещён.');
+                    }
+                    $editorialStatus = 'draft';
+                    $reviewedAt = null;
+                    $publishedAt = null;
+                    $publishAt = null;
+                    $returnedToDraft = true;
                 }
 
                 $baseStatus = $editorialStatus === 'published' ? 'published' : 'draft';
@@ -333,7 +344,7 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                             (string)$postId,
                             $oldEditorial ? $currentEditorialStatus : null,
                             $editorialStatus,
-                            $returnedToReview ? 'Изменение одобренной статьи: требуется повторная проверка' : ($oldEditorial ? 'Сохранение редакционных данных' : 'Создан черновик статьи')
+                            $returnedToReview ? 'Изменение одобренной статьи: требуется повторная проверка' : ($returnedToDraft ? 'Изменение материала во время проверки: возврат в черновик' : ($oldEditorial ? 'Сохранение редакционных данных' : 'Создан черновик статьи'))
                         );
                     }
                     $pdo->commit();
@@ -346,6 +357,7 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($newCover && !empty($oldPost['cover_image'])) blog_delete_cover((string)$oldPost['cover_image']);
                 $redirect = '/admin/blog/edit/' . $postId . '?saved=1';
                 if ($returnedToReview) $redirect .= '&returned_to_review=1';
+                if ($returnedToDraft) $redirect .= '&returned_to_draft=1';
                 blog_admin_redirect($redirect);
             }
             if ($action === 'save_category') {
@@ -396,7 +408,7 @@ require __DIR__ . '/../includes/header.php';
 <section class="section blog-admin-section"><div class="shell blog-admin-shell">
     <div class="blog-admin-heading"><div><span class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ / КОНТЕНТ</span><h1 class="inner-title">Блог</h1><p class="section-intro">Создавайте статьи, управляйте публикациями и SEO-метаданными.</p></div><a class="button button-gold" href="/admin/blog/new">Новая статья <span>↗</span></a></div>
     <nav class="blog-admin-nav"><a class="<?=in_array($section,['list','new','edit'],true)?'is-active':''?>" href="/admin/blog">Статьи</a><a class="<?=$section==='categories'?'is-active':''?>" href="/admin/blog/categories">Категории</a><a class="<?=$section==='tags'?'is-active':''?>" href="/admin/blog/tags">Теги</a><a href="/admin/experts">Авторы и эксперты</a><a href="/admin/leads">Заявки</a><a href="/admin/logout">Выйти</a></nav>
-    <?php if ($setupError): ?><div class="blog-admin-alert" role="alert"><?=h($setupError)?></div><?php elseif ($error): ?><div class="blog-admin-alert" role="alert"><?=h($error)?></div><?php elseif (isset($_GET['returned_to_review'])): ?><div class="blog-admin-success" role="status">Изменения сохранены. Статья автоматически возвращена на повторную проверку и скрыта с публичного сайта до нового одобрения.</div><?php elseif (isset($_GET['saved'])): ?><div class="blog-admin-success" role="status">Изменения сохранены. Статус публикации не изменён.</div><?php elseif (isset($_GET['transition'])): ?><div class="blog-admin-success" role="status">Редакционный статус изменён: <?=h(['draft'=>'черновик','in_review'=>'на проверке','approved'=>'одобрено','published'=>'опубликовано','rejected'=>'отклонено'][(string)$_GET['transition']]??'сохранено')?>.</div><?php elseif (isset($_GET['unpublished'])): ?><div class="blog-admin-success" role="status">Статья снята с публикации и сохранена в черновиках.</div><?php elseif (isset($_GET['deleted'])): ?><div class="blog-admin-success" role="status">Запись удалена.</div><?php endif; ?>
+    <?php if ($setupError): ?><div class="blog-admin-alert" role="alert"><?=h($setupError)?></div><?php elseif ($error): ?><div class="blog-admin-alert" role="alert"><?=h($error)?></div><?php elseif (isset($_GET['returned_to_review'])): ?><div class="blog-admin-success" role="status">Изменения сохранены. Статья автоматически возвращена на повторную проверку и скрыта с публичного сайта до нового одобрения.</div><?php elseif (isset($_GET['returned_to_draft'])): ?><div class="blog-admin-success" role="status">Изменения сохранены. Проверка отозвана; статья возвращена в черновик. После правок её нужно отправить на проверку заново.</div><?php elseif (isset($_GET['saved'])): ?><div class="blog-admin-success" role="status">Изменения сохранены. Статус публикации не изменён.</div><?php elseif (isset($_GET['transition'])): ?><div class="blog-admin-success" role="status">Редакционный статус изменён: <?=h(['draft'=>'черновик','in_review'=>'на проверке','approved'=>'одобрено','published'=>'опубликовано','rejected'=>'отклонено'][(string)$_GET['transition']]??'сохранено')?>.</div><?php elseif (isset($_GET['unpublished'])): ?><div class="blog-admin-success" role="status">Статья снята с публикации и сохранена в черновиках.</div><?php elseif (isset($_GET['deleted'])): ?><div class="blog-admin-success" role="status">Запись удалена.</div><?php endif; ?>
 <?php if (!$setupError && $section==='preview'):
     $previewKey = (string)($_GET['key'] ?? '');
     $previewData = preg_match('/^[a-f0-9]{48}$/', $previewKey) ? ($_SESSION['blog_previews'][$previewKey] ?? null) : null;
