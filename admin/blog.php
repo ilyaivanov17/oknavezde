@@ -200,7 +200,7 @@ if (!$setupError && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $factDate = null;
                 if ($factDateInput !== '') {
                     $factDt = DateTimeImmutable::createFromFormat('!Y-m-d', $factDateInput);
-                    if (!$factDt || $factDt->format('Y-m-d') !== $factDateInput) throw new RuntimeException('Укажите корректную дату технической проверки.');
+                    if (!$factDt || $factDt->format('Y-m-d') !== $factDateInput || $factDt > new DateTimeImmutable('today')) throw new RuntimeException('Укажите корректную дату технической проверки не позднее сегодняшнего дня.');
                     $factDate = $factDt->format('Y-m-d');
                 }
                 if ($reviewerId > 0) {
@@ -558,7 +558,7 @@ require __DIR__ . '/../includes/header.php';
     if($filter!=='all'){$where[]='COALESCE(e.editorial_status,\'draft\')=?';$params[]=$filter;}
     if($categoryFilter>0){$where[]='p.category_id=?';$params[]=$categoryFilter;}
     if($search!==''){$where[]='(p.title LIKE ? OR p.slug LIKE ?)';$params[]='%'.$search.'%';$params[]='%'.$search.'%';}
-    $sql="SELECT p.id,p.title,p.slug,p.status AS publication_status,p.publish_at,p.updated_at,c.name AS category_name,c.slug AS category_slug,COALESCE(e.editorial_status,'draft') AS editorial_status FROM blog_posts p LEFT JOIN blog_categories c ON c.id=p.category_id LEFT JOIN blog_post_editorial e ON e.post_id=p.id";
+    $sql="SELECT p.id,p.title,p.slug,p.status AS publication_status,p.publish_at,p.created_at,p.updated_at,c.name AS category_name,c.slug AS category_slug,COALESCE(e.editorial_status,'draft') AS editorial_status FROM blog_posts p LEFT JOIN blog_categories c ON c.id=p.category_id LEFT JOIN blog_post_editorial e ON e.post_id=p.id";
     if($where)$sql.=' WHERE '.implode(' AND ',$where);
     $sql.=' ORDER BY p.updated_at DESC,p.id DESC LIMIT 500';
     $st=$pdo->prepare($sql);$st->execute($params);$posts=$st->fetchAll();
@@ -574,13 +574,14 @@ require __DIR__ . '/../includes/header.php';
     </form>
     <?php if(!$posts): ?><div class="blog-empty"><h2>Статьи не найдены</h2><p>Измените поисковый запрос или фильтры.</p><a class="button button-quiet" href="/admin/blog">Сбросить фильтры</a></div><?php else: ?>
         <p class="blog-admin-muted">Найдено статей: <?=count($posts)?>. Показаны последние 500 записей.</p>
-        <div class="blog-admin-table-wrap"><table class="blog-admin-table"><thead><tr><th>Статья</th><th>Категория</th><th>Редакция / публикация</th><th>Дата публикации</th><th>Изменена</th><th>Действия</th></tr></thead><tbody>
+        <div class="blog-admin-table-wrap"><table class="blog-admin-table"><thead><tr><th>Статья</th><th>Категория</th><th>Редакция / публикация</th><th>Дата публикации</th><th>Создана</th><th>Обновлена</th><th>Действия</th></tr></thead><tbody>
         <?php foreach($posts as $item): $state=(string)$item['editorial_status'];$publication=(string)$item['publication_status']; ?>
             <tr>
                 <td><strong><?=h($item['title'])?></strong><small>/blog/<?=h($item['slug'])?></small></td>
                 <td><?=h($item['category_name']??'—')?></td>
                 <td><span class="blog-status blog-status-<?=h($state)?>"><?=h($statusNames[$state]??$state)?></span><small>Публичный статус: <?=h($publication)?></small></td>
                 <td><?=h($item['publish_at']?blog_format_date($item['publish_at']):'—')?></td>
+                <td><?=h(blog_format_date($item['created_at']))?></td>
                 <td><?=h(blog_format_date($item['updated_at']))?></td>
                 <td class="blog-admin-row-actions"><a class="blog-row-edit" href="/admin/blog/edit/<?= (int)$item['id'] ?>">Редактировать</a><a href="/admin/blog/preview?id=<?= (int)$item['id'] ?>" target="_blank" rel="noopener">Предпросмотр</a></td>
             </tr>

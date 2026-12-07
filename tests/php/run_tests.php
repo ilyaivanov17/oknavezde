@@ -238,6 +238,8 @@ $withoutReviewer = $readyBlogEditorial; $withoutReviewer['reviewer_expert_id'] =
 t_assert('blog publication gate requires reviewer', in_array('эксперт-рецензент', stage_b_blog_publication_errors($readyBlogPost, $withoutReviewer), true));
 $withoutFactDate = $readyBlogEditorial; $withoutFactDate['fact_checked_at'] = '';
 t_assert('blog publication gate requires fact-check date', in_array('дата технической проверки', stage_b_blog_publication_errors($readyBlogPost, $withoutFactDate), true));
+$futureFactDate = $readyBlogEditorial; $futureFactDate['fact_checked_at'] = '2099-12-31';
+t_assert('blog publication gate rejects future fact-check date', in_array('дата технической проверки не может быть в будущем', stage_b_blog_publication_errors($readyBlogPost, $futureFactDate), true));
 $withoutSources = $readyBlogEditorial; $withoutSources['sources_json'] = '[]';
 t_assert('blog publication gate requires source', in_array('хотя бы один источник с названием и HTTP(S)-ссылкой', stage_b_blog_publication_errors($readyBlogPost, $withoutSources), true));
 $withoutFaq = $readyBlogEditorial; $withoutFaq['faq_json'] = '[{"title":"Вопрос","value":""}]';

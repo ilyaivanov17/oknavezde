@@ -106,7 +106,11 @@ function stage_b_blog_publication_errors(array $post, array $editorial): array {
     if ((int)($editorial['reviewer_expert_id'] ?? 0) <= 0) $errors[] = 'эксперт-рецензент';
     $factDate = trim((string)($editorial['fact_checked_at'] ?? ''));
     $parsedDate = $factDate !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $factDate) : false;
-    if (!$parsedDate || $parsedDate->format('Y-m-d') !== $factDate) $errors[] = 'дата технической проверки';
+    if (!$parsedDate || $parsedDate->format('Y-m-d') !== $factDate) {
+        $errors[] = 'дата технической проверки';
+    } elseif ($parsedDate > new DateTimeImmutable('today')) {
+        $errors[] = 'дата технической проверки не может быть в будущем';
+    }
     if (trim((string)($post['cover_image'] ?? '')) !== '' && trim((string)($editorial['cover_alt'] ?? '')) === '') {
         $errors[] = 'ALT изображения обложки';
     }
