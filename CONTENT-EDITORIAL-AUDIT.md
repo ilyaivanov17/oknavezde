@@ -124,3 +124,15 @@
 ## Оценка и роли
 
 Оценка выполнена как AI-предэкспертная редакционная оценка. Автоматический валидатор проверяет структуру, поля, ссылки и внутреннее сходство. Проверка документов по конкретной сборке, заключение технического специалиста и окончательное одобрение владельца — отдельные, не выполненные этапы. Ни один материал не маркирован как «эксперт проверил».
+
+## Фактический CI в PR #8
+
+На PR #8 и head commit `7fac4a70d442ce5e3dffd600508884fb6adaa6f2` завершились успешно:
+- Blog content draft validation — run [47895601156](https://github.com/ilyaivanov17/oknavezde/actions/runs/47895601156);
+- Product content draft validation — run [47895601223](https://github.com/ilyaivanov17/oknavezde/actions/runs/47895601223), структурный PASS с 220 n-граммными предупреждениями;
+- PHP syntax — run [47895601193](https://github.com/ilyaivanov17/oknavezde/actions/runs/47895601193);
+- PHP content importer syntax — run [47895601094](https://github.com/ilyaivanov17/oknavezde/actions/runs/47895601094);
+- PHP unit tests — run [47895601183](https://github.com/ilyaivanov17/oknavezde/actions/runs/47895601183);
+- Build (npm install, lint, build) — run [47895601067](https://github.com/ilyaivanov17/oknavezde/actions/runs/47895601067).
+
+Успешные автоматические проверки не заменяют подтверждение supplier/SKU, фактическую техническую рецензию или редакционное одобрение владельца. Товарные карточки остаются `evidence_pending`.
