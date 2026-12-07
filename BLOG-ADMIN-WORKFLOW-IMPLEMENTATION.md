@@ -29,7 +29,9 @@
 
 - В набор tests/php/run_tests.php добавлены unit-тесты для минимальных полей, SEO, источников, FAQ, reviewer, fact-check date, ALT обложки, корректного slug и допустимых переходов.
 - Существующие публичные условия публикации не ослаблялись.
-- PHP syntax, unit tests и CI должны быть запущены GitHub Actions на новом коммите; результаты будут указаны по фактическим workflow runs после push.
+- На коммите `e0ff5d9c157fa9b94261fd7089c3843f470f2396` GitHub API пока не показывает ни одного check run/workflow run. Автоматический CI для этого head не стартовал; PHP lint и unit tests для новых изменений ещё не подтверждены.
+- Последние ранее успешные шесть workflows относятся к старому коммиту `72ac32fab78ff6bd0219b570841333bd0d9c4910` и не считаются проверкой этого изменения.
+- Перед deployment необходимо вручную запустить на PR #8 через вкладку **Actions** доступные `workflow_dispatch` проверки: PHP syntax, PHP content importer syntax, PHP unit tests, Build / lint, Blog content draft validation и Product content draft validation; проверить, что все завершились `success`.
 - Интеграционные POST-сценарии с реальной БД, браузерный UX и реальные экспертные записи не проверялись в production и не должны проверяться там без отдельного согласованного staging.
 
 ## Что не делалось
