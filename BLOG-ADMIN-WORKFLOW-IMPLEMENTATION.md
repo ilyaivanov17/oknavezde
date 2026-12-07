@@ -27,21 +27,24 @@
 - `BLOG-ADMIN-WORKFLOW-GUIDE.md` — руководство администратора.
 - `BLOG-ADMIN-WORKFLOW-TEST-PLAN.md` — 14 приёмочных сценариев для staging.
 - `BLOG-ADMIN-WORKFLOW-IMPLEMENTATION.md` — этот отчёт.
+- `.github/workflows/ci.yml` — ручной запуск Build/Lint через `workflow_dispatch`.
 
 ## Проверки
 
-Все шесть GitHub Actions завершились `success` на кодовом коммите `bac315327b6735501dcd03a6b922fca0beac858d` (7 декабря 2026):
+Все шесть GitHub Actions завершились `success` на кодовом коммите `ecfae5fe63310aa0e4f4f027ab496824a0805373` (7 декабря 2026):
 
-- [PHP syntax](https://github.com/ilyaivanov17/oknavezde/actions/runs/47906154824) — успешно проверены все PHP-файлы.
-- [PHP content importer syntax](https://github.com/ilyaivanov17/oknavezde/actions/runs/47906154879) — успешно.
-- [PHP unit tests](https://github.com/ilyaivanov17/oknavezde/actions/runs/47906154970) — успешно.
-- [Build / lint](https://github.com/ilyaivanov17/oknavezde/actions/runs/47906154862) — npm install, lint и build успешно.
-- [Blog content draft validation](https://github.com/ilyaivanov17/oknavezde/actions/runs/47906154992) — успешно; валидатор проверяет реальные CMS slug `sovety`, `tehnologii`, `sravnenie`, `pomeshcheniya`.
-- [Product content draft validation](https://github.com/ilyaivanov17/oknavezde/actions/runs/47906154958) — структурная проверка успешно. Она всё ещё сообщает 220 пар высокой схожести; это редакционный блокер товарного пакета, не ошибка сборки.
+- [PHP syntax](https://github.com/ilyaivanov17/oknavezde/actions/runs/47910246291) — все PHP-файлы репозитория прошли `php -l`.
+- [PHP content importer syntax](https://github.com/ilyaivanov17/oknavezde/actions/runs/47910246421) — все PHP-файлы прошли `php -l`.
+- [PHP unit tests](https://github.com/ilyaivanov17/oknavezde/actions/runs/47910246460) — 96 тестов, ошибок нет.
+- [Build / lint](https://github.com/ilyaivanov17/oknavezde/actions/runs/47910246281) — `npm install`, `npm run lint` (0 errors, 20 existing warnings) и `npm run build` успешно.
+- [Blog content draft validation](https://github.com/ilyaivanov17/oknavezde/actions/runs/47910246240) — успешно; все 12 статей, CMS slug, SEO, источники, FAQ, internal links и n-граммные проверки прошли.
+- [Product content draft validation](https://github.com/ilyaivanov17/oknavezde/actions/runs/47910246252) — структурная проверка успешно. Она всё ещё сообщает 220 пар высокой схожести в полных описаниях/FAQ/SEO; это отдельный редакционный блокер товарного пакета, а не ошибка сборки.
 
-В `tests/php/run_tests.php` добавлены unit-тесты для минимальных полей, SEO, источников, FAQ, reviewer, fact-check date (включая запрет будущей даты), ALT обложки, корректного slug и допустимых переходов.
+Unit-тесты покрывают правила переходов, базовые и публикационные поля, источники, FAQ, эксперта-рецензента, дату факт-проверки (включая запрет будущей даты), ALT обложки, корректный slug и явное подтверждение publish/unpublish.
 
-Интеграционные POST-сценарии с реальной БД, браузерный UX, CSRF/права доступа и работа реальных экспертных записей не проверялись на production. Для них подготовлен staging-план из 14 сценариев в `BLOG-ADMIN-WORKFLOW-TEST-PLAN.md`.
+Публичный шаблон и sitemap дополнительно проверены по исходникам: списки, страницы статей и sitemap требуют одновременно `blog_posts.status='published'`, `blog_post_editorial.editorial_status='published'` и наступившую `publish_at`. Непубликованная статья возвращает 404/noindex. FAQ выводится как HTML и FAQPage JSON-LD. Admin handler вызывает `require_admin()`; POST-процесс проходит CSRF-проверку до dispatch.
+
+Интеграционные POST-сценарии с реальной БД, браузерный UX, CSRF/права доступа в работающей сессии и работа реальных экспертных записей не проверялись на production. Для них подготовлен 16-сценарный staging-план в `BLOG-ADMIN-WORKFLOW-TEST-PLAN.md`.
 
 ## Что не делалось
 
