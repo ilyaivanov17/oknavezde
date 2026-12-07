@@ -107,6 +107,40 @@ export function QuoteProvider({
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const patch: Partial<QuoteSpecification> = {};
+    const construction = params.get("construction");
+    if (construction && ["single", "double", "blind", "balcony"].includes(construction)) patch.construction = construction as Construction;
+    const productId = params.get("productId");
+    if (productId && /^[a-z0-9-]{1,100}$/i.test(productId)) patch.productId = productId;
+    const balconyOptionId = params.get("balconyOptionId");
+    if (balconyOptionId && /^[a-z0-9-]{1,100}$/i.test(balconyOptionId)) patch.balconyOptionId = balconyOptionId;
+    const grade = params.get("grade");
+    if (grade && ["Эконом", "Комфорт", "Бизнес"].includes(grade)) patch.grade = grade as ProductGrade;
+    const hardware = params.get("hardware");
+    if (hardware && ["VORNE", "UPT", "ROTO"].includes(hardware)) patch.hardware = hardware as Hardware;
+    const glassPriority = params.get("glassPriority");
+    if (glassPriority && ["no_preference", "warmth", "quiet"].includes(glassPriority)) patch.glassPriority = glassPriority as GlassPriority;
+    const sashCount = params.get("sashCount");
+    if (sashCount && ["one", "two", "three"].includes(sashCount)) patch.sashCount = sashCount as SashCount;
+    const openingStyle = params.get("openingStyle");
+    if (openingStyle && ["fixed", "left", "right", "tilt-left", "tilt-right", "both"].includes(openingStyle)) patch.openingStyle = openingStyle as OpeningStyle;
+    const frameColor = params.get("frameColor");
+    if (frameColor && ["white", "gray", "brown", "anthracite", "golden-oak", "walnut"].includes(frameColor)) patch.frameColor = frameColor as FrameColor;
+    const finishCategory = params.get("profileFinishCategory");
+    if (finishCategory && ["none", "lamination", "paint-ral", "paint-ral3d", "lg-film", "solid", "wood", "two-tone-white-out", "two-tone-white-in"].includes(finishCategory)) patch.profileFinishCategory = finishCategory as ProfileFinishCategory;
+    const finishId = params.get("profileFinishId");
+    if (finishId) patch.profileFinishId = finishId as ProfileFinishId;
+    const sillColor = params.get("sillColor");
+    if (sillColor && ["white", "marble", "oak", "anthracite"].includes(sillColor)) patch.sillColor = sillColor as SillColor;
+    if (Object.keys(patch).length) {
+      // URL query parameters are an external browser input in the static-hosting build.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSpecification((current) => ({ ...current, ...patch }));
+    }
+  }, []);
+
   const updateSpecification = useCallback((patch: Partial<QuoteSpecification>) => {
     setSpecification((current) => ({ ...current, ...patch }));
   }, []);

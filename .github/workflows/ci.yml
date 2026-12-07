@@ -20,5 +20,11 @@ jobs:
         run: npm install
       - name: Lint
         run: npm run lint
+      - name: PHP syntax check
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Lint PHP deployment files
+        run: php -l timeweb/api/index.php && php -l timeweb/install.php
       - name: Build
         run: npm run build

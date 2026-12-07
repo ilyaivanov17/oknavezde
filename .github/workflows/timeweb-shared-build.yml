@@ -1,0 +1,49 @@
+name: Timeweb Shared build
+
+on:
+  push:
+    branches:
+      - timeweb-shared-production
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timeweb-shared-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build static site for Timeweb Shared
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout deployment branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build static export with Webpack
+        run: npm run build:shared -- --webpack
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Verify static export
+        run: test -s out/index.html
+
+      - name: Upload deployment files
+        uses: actions/upload-artifact@v4
+        with:
+          name: timeweb-shared-build
+          path: |
+            out/
+            timeweb/
+          if-no-files-found: error
+          retention-days: 14
